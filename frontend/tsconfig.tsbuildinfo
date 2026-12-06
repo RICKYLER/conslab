@@ -1,0 +1,1 @@
+{"root":["./src/App.tsx","./src/api.ts","./src/main.tsx","./src/types.ts","./src/components/AuthModal.tsx","./src/components/DownloadHub.tsx","./src/components/FeatureBento.tsx","./src/components/Hero.tsx","./src/components/Navbar.tsx","./src/components/WorkflowStepper.tsx","./src/components/WorkspaceTour.tsx","./src/data/fallback.ts","./src/data/i18n.ts"],"version":"5.7.3"}

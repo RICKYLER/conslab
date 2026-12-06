@@ -1,0 +1,11 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: conslab-site-backend:latest
+    ports:
+      - "${PORT:-8765}:8765"
+    environment:
+      PORT: "8765"
+    restart: unless-stopped
