@@ -35,6 +35,7 @@ bv-conslab.workspace = true
 bv-track.workspace = true
 bv-platform.workspace = true
 cpal = "0.18"
+native-tls = "0.2"
 serde.workspace = true
 
 [dev-dependencies]

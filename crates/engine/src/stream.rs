@@ -1,12 +1,11 @@
-//! Live RTMP / RTMPS streaming output for ConsLab Live Studio.
+//! Live RTMP / RTMPS / SRT streaming output for ConsLab Live Studio.
 //!
 //! Uses `bv_mf`'s hardware/software H.264 and AAC encoders (`VideoEncoder`,
 //! `AudioEncoder`) and frames packets into FLV/RTMP:
-//! - Plain `rtmp://` (TikTok Live, YouTube Live, Twitch, Custom) connects
-//!   directly over `std::net::TcpStream` with a pure-Rust RTMP/AMF0 client.
-//! - TLS `rtmps://` (Facebook Live) pipes the exact same FLV byte stream to
-//!   system `ffmpeg` (`-f flv -i pipe:0 -c copy -f flv <rtmps_url>`) when
-//!   available on PATH.
+//! - Both `rtmp://` (TikTok Live, YouTube Live, Twitch) and TLS `rtmps://`
+//!   (Facebook Live, Kick) connect natively over `TcpStream` (+ OS-native
+//!   TLS via `native-tls`) with no external `ffmpeg` binary required.
+//! - `srt://` pipes MPEG-TS to system `ffmpeg` (with libsrt) on PATH.
 
 use std::io::{Read, Write};
 use std::net::TcpStream;
@@ -601,11 +600,6 @@ impl Publisher {
                 url,
                 "SRT streaming requires FFmpeg (with libsrt) on PATH.",
             ),
-            StreamTarget::Rtmp(rtmp) if rtmp.tls => Self::connect_ffmpeg_pipe(
-                "flv",
-                &rtmp.full_url(),
-                "RTMPS (TLS, e.g. Facebook Live / Kick) requires FFmpeg on PATH, or use an rtmp:// Server URL.",
-            ),
             StreamTarget::Rtmp(rtmp) => {
                 let mut conn = RtmpConn::connect(rtmp)?;
                 conn.send_metadata(
@@ -686,8 +680,8 @@ impl Publisher {
                 drop(stdin);
                 let _ = child.wait();
             }
-            Self::NativeRtmp(conn) => {
-                let _ = conn.stream.shutdown(std::net::Shutdown::Write);
+            Self::NativeRtmp(mut conn) => {
+                conn.stream.shutdown();
             }
         }
     }
@@ -737,18 +731,85 @@ pub(crate) fn build_flv_tag(tag_type: u8, ts_ms: u32, payload: &[u8]) -> Vec<u8>
     out
 }
 
-/// Minimal pure-Rust RTMP publishing client (`rtmp://`).
+/// Transport stream for native `rtmp://` (TCP) and `rtmps://` (OS TLS).
+enum RtmpStream {
+    Plain(TcpStream),
+    Tls(Box<native_tls::TlsStream<TcpStream>>),
+}
+
+impl RtmpStream {
+    fn set_read_timeout(&self, dur: Option<Duration>) {
+        match self {
+            Self::Plain(s) => {
+                let _ = s.set_read_timeout(dur);
+            }
+            Self::Tls(s) => {
+                let _ = s.get_ref().set_read_timeout(dur);
+            }
+        }
+    }
+
+    fn shutdown(&mut self) {
+        match self {
+            Self::Plain(s) => {
+                let _ = s.shutdown(std::net::Shutdown::Write);
+            }
+            Self::Tls(s) => {
+                let _ = s.shutdown();
+                let _ = s.get_ref().shutdown(std::net::Shutdown::Write);
+            }
+        }
+    }
+}
+
+impl Read for RtmpStream {
+    fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+        match self {
+            Self::Plain(s) => s.read(buf),
+            Self::Tls(s) => s.read(buf),
+        }
+    }
+}
+
+impl Write for RtmpStream {
+    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        match self {
+            Self::Plain(s) => s.write(buf),
+            Self::Tls(s) => s.write(buf),
+        }
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        match self {
+            Self::Plain(s) => s.flush(),
+            Self::Tls(s) => s.flush(),
+        }
+    }
+}
+
+/// Minimal pure-Rust RTMP/RTMPS publishing client (`rtmp://` and `rtmps://`).
 struct RtmpConn {
-    stream: TcpStream,
+    stream: RtmpStream,
 }
 
 impl RtmpConn {
     fn connect(target: &RtmpTarget) -> Result<Self, String> {
         let addr = format!("{}:{}", target.host, target.port);
-        let mut stream = TcpStream::connect(&addr)
+        let tcp = TcpStream::connect(&addr)
             .map_err(|e| format!("Could not connect to {addr}: {e}"))?;
-        let _ = stream.set_read_timeout(Some(Duration::from_secs(10)));
-        let _ = stream.set_write_timeout(Some(Duration::from_secs(10)));
+        let _ = tcp.set_read_timeout(Some(Duration::from_secs(10)));
+        let _ = tcp.set_write_timeout(Some(Duration::from_secs(10)));
+
+        let mut stream = if target.tls {
+            let connector = native_tls::TlsConnector::new()
+                .map_err(|e| format!("Could not initialize TLS: {e}"))?;
+            let tls = connector
+                .connect(&target.host, tcp)
+                .map_err(|e| format!("TLS handshake with {} failed: {e}", target.host))?;
+            RtmpStream::Tls(Box::new(tls))
+        } else {
+            RtmpStream::Plain(tcp)
+        };
 
         // RTMP simple handshake: C0 (0x03) + C1 (1536 bytes).
         let mut c0_c1 = vec![0u8; 1537];
@@ -799,10 +860,10 @@ impl RtmpConn {
         conn.send_message(3, 0, 20, 0, &connect_cmd)?;
 
         // Drain server handshake responses briefly before publish commands.
-        let _ = conn.stream.set_read_timeout(Some(Duration::from_millis(400)));
+        conn.stream.set_read_timeout(Some(Duration::from_millis(400)));
         let mut scratch = [0u8; 4096];
         let _ = conn.stream.read(&mut scratch);
-        let _ = conn.stream.set_read_timeout(Some(Duration::from_secs(10)));
+        conn.stream.set_read_timeout(Some(Duration::from_secs(10)));
 
         // releaseStream + FCPublish + createStream + publish.
         let mut rel = Vec::new();
@@ -825,9 +886,9 @@ impl RtmpConn {
         amf_null(&mut create);
         conn.send_message(3, 0, 20, 0, &create)?;
 
-        let _ = conn.stream.set_read_timeout(Some(Duration::from_millis(300)));
+        conn.stream.set_read_timeout(Some(Duration::from_millis(300)));
         let _ = conn.stream.read(&mut scratch);
-        let _ = conn.stream.set_read_timeout(Some(Duration::from_secs(10)));
+        conn.stream.set_read_timeout(Some(Duration::from_secs(10)));
 
         let mut pub_cmd = Vec::new();
         amf_string(&mut pub_cmd, "publish");

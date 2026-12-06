@@ -54,7 +54,7 @@ env:
   # to bind them) for media; Mesa's software Vulkan (lavapipe) for the
   # graphics card tests.
   LINUX_PACKAGES: >-
-    libasound2-dev pkg-config libclang-dev
+    libasound2-dev pkg-config libclang-dev libssl-dev
     libavcodec-dev libavformat-dev libavutil-dev libswscale-dev libswresample-dev
     mesa-vulkan-drivers libvulkan1
 

@@ -50,7 +50,7 @@ WizardSmallImageFile=wizard-small.bmp
 Compression=lzma2/max
 SolidCompression=yes
 ChangesAssociations=yes
-CloseApplications=yes
+CloseApplications=force
 RestartApplications=yes
 
 [Languages]

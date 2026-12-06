@@ -168,7 +168,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            build-essential nasm pkg-config git file libclang-dev libasound2-dev \
+            build-essential nasm pkg-config git file libclang-dev libasound2-dev libssl-dev \
             libva-dev libdrm-dev zlib1g-dev libbz2-dev liblzma-dev \
             libdav1d-dev libvpx-dev libaom-dev libopus-dev libmp3lame-dev \
             libxkbcommon0 libxkbcommon-x11-0
