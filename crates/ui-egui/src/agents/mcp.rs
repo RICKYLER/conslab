@@ -154,7 +154,7 @@ fn one(backend: &mut dyn Backend, session: &mut Session, message: Value) -> Opti
                     "protocolVersion": version,
                     "capabilities": {"tools": {"listChanged": false}},
                     "serverInfo": {
-                        "name": "bananav",
+                        "name": "conslab",
                         "title": "ConsLab",
                         "version": env!("CARGO_PKG_VERSION"),
                     },
@@ -255,7 +255,7 @@ mod tests {
     /// notifications get no answer, the tools are listed and run, and a
     /// tool's failure is a result marked as an error, not a protocol one.
     #[test]
-    fn a_client_talks_to_bananav() {
+    fn a_client_talks_to_conslab() {
         let (replies, echo) = talk(&[
             r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"t","version":"1"}}}"#,
             r#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#,
@@ -270,7 +270,7 @@ mod tests {
         assert_eq!(replies.len(), 8, "{replies:?}");
         assert_eq!(replies[0]["id"], 1);
         assert_eq!(replies[0]["result"]["protocolVersion"], "2025-06-18");
-        assert_eq!(replies[0]["result"]["serverInfo"]["name"], "bananav");
+        assert_eq!(replies[0]["result"]["serverInfo"]["name"], "conslab");
         assert!(replies[0]["result"]["capabilities"]["tools"].is_object());
         let tools = replies[1]["result"]["tools"].as_array().expect("tools");
         assert!(tools.iter().any(|t| t["name"] == "project_info"));

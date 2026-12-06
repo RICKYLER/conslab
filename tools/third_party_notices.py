@@ -30,7 +30,7 @@ def metadata(target):
 def shipped(meta):
     """The packages linked into `bananav`: its normal dependencies, down."""
     nodes = {n["id"]: n for n in meta["resolve"]["nodes"]}
-    root = next(p["id"] for p in meta["packages"] if p["name"] == "bananav")
+    root = next(p["id"] for p in meta["packages"] if p["name"] == "conslab")
     seen, todo = set(), [root]
     while todo:
         pid = todo.pop()

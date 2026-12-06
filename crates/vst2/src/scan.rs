@@ -251,10 +251,10 @@ pub struct Scanner {
 impl Scanner {
     /// ConsLab's own: the program running, when it is ConsLab, and its
     /// bridge when there is one and 32-bit plug-ins are on.
-    pub fn bananav(timeout: Duration) -> Option<Scanner> {
+    pub fn conslab(timeout: Duration) -> Option<Scanner> {
         let exe = std::env::current_exe().ok()?;
         let stem = exe.file_stem()?.to_string_lossy().to_lowercase();
-        (stem == "bananav").then(|| Scanner {
+        matches!(stem.as_str(), "conslab" | "bananav").then(|| Scanner {
             exe,
             bridge: crate::bridge::enabled().then(crate::bridge::exe).flatten(),
             env: Vec::new(),

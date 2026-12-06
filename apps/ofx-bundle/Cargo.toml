@@ -1,5 +1,5 @@
 [package]
-name = "bananav-ofx"
+name = "conslab-ofx"
 description = "ConsLab's effects as an OpenFX binary (ConsLab.ofx) for other OFX hosts."
 version.workspace = true
 edition.workspace = true
@@ -7,7 +7,7 @@ rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 
-[package.metadata.bananav]
+[package.metadata.conslab]
 layer = 7
 
 [lib]

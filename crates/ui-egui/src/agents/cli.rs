@@ -55,7 +55,7 @@ pub(crate) fn main(args: Vec<String>) -> i32 {
         Ok(()) => 0,
         Err(Failure::Usage(message)) => {
             eprintln!("{message}");
-            eprintln!("{}", tr("Run \"bananav-cli help\" for the commands."));
+            eprintln!("{}", tr("Run \"conslab-cli help\" for the commands."));
             2
         }
         Err(Failure::Tool(message)) => {
@@ -497,7 +497,7 @@ fn help() {
     let lines = [
         tr("ConsLab's command line, for people and AI agents. Results come as JSON."),
         "",
-        tr("Usage: bananav-cli <command> [arguments]"),
+        tr("Usage: conslab-cli <command> [arguments]"),
         "",
         tr("Commands:"),
         tr(

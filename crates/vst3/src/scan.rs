@@ -241,10 +241,10 @@ impl Scanner {
     /// ConsLab's own: the program running, when it is ConsLab (a test's
     /// program is not, and has no scan of its own), and its bridge when
     /// there is one and 32-bit plug-ins are on.
-    pub fn bananav(timeout: Duration) -> Option<Scanner> {
+    pub fn conslab(timeout: Duration) -> Option<Scanner> {
         let exe = std::env::current_exe().ok()?;
         let stem = exe.file_stem()?.to_string_lossy().to_lowercase();
-        (stem == "bananav").then(|| Scanner {
+        matches!(stem.as_str(), "conslab" | "bananav").then(|| Scanner {
             exe,
             args: Vec::new(),
             bridge: bv_bridge::enabled().then(bv_bridge::exe).flatten(),

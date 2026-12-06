@@ -1,7 +1,7 @@
 ConsLab — video editor (Linux)
 ==============================
 
-- Website: https://bananav-editor.github.io/
+- Website: https://conslab.rickycontiga14.workers.dev/
 - Help and community: https://discord.gg/vtC7Yasz98
 
 Make the AppImage executable (chmod +x ConsLab-*.AppImage) and run it.

@@ -41,10 +41,10 @@ pub struct Mods {
 fn mcp_configuration() -> String {
     let exe = std::env::current_exe()
         .map(|p| p.to_string_lossy().into_owned())
-        .unwrap_or_else(|_| "bananav".into());
+        .unwrap_or_else(|_| "conslab".into());
     let config = serde_json::json!({
         "mcpServers": {
-            "bananav": {"command": exe, "args": ["mcp", "--live"]},
+            "conslab": {"command": exe, "args": ["mcp", "--live"]},
         },
     });
     serde_json::to_string_pretty(&config).unwrap_or_default()
@@ -137,7 +137,7 @@ impl ModsDialog {
                     ui,
                     &mut mods.agents,
                     tr("AI agents (MCP)"),
-                    tr("AI agents edit the open project through the Model Context Protocol: their program starts \"bananav mcp --live\". Only programs on this computer connect; saving, rendering and opening another project wait for your yes, and every edit is an undo step."),
+                    tr("AI agents edit the open project through the Model Context Protocol: their program starts \"conslab mcp --live\". Only programs on this computer connect; saving, rendering and opening another project wait for your yes, and every edit is an undo step."),
                 );
                 ui.horizontal(|ui| {
                     ui.add_space(26.0);

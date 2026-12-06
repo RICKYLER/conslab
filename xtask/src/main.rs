@@ -267,7 +267,7 @@ fn bridge32() -> Result<()> {
         );
         return Ok(());
     }
-    cargo(&["build", "--target", TARGET, "-p", "bananav-bridge32"])
+    cargo(&["build", "--target", TARGET, "-p", "conslab-bridge32"])
 }
 
 #[derive(Debug)]
@@ -302,13 +302,13 @@ fn metadata() -> Result<Vec<Crate>> {
     let mut crates = Vec::new();
     for p in packages {
         let name = p["name"].as_str().unwrap_or_default().to_string();
-        let meta = &p["metadata"]["bananav"];
+        let meta = &p["metadata"]["conslab"];
         let layer = match &meta["layer"] {
             Value::Number(n) => Some(n.as_u64().ok_or(format!("{name}: not a layer"))?),
             Value::String(s) if s == "tool" => None,
             _ => {
                 return Err(format!(
-                    "{name}: its Cargo.toml lacks `[package.metadata.bananav] layer = N`"
+                    "{name}: its Cargo.toml lacks `[package.metadata.conslab] layer = N`"
                 ));
             }
         };

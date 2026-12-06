@@ -5,7 +5,7 @@
 ;
 ; Built by .github/workflows/package.yml:
 ;   ISCC /DAppVersion=0.2.0 /DArch=x64 /DFiles=<folder of the zip's files>
-;        /O<output folder> /F<file name> packaging\windows\bananav.iss
+;        /O<output folder> /F<file name> packaging\windows\conslab.iss
 
 #ifndef AppVersion
   #define AppVersion "0.0.0"

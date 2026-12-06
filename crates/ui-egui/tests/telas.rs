@@ -7834,7 +7834,7 @@ fn captura_vst2_preferencias() {
 fn captura_vst3_32bit() {
     const X86: &str = "i686-pc-windows-msvc";
     if bv_bridge::exe().is_none() {
-        eprintln!("left out: no 32-bit bridge (cargo build -p bananav-bridge32 --target {X86})");
+        eprintln!("left out: no 32-bit bridge (cargo build -p conslab-bridge32 --target {X86})");
         return;
     }
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");

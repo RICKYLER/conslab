@@ -1,7 +1,7 @@
 ConsLab — video editor (Windows)
 ================================
 
-- Website: https://bananav-editor.github.io/
+- Website: https://conslab.rickycontiga14.workers.dev/
 - Help and community: https://discord.gg/vtC7Yasz98
 
 The installer (ConsLab-...-setup.exe) puts ConsLab in your Start menu, with
@@ -18,8 +18,8 @@ Requirements
   Windows "N" editions, install the Media Feature Pack.
 
 Command line and AI agents
-- bananav-cli.exe, beside ConsLab.exe, is ConsLab's command line: from a
-  terminal, "bananav-cli help" lists its commands (project info, render,
+- conslab-cli.exe, beside ConsLab.exe, is ConsLab's command line: from a
+  terminal, "conslab-cli help" lists its commands (project info, render,
   a frame as a picture, every editing tool). Its results come as JSON.
 - AI agents edit projects through the Model Context Protocol: their
   program starts "ConsLab.exe mcp" (a project of their own), or

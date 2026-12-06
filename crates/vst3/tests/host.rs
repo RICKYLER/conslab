@@ -645,7 +645,7 @@ fn a_32_bit_module_runs_in_the_bridge() {
             "-p",
             "bv-vst3-testplug",
             "-p",
-            "bananav-bridge32",
+            "conslab-bridge32",
         ])
         .args(["--target", X86, "--target-dir"])
         .arg(&target)

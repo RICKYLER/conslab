@@ -1,7 +1,7 @@
 ConsLab — video editor (macOS)
 ==============================
 
-- Website: https://bananav-editor.github.io/
+- Website: https://conslab.rickycontiga14.workers.dev/
 - Help and community: https://discord.gg/vtC7Yasz98
 
 Drag ConsLab into Applications, then open it from there. One app runs on

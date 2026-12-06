@@ -1,5 +1,5 @@
 [package]
-name = "bananav"
+name = "conslab"
 description = "ConsLab — video editor."
 version.workspace = true
 edition.workspace = true
@@ -7,7 +7,7 @@ rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 
-[package.metadata.bananav]
+[package.metadata.conslab]
 layer = 7
 
 [dependencies]

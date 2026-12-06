@@ -1,4 +1,4 @@
-//! What BananaV's 32-bit bridge (`bananav-bridge32.exe`) and the plug-in
+//! What ConsLab's 32-bit bridge (`conslab-bridge32.exe`) and the plug-in
 //! hosts that use it (`bv-vst2`, `bv-vst3`) share: a 32-bit plug-in runs in
 //! a process of its own, fed through that process's standard input and
 //! output.
@@ -27,7 +27,7 @@ pub mod wire;
 use wire::{In, Out, read_frame, write_frame};
 
 /// The bridge's program's name.
-pub const BRIDGE_EXE: &str = "bananav-bridge32.exe";
+pub const BRIDGE_EXE: &str = "conslab-bridge32.exe";
 
 /// An answer's first byte: it failed (its reason follows), it is done (its
 /// values follow), the plug-in crashed in the bridge (what it was doing,

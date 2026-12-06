@@ -430,37 +430,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 
 [[package]]
-name = "bananav"
-version = "0.4.0"
-dependencies = [
- "bv-ui-egui",
-]
-
-[[package]]
-name = "bananav-bridge32"
-version = "0.4.0"
-dependencies = [
- "bv-vst2",
- "bv-vst3",
-]
-
-[[package]]
-name = "bananav-cli"
-version = "0.4.0"
-dependencies = [
- "bv-platform",
-]
-
-[[package]]
-name = "bananav-ofx"
-version = "0.4.0"
-dependencies = [
- "bv-banana",
- "bv-effects",
- "bv-ofx-sys",
-]
-
-[[package]]
 name = "bindgen"
 version = "0.73.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1127,6 +1096,37 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4ca0197aee26d1ae37445ee532fefce43251d24cc7c166799f4d46817f1d3973"
 dependencies = [
  "crossbeam-utils",
+]
+
+[[package]]
+name = "conslab"
+version = "0.4.0"
+dependencies = [
+ "bv-ui-egui",
+]
+
+[[package]]
+name = "conslab-bridge32"
+version = "0.4.0"
+dependencies = [
+ "bv-vst2",
+ "bv-vst3",
+]
+
+[[package]]
+name = "conslab-cli"
+version = "0.4.0"
+dependencies = [
+ "bv-platform",
+]
+
+[[package]]
+name = "conslab-ofx"
+version = "0.4.0"
+dependencies = [
+ "bv-banana",
+ "bv-effects",
+ "bv-ofx-sys",
 ]
 
 [[package]]

@@ -1118,8 +1118,8 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("AI agent", "Agente de IA"),
     ("AI agents (MCP)", "Agentes de IA (MCP)"),
     (
-        "AI agents edit the open project through the Model Context Protocol: their program starts \"bananav mcp --live\". Only programs on this computer connect; saving, rendering and opening another project wait for your yes, and every edit is an undo step.",
-        "Agentes de IA editam o projeto aberto pelo Model Context Protocol: o programa deles inicia \"bananav mcp --live\". Só programas deste computador se conectam; salvar, renderizar e abrir outro projeto esperam o seu sim, e cada edição é um passo de desfazer.",
+        "AI agents edit the open project through the Model Context Protocol: their program starts \"conslab mcp --live\". Only programs on this computer connect; saving, rendering and opening another project wait for your yes, and every edit is an undo step.",
+        "Agentes de IA editam o projeto aberto pelo Model Context Protocol: o programa deles inicia \"conslab mcp --live\". Só programas deste computador se conectam; salvar, renderizar e abrir outro projeto esperam o seu sim, e cada edição é um passo de desfazer.",
     ),
     (
         "AI agents were turned off in ConsLab.",
@@ -10220,8 +10220,8 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Rumbly Growl", "Rosnado retumbante"),
     ("Run", "Escorrer"),
     (
-        "Run \"bananav-cli help\" for the commands.",
-        "Rode \"bananav-cli help\" para ver os comandos.",
+        "Run \"conslab-cli help\" for the commands.",
+        "Rode \"conslab-cli help\" para ver os comandos.",
     ),
     (
         "Run 32-bit VST plug-ins in ConsLab's 32-bit bridge, a process of its own: a crash there costs that process only.",
@@ -14797,8 +14797,8 @@ pub(super) const ENTRIES: &[(&str, &str)] = &[
     ("Upright Video", "Vídeo em pé"),
     ("Upside Down", "De cabeça para baixo"),
     (
-        "Usage: bananav-cli <command> [arguments]",
-        "Uso: bananav-cli <comando> [argumentos]",
+        "Usage: conslab-cli <command> [arguments]",
+        "Uso: conslab-cli <comando> [argumentos]",
     ),
     (
         "Use All Streams and Channels",

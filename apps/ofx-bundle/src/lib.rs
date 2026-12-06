@@ -1,7 +1,7 @@
 //! ConsLab's effects as an OpenFX binary, for other OFX hosts (DaVinci
 //! Resolve, Natron, Nuke…): the same plug-ins ConsLab has built in.
-//! `cargo build --release -p bananav-ofx` makes `bananav_ofx.dll`
-//! (`libbananav_ofx.so` on Linux); copied as
+//! `cargo build --release -p conslab-ofx` makes `conslab_ofx.dll`
+//! (`libconslab_ofx.so` on Linux); copied as
 //! `ConsLab.ofx.bundle/Contents/Win64/ConsLab.ofx` (`Linux-x86-64`…) into
 //! an OFX plug-in folder, hosts find it.
 

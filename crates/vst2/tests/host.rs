@@ -336,7 +336,7 @@ fn a_32_bit_plug_in_runs_in_the_bridge() {
     }
     let built = build("bv-vst2-testplug", Some("i686-pc-windows-msvc"));
     let bridge =
-        build("bananav-bridge32", Some("i686-pc-windows-msvc")).join(bv_vst2::bridge::BRIDGE_EXE);
+        build("conslab-bridge32", Some("i686-pc-windows-msvc")).join(bv_vst2::bridge::BRIDGE_EXE);
     let file = plug_in_file(&built, "bridge");
     assert_eq!(bv_vst2::machine(&file), Some(bv_vst2::Machine::X86));
     // Looked at by the bridge.

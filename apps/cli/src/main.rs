@@ -1,4 +1,4 @@
-//! `bananav-cli`: ConsLab's command line from a terminal.
+//! `conslab-cli`: ConsLab's command line from a terminal.
 //!
 //! On Windows ConsLab's program is a window program: a terminal neither
 //! waits for it nor shows what it writes. This small console program starts
@@ -14,18 +14,20 @@ use std::process::{Command, ExitCode};
 fn program() -> Option<PathBuf> {
     let me = std::env::current_exe().ok()?;
     let dir = me.parent()?;
-    let name = if cfg!(windows) {
-        "bananav.exe"
+    let candidates: &[&str] = if cfg!(windows) {
+        &["ConsLab.exe", "conslab.exe"]
     } else {
-        "bananav"
+        &["ConsLab", "conslab"]
     };
-    let path = dir.join(name);
-    path.is_file().then_some(path)
+    candidates
+        .iter()
+        .map(|name| dir.join(name))
+        .find(|path| path.is_file())
 }
 
 fn main() -> ExitCode {
     let Some(program) = program() else {
-        eprintln!("bananav-cli: ConsLab's program is not beside this one.");
+        eprintln!("conslab-cli: ConsLab's program is not beside this one.");
         return ExitCode::from(2);
     };
     let mut command = Command::new(program);
@@ -37,7 +39,7 @@ fn main() -> ExitCode {
 fn run(mut command: Command) -> ExitCode {
     use std::os::unix::process::CommandExt;
     let e = command.exec();
-    eprintln!("bananav-cli: {e}");
+    eprintln!("conslab-cli: {e}");
     ExitCode::from(2)
 }
 
@@ -69,7 +71,7 @@ fn run(mut command: Command) -> ExitCode {
     {
         Ok(c) => c,
         Err(e) => {
-            eprintln!("bananav-cli: {e}");
+            eprintln!("conslab-cli: {e}");
             return ExitCode::from(2);
         }
     };
@@ -90,7 +92,7 @@ fn run(mut command: Command) -> ExitCode {
     match status {
         Ok(s) => ExitCode::from(s.code().map_or(1, |c| c.clamp(0, 255) as u8)),
         Err(e) => {
-            eprintln!("bananav-cli: {e}");
+            eprintln!("conslab-cli: {e}");
             ExitCode::from(2)
         }
     }

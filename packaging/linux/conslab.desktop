@@ -2,7 +2,7 @@
 Type=Application
 Name=ConsLab
 Comment=Video editor
-Exec=bananav %f
+Exec=conslab %f
 Icon=conslab
 Terminal=false
 Categories=AudioVideo;Video;AudioVideoEditing;

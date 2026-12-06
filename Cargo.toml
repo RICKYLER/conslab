@@ -10,7 +10,7 @@ rust-version = "1.95"
 license = "GPL-3.0-or-later"
 publish = false
 
-# Layers: every crate declares `[package.metadata.bananav] layer = N`.
+# Layers: every crate declares `[package.metadata.conslab] layer = N`.
 # `cargo xtask layers` checks that a crate only depends on lower layers.
 #   0  foundation (time, bitstream, deflate)
 #   1  formats and OS services (color, PNG, WAV, Media Foundation, platform)

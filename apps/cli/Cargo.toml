@@ -1,5 +1,5 @@
 [package]
-name = "bananav-cli"
+name = "conslab-cli"
 description = "ConsLab's command line from a terminal: starts ConsLab's program beside it without a window, passing its arguments, input and output along (Windows' window programs have no console)."
 version.workspace = true
 edition.workspace = true
@@ -7,7 +7,7 @@ rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 
-[package.metadata.bananav]
+[package.metadata.conslab]
 layer = 7
 
 [dependencies]

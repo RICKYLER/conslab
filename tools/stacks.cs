@@ -12,7 +12,7 @@
 //
 //   CARGO_PROFILE_RELEASE_DEBUG=line-tables-only CARGO_PROFILE_RELEASE_LTO=off \
 //   CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 CARGO_TARGET_DIR=<a folder> \
-//   cargo build --release -p bananav
+//   cargo build --release -p conslab
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;

@@ -636,8 +636,8 @@ fn search(
     };
     let found = files(folders);
     let scanners = (
-        Scanner::bananav(TIMEOUT),
-        bv_vst2::scan::Scanner::bananav(TIMEOUT),
+        Scanner::conslab(TIMEOUT),
+        bv_vst2::scan::Scanner::conslab(TIMEOUT),
     );
     let paths = (cache_path("vst3_cache.json"), cache_path("vst2_cache.json"));
     let (all, scanned) = match (scanners, paths) {

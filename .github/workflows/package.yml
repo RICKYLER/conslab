@@ -6,7 +6,7 @@
 #   32-bit bridge for 32-bit VST plug-ins beside it), a README,
 #   the license texts and the third-party notices
 #   (tools/third_party_notices.py), in a zip and in an installer
-#   (packaging/windows/bananav.iss, Inno Setup), which is tried out here;
+#   (packaging/windows/conslab.iss, Inno Setup), which is tried out here;
 # - Linux x64 and ARM64: an AppImage, built on Ubuntu 22.04 for every
 #   distribution since (glibc 2.35), with FFmpeg's libraries built here
 #   under the LGPL (packaging/linux/build_ffmpeg.sh), the third-party and
@@ -78,23 +78,23 @@ jobs:
         env:
           # No Visual C++ runtime to install.
           RUSTFLAGS: -C target-feature=+crt-static
-        # With the command line's console program (bananav-cli.exe).
-        run: cargo build --release -p bananav -p bananav-cli
+        # With the command line's console program (conslab-cli.exe).
+        run: cargo build --release -p conslab -p conslab-cli
       - name: The 32-bit bridge
         if: matrix.arch == 'x64'
         env:
           RUSTFLAGS: -C target-feature=+crt-static
-        run: cargo build --release -p bananav-bridge32 --target i686-pc-windows-msvc
+        run: cargo build --release -p conslab-bridge32 --target i686-pc-windows-msvc
       - name: Zip
         shell: bash
         run: |
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
           name="ConsLab-$version-${GITHUB_SHA::7}-windows-${{ matrix.arch }}"
           mkdir -p "dist/$name"
-          cp target/release/bananav.exe "dist/$name/ConsLab.exe"
-          cp target/release/bananav-cli.exe "dist/$name/conslab-cli.exe"
-          if [ -f target/i686-pc-windows-msvc/release/bananav-bridge32.exe ]; then
-            cp target/i686-pc-windows-msvc/release/bananav-bridge32.exe "dist/$name/bananav-bridge32.exe"
+          cp target/release/conslab.exe "dist/$name/ConsLab.exe"
+          cp target/release/conslab-cli.exe "dist/$name/conslab-cli.exe"
+          if [ -f target/i686-pc-windows-msvc/release/conslab-bridge32.exe ]; then
+            cp target/i686-pc-windows-msvc/release/conslab-bridge32.exe "dist/$name/conslab-bridge32.exe"
           fi
           cp packaging/windows/README.txt "dist/$name/"
           cp LICENSE "dist/$name/LICENSE.txt"
@@ -192,7 +192,7 @@ jobs:
       - name: ConsLab
         run: |
           export PKG_CONFIG_PATH="$PWD/ffmpeg-lgpl/lib/pkgconfig"
-          cargo build --release -p bananav
+          cargo build --release -p conslab
       - name: AppImage
         run: |
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
@@ -204,7 +204,7 @@ jobs:
           # not found by linuxdeploy): inside, for systems without it.
           lib="/usr/lib/$(gcc -dumpmachine)"
           ./linuxdeploy-${{ matrix.tool }}.AppImage --appimage-extract-and-run \
-            --appdir AppDir -e target/release/bananav \
+            --appdir AppDir -e target/release/conslab \
             -l "$lib/libxkbcommon.so.0" -l "$lib/libxkbcommon-x11.so.0" \
             -d packaging/linux/conslab.desktop -i packaging/icons/conslab.png --output appimage
           mkdir -p "dist/$name"
@@ -234,7 +234,7 @@ jobs:
             cat "/usr/share/doc/$pkg/copyright" >> "$notices" 2>/dev/null || echo "(no copyright file)" >> "$notices"
             printf '\n' >> "$notices"
           done
-          ldd target/release/bananav
+          ldd target/release/conslab
           echo "NAME=$name" >> "$GITHUB_ENV"
       - name: LGPL sources
         # FFmpeg's and LAME's sources go with the packages (the LGPL asks
@@ -322,18 +322,18 @@ jobs:
           CARGO_BUILD_JOBS: "2"
         run: |
           export PKG_CONFIG_PATH="$PWD/ffmpeg-lgpl/lib/pkgconfig"
-          cargo build --release -p bananav
-          otool -L target/release/bananav
+          cargo build --release -p conslab
+          otool -L target/release/conslab
       - name: Kept for the app
         run: |
           mkdir -p "kept/${{ matrix.arch }}"
-          cp target/release/bananav "kept/${{ matrix.arch }}/bananav"
+          cp target/release/conslab "kept/${{ matrix.arch }}/conslab"
           cp -R ffmpeg-lgpl "kept/${{ matrix.arch }}/ffmpeg-lgpl"
-          tar -czf "bananav-macos-${{ matrix.arch }}.tar.gz" -C kept "${{ matrix.arch }}"
+          tar -czf "conslab-macos-${{ matrix.arch }}.tar.gz" -C kept "${{ matrix.arch }}"
       - uses: actions/upload-artifact@v4
         with:
-          name: bananav-macos-${{ matrix.arch }}
-          path: bananav-macos-${{ matrix.arch }}.tar.gz
+          name: conslab-macos-${{ matrix.arch }}
+          path: conslab-macos-${{ matrix.arch }}.tar.gz
           retention-days: 7
 
   macos:
@@ -345,7 +345,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: actions/download-artifact@v4
         with:
-          pattern: bananav-macos-*
+          pattern: conslab-macos-*
           path: builds
           merge-multiple: true
       - name: The signing keychain
@@ -372,7 +372,7 @@ jobs:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
         run: |
-          for a in arm64 x86_64; do tar -xzf "builds/bananav-macos-$a.tar.gz" -C builds; done
+          for a in arm64 x86_64; do tar -xzf "builds/conslab-macos-$a.tar.gz" -C builds; done
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
           name="ConsLab-$version-${GITHUB_SHA::7}-macos-universal"
           docs="$RUNNER_TEMP/docs"
@@ -392,8 +392,8 @@ jobs:
           cp crates/vst3-sys/licenses/vst3-pluginterfaces.txt "$docs/VST3-SDK-interfaces-license.txt"
           python3 tools/third_party_notices.py aarch64-apple-darwin > "$docs/THIRD-PARTY-NOTICES.txt"
           python3 packaging/macos/make_app.py --version "$version" \
-            --arch arm64 builds/arm64/bananav builds/arm64/ffmpeg-lgpl \
-            --arch x86_64 builds/x86_64/bananav builds/x86_64/ffmpeg-lgpl \
+            --arch arm64 builds/arm64/conslab builds/arm64/ffmpeg-lgpl \
+            --arch x86_64 builds/x86_64/conslab builds/x86_64/ffmpeg-lgpl \
             --out dist --dmg "$name.dmg" --docs "$docs"
           echo "NAME=$name" >> "$GITHUB_ENV"
       - name: A start

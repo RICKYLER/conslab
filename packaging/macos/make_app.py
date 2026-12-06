@@ -2,8 +2,8 @@
 """Makes ConsLab.app and its disk image for macOS (run on a Mac).
 
     python3 packaging/macos/make_app.py --version 0.4.0 \
-        --arch arm64 <bananav built for arm64> <its FFmpeg prefix> \
-        --arch x86_64 <bananav built for x86_64> <its FFmpeg prefix> \
+        --arch arm64 <conslab built for arm64> <its FFmpeg prefix> \
+        --arch x86_64 <conslab built for x86_64> <its FFmpeg prefix> \
         --out dist [--dmg ConsLab-0.4.0-macos-universal.dmg] [--docs <folder>]
 
 - One program for both of the Mac's processors (Apple's chips and Intel):
