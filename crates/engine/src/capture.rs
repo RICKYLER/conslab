@@ -481,7 +481,8 @@ impl Capture {
     pub fn drain_audio(&self, i: usize) -> Vec<f32> {
         self.workers
             .get(i)
-            .and_then(|w| w.live_pcm.lock().ok().map(std::mem::take))
+            .and_then(|w| w.live_pcm.lock().ok())
+            .map(|mut buf| std::mem::take(&mut *buf))
             .unwrap_or_default()
     }
 
