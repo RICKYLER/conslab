@@ -1,4 +1,4 @@
-//! Brightness and Contrast through BananaV's OpenFX host, as any host runs
+//! Brightness and Contrast through ConsLab's OpenFX host, as any host runs
 //! it: described as VEGAS's, Calculate Brightness & Contrast reading the
 //! frame at the cursor, and the light the host measured for Current Clip
 //! and for Set for each Frame independently (the three keyed at every
@@ -22,7 +22,7 @@ fn plugin() -> &'static Arc<Plugin> {
                 bv_effects::get_plugin,
                 None,
             );
-            let (plugins, failures) = bin.plugins().expect("BananaV's effects load");
+            let (plugins, failures) = bin.plugins().expect("ConsLab's effects load");
             assert!(failures.is_empty(), "{failures:?}");
             plugins
         })

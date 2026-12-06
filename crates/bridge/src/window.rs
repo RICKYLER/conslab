@@ -164,7 +164,7 @@ impl EditorWindow {
     /// A window titled `title` with a client area of `w` × `h` (hidden
     /// until [`EditorWindow::show`]).
     pub fn open(title: &str, w: i32, h: i32) -> Option<EditorWindow> {
-        let class = wide("BananaVBridgeEditor");
+        let class = wide("ConsLabBridgeEditor");
         let name = wide(title);
         // SAFETY: plain calls; the class is registered once per process
         // (a second registration fails harmlessly).
@@ -228,7 +228,7 @@ impl EditorWindow {
         move |w, h| resize(hwnd, w, h)
     }
 
-    /// Puts the window inside BananaV's window `parent` (another
+    /// Puts the window inside ConsLab's window `parent` (another
     /// process's, a system's handle): a child of it at its corner, `w` ×
     /// `h` big, shown, its frame gone. The plug-in's own windows stay this
     /// process's (children of this one): it never deals with a window of
@@ -263,7 +263,7 @@ impl EditorWindow {
 }
 
 /// Gives window `hwnd` a client area of `w` × `h` (a child's, inside
-/// BananaV's window, its whole size).
+/// ConsLab's window, its whole size).
 pub fn resize(hwnd: isize, w: i32, h: i32) {
     // SAFETY: a window of this process.
     let child = unsafe { GetWindowLongPtrW(hwnd, GWL_STYLE) } as u32 & WS_CHILD != 0;

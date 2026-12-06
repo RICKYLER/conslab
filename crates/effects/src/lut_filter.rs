@@ -5,11 +5,11 @@
 //! Tetrahedral (best). Picking a file names the table after its title (or
 //! the file's name).
 //!
-//! The colors are the ones the host hands over (in BananaV's 8-bit
+//! The colors are the ones the host hands over (in ConsLab's 8-bit
 //! projects, as VEGAS's, the encoded ones), unpremultiplied; a file that
 //! cannot be read changes nothing.
 //!
-//! VEGAS's has no presets; BananaV's are looks of its own ([`looks`]),
+//! VEGAS's has no presets; ConsLab's are looks of its own ([`looks`]),
 //! tables it makes and writes to a folder of the user's the first time
 //! they are needed (their File starts with [`LOOKS`]).
 #![allow(unsafe_code)]
@@ -260,13 +260,13 @@ fn render(fx: Fx, args: Props) -> OfxStatus {
     })
 }
 
-// BananaV's looks: the presets' tables.
+// ConsLab's looks: the presets' tables.
 
-/// Where a preset's File starts when its table is one of BananaV's looks:
+/// Where a preset's File starts when its table is one of ConsLab's looks:
 /// the folder they are written to takes its place ([`resolve`]).
 pub const LOOKS: &str = "<looks>/";
 
-/// How many points each way BananaV's looks have.
+/// How many points each way ConsLab's looks have.
 const LOOK_POINTS: usize = 17;
 
 fn luma(c: [f32; 3]) -> f32 {
@@ -296,7 +296,7 @@ fn overlay(a: f32, b: f32) -> f32 {
     }
 }
 
-/// BananaV's looks: their names (the presets') and what each does to a
+/// ConsLab's looks: their names (the presets') and what each does to a
 /// color (0–1, encoded).
 #[allow(clippy::type_complexity)]
 const LOOK_LIST: [(&str, fn([f32; 3]) -> [f32; 3]); 8] = [
@@ -335,7 +335,7 @@ const LOOK_LIST: [(&str, fn([f32; 3]) -> [f32; 3]); 8] = [
     }),
 ];
 
-/// BananaV's looks: each one's name and file, and the `.cube` text of its
+/// ConsLab's looks: each one's name and file, and the `.cube` text of its
 /// table.
 pub fn looks() -> Vec<(&'static str, String, String)> {
     let n = LOOK_POINTS;
@@ -359,7 +359,7 @@ pub fn looks() -> Vec<(&'static str, String, String)> {
         .collect()
 }
 
-/// Writes BananaV's looks to `dir` (each that is missing or differs).
+/// Writes ConsLab's looks to `dir` (each that is missing or differs).
 pub fn write_looks(dir: &Path) -> std::io::Result<()> {
     std::fs::create_dir_all(dir)?;
     for (_, file, text) in looks() {
@@ -371,7 +371,7 @@ pub fn write_looks(dir: &Path) -> std::io::Result<()> {
     Ok(())
 }
 
-/// A preset's File with BananaV's looks written to `dir`.
+/// A preset's File with ConsLab's looks written to `dir`.
 pub fn resolve(file: &str, dir: &Path) -> String {
     match file.strip_prefix(LOOKS) {
         Some(rest) => dir.join(rest).display().to_string(),
@@ -379,7 +379,7 @@ pub fn resolve(file: &str, dir: &Path) -> String {
     }
 }
 
-/// The factory presets: BananaV's looks, worked out tetrahedrally. Only
+/// The factory presets: ConsLab's looks, worked out tetrahedrally. Only
 /// their names and files: the tables' text (thousands of numbers each) is
 /// written once, by [`write_looks`] — the interface lists the presets
 /// every frame its windows show them.

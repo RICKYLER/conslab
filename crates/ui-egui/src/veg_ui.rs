@@ -14,7 +14,7 @@ use bv_timeline::{
     Effect, KeyCurve, KeyHandles, MediaInfo, PluginFx, PluginKey, PluginParam, PluginValue,
 };
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::i18n::tr;
 
 /// The id a `.veg` gives ConsLab's own effects' twins.
@@ -463,7 +463,7 @@ fn locate(path: &str, beside: &Path) -> PathBuf {
 }
 
 /// File › Import › VEG Project.
-pub(crate) fn import(app: &mut BananaApp) {
+pub(crate) fn import(app: &mut ConsLabApp) {
     let Some(path) = rfd::FileDialog::new()
         .set_title(crate::i18n::os_text(tr("Import VEG Project")))
         .add_filter(crate::i18n::os_text(tr("VEG Project")), &["veg"])
@@ -476,7 +476,7 @@ pub(crate) fn import(app: &mut BananaApp) {
 }
 
 /// Opens `path` as a new, unsaved project, saying what did not come in.
-pub(crate) fn open(app: &mut BananaApp, path: &Path) {
+pub(crate) fn open(app: &mut ConsLabApp, path: &Path) {
     let doc = match std::fs::read(path)
         .map_err(|e| e.to_string())
         .and_then(|bytes| veg::read(&bytes).map_err(|e| e.to_string()))
@@ -614,7 +614,7 @@ fn documents() -> String {
 }
 
 /// File › Export › VEG Project.
-pub(crate) fn export(app: &mut BananaApp) {
+pub(crate) fn export(app: &mut ConsLabApp) {
     let stem = app
         .project_path
         .as_ref()
@@ -639,7 +639,7 @@ pub(crate) fn export(app: &mut BananaApp) {
 
 /// The project written as a `.veg` to `path` (File › Export › VEG
 /// Project's file; AI agents' too).
-pub(crate) fn write_to(app: &BananaApp, path: &Path) -> std::io::Result<()> {
+pub(crate) fn write_to(app: &ConsLabApp, path: &Path) -> std::io::Result<()> {
     let rate = app.project().settings.frame_rate;
     let options = veg::WriteOptions {
         path: path.to_string_lossy().into_owned(),

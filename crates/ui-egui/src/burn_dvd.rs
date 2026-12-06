@@ -13,7 +13,7 @@ use bv_engine::{AudioParams, FileFormat, RenderOptions, RenderSettings, VideoPar
 use bv_platform::Burner;
 use serde::{Deserialize, Serialize};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::burn_job::{BurnJob, Drives, Step, Task, drive_box, no_drive_note};
 use crate::egui::{self, RichText, vec2};
 use crate::i18n::tr;
@@ -151,7 +151,7 @@ pub(crate) struct BurnDvdDialog {
 }
 
 impl BurnDvdDialog {
-    fn new(app: &BananaApp, drives: Drives) -> BurnDvdDialog {
+    fn new(app: &ConsLabApp, drives: Drives) -> BurnDvdDialog {
         let s = &app.settings.burn_dvd;
         BurnDvdDialog {
             format: s
@@ -169,7 +169,7 @@ impl BurnDvdDialog {
     }
 
     /// Draws the dialog; `false` once it is closed.
-    pub(crate) fn show(&mut self, ctx: &egui::Context, app: &mut BananaApp) -> bool {
+    pub(crate) fn show(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) -> bool {
         let drives = self.drives.found();
         if drives.is_none() {
             ctx.request_repaint_after(Duration::from_millis(200));
@@ -252,7 +252,7 @@ impl BurnDvdDialog {
     }
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Tools › Burn Disc › DVD….
     pub(crate) fn open_burn_dvd(&mut self) {
         if self.project().duration() == Tick::ZERO {
@@ -349,7 +349,7 @@ mod tests {
 
     #[test]
     fn the_dialog_starts_a_render_into_a_dvd_folder() {
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.load_demo();
         app.start_dvd_burn(DvdFormat::Ntsc, crate::burn_job::review_drive(), 0, false);
         let job = app.menu_dialogs.more.burn_job.as_ref().unwrap();

@@ -12,7 +12,7 @@ use bv_timeline::{
 };
 
 use super::{Layout, Row, TimelineView};
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, Color32, FontId, Key, Pos2, Rect, Shape, Stroke, pos2, vec2};
 
 /// What the pointer is over: a point of an envelope or its line.
@@ -1064,7 +1064,7 @@ pub(crate) fn parse_value(kind: EnvelopeKind, text: &str) -> Option<f32> {
 pub(crate) fn set_to_ui(
     view: &mut TimelineView,
     ui: &egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     l: &Layout,
     project: &Project,
 ) {
@@ -1135,7 +1135,7 @@ pub(crate) fn set_to_ui(
     }
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Delete with envelope points picked: they go, in one undo (an
     /// envelope's first point stays).
     pub(crate) fn delete_envelope_picks(&mut self) {

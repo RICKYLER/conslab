@@ -21,7 +21,7 @@ use bv_engine::Engine;
 use bv_timeline::otio::{self, MediaRef, MediaRefSource};
 use bv_timeline::{ImageSequence, MediaId, MediaInfo, MediaSource, Project};
 
-use crate::app::{BananaApp, Pending};
+use crate::app::{ConsLabApp, Pending};
 use crate::egui;
 use crate::i18n::tr;
 
@@ -249,7 +249,7 @@ fn file_name(p: &Path) -> String {
 }
 
 /// Whether a bundle is being packed or unpacked (said, if so).
-fn busy(app: &mut BananaApp) -> bool {
+fn busy(app: &mut ConsLabApp) -> bool {
     let busy = app.otio_job.is_some();
     if busy {
         app.report_error(tr(
@@ -340,7 +340,7 @@ fn plan(p: &Project) -> Plan {
 
 /// File › Export › OpenTimelineIO: a document, or a bundle with the media
 /// its events use, as the name's extension says.
-pub(crate) fn export(app: &mut BananaApp) {
+pub(crate) fn export(app: &mut ConsLabApp) {
     if busy(app) {
         return;
     }
@@ -375,7 +375,7 @@ pub(crate) fn export(app: &mut BananaApp) {
 }
 
 /// Starts writing a bundle (`zipped`: `.otioz`; else the folder `.otiod`).
-fn pack(app: &mut BananaApp, path: PathBuf, name: &str, zipped: bool) {
+fn pack(app: &mut ConsLabApp, path: PathBuf, name: &str, zipped: bool) {
     if !zipped && path.exists() {
         app.report_error(trf!(
             "{} already exists: choose another name.",
@@ -482,7 +482,7 @@ fn write_folder(
 
 /// File › Import › OpenTimelineIO (after the question about unsaved
 /// changes).
-pub(crate) fn import_dialog(app: &mut BananaApp) {
+pub(crate) fn import_dialog(app: &mut ConsLabApp) {
     let Some(path) = rfd::FileDialog::new()
         .set_title(crate::i18n::os_text(tr("Import OpenTimelineIO")))
         .add_filter("OpenTimelineIO (*.otio, *.otioz)", &["otio", "otioz"])
@@ -498,7 +498,7 @@ pub(crate) fn import_dialog(app: &mut BananaApp) {
 /// bundle (a `.otioz` is unpacked into a folder beside it first; a
 /// `.otiod`, a folder, opens its `content.otio`), Final Cut Pro 7's XML or
 /// FCPXML.
-pub(crate) fn open(app: &mut BananaApp, path: PathBuf) {
+pub(crate) fn open(app: &mut ConsLabApp, path: PathBuf) {
     if busy(app) {
         return;
     }
@@ -530,7 +530,7 @@ fn unpack_folder(zip: &Path) -> PathBuf {
         .expect("a name is free")
 }
 
-fn unpack(app: &mut BananaApp, zip: PathBuf) {
+fn unpack(app: &mut ConsLabApp, zip: PathBuf) {
     let folder = unpack_folder(&zip);
     let label = trf!("Unpacking {}", file_name(&zip));
     app.otio_job = Some(Job::start(label, move |work| {
@@ -651,7 +651,7 @@ fn find(r: &mut MediaRef, dir: &Path, rate: FrameRate) -> Option<MediaInfo> {
 }
 
 /// Opens an OpenTimelineIO document as a new, unsaved project.
-fn open_document(app: &mut BananaApp, path: &Path) {
+fn open_document(app: &mut ConsLabApp, path: &Path) {
     let read = fs::read_to_string(path)
         .map_err(|e| e.to_string())
         .and_then(|text| otio::read(&text));
@@ -664,7 +664,7 @@ fn open_document(app: &mut BananaApp, path: &Path) {
 /// File › Import › Final Cut Pro 7/DaVinci Resolve (*.xml) or Final Cut
 /// Pro X (*.fcpxml): the file's sequence as a new, unsaved project, what
 /// could not come in reported.
-pub(crate) fn import_fcp(app: &mut BananaApp, fcpxml: bool) {
+pub(crate) fn import_fcp(app: &mut ConsLabApp, fcpxml: bool) {
     let (title, filter, ext) = if fcpxml {
         (tr("Import Final Cut Pro X"), "FCPXML (*.fcpxml)", "fcpxml")
     } else {
@@ -686,7 +686,7 @@ pub(crate) fn import_fcp(app: &mut BananaApp, fcpxml: bool) {
 }
 
 /// Imports Final Cut Pro 7 XML (or FCPXML) file `path`.
-pub(crate) fn import_fcp_file(app: &mut BananaApp, path: &Path, fcpxml: bool) {
+pub(crate) fn import_fcp_file(app: &mut ConsLabApp, path: &Path, fcpxml: bool) {
     let read = fs::read_to_string(path)
         .map_err(|e| e.to_string())
         .and_then(|text| {
@@ -704,7 +704,7 @@ pub(crate) fn import_fcp_file(app: &mut BananaApp, path: &Path, fcpxml: bool) {
 
 /// Opens a timeline document read from `path` as a new, unsaved project
 /// (its media found from its folder), saying what did not come in.
-fn open_doc(app: &mut BananaApp, mut doc: otio::Document, path: &Path) {
+fn open_doc(app: &mut ConsLabApp, mut doc: otio::Document, path: &Path) {
     let dir = path.parent().unwrap_or(Path::new("."));
     let base = app.blank_project().settings;
     let found: Vec<Option<MediaInfo>> = doc
@@ -763,7 +763,7 @@ fn open_doc(app: &mut BananaApp, mut doc: otio::Document, path: &Path) {
 
 /// Follows a bundle's work: when it ends, says so (or opens the document
 /// unpacked, after the question about unsaved changes).
-pub(crate) fn follow(app: &mut BananaApp, ctx: &egui::Context) {
+pub(crate) fn follow(app: &mut ConsLabApp, ctx: &egui::Context) {
     let Some(job) = &app.otio_job else {
         return;
     };
@@ -792,7 +792,7 @@ pub(crate) fn follow(app: &mut BananaApp, ctx: &egui::Context) {
 
 /// The status bar's part while a bundle is packed or unpacked: Cancel, how
 /// far, what.
-pub(crate) fn status(app: &BananaApp, ui: &mut egui::Ui) {
+pub(crate) fn status(app: &ConsLabApp, ui: &mut egui::Ui) {
     let Some(job) = &app.otio_job else {
         return;
     };
@@ -972,7 +972,7 @@ mod tests {
     fn a_timeline_opens_as_a_new_project() {
         let dir = std::env::temp_dir().join(format!("bv-otio-open-{}", std::process::id()));
         fs::create_dir_all(&dir).unwrap();
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.load_demo();
         let before = app.project().clone();
         let path = dir.join("Demo.otio");
@@ -1027,7 +1027,7 @@ mod tests {
         );
         let path = dir.join("Cut.xml");
         fs::write(&path, xml).unwrap();
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         import_fcp_file(&mut app, &path, false);
         let p = app.project();
         assert_eq!(p.clips().count(), 2);

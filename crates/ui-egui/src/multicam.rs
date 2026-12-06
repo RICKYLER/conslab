@@ -19,7 +19,7 @@ use bv_core::Tick;
 use bv_engine::{MediaStamps, SyncOutcome};
 use bv_timeline::{Clip, ClipId, Project, TrackId, TrackKind, Transform, Transition};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, Color32, Pos2, Rect, Stroke, pos2};
 use crate::i18n::tr;
 
@@ -168,7 +168,7 @@ fn stamp_offsets(
     )
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// The tracks of the selected events: the cameras Create Multicamera
     /// Track makes one track of (Ctrl+A: all of them).
     fn multicam_tracks(&self) -> Vec<TrackId> {
@@ -687,7 +687,7 @@ pub(crate) fn paint(painter: &egui::Painter, frame: Rect, tiles: &[Tile], look: 
 /// (with Ctrl, a crossfade).
 pub(crate) fn overlay(
     ui: &egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     frame: Rect,
     tiles: &[Tile],
     look: &TileLook,
@@ -706,7 +706,7 @@ pub(crate) fn overlay(
 }
 
 /// The synchronization by sound's progress in the status bar, with Cancel.
-pub(crate) fn status(app: &mut BananaApp, ui: &mut egui::Ui) {
+pub(crate) fn status(app: &mut ConsLabApp, ui: &mut egui::Ui) {
     if app.audio_sync.is_none() {
         return;
     }

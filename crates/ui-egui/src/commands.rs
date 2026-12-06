@@ -7,7 +7,7 @@ use bv_timeline::{ChannelMap, EnvelopeKind, RippleScope, TrackKind};
 
 use crate::app::actions::LayoutPreset;
 use crate::app::more_actions::Script;
-use crate::app::{BananaApp, Pending, Tool};
+use crate::app::{ConsLabApp, Pending, Tool};
 use crate::dock::Tab;
 use crate::egui::{Key, Modifiers};
 use crate::icons::Icon;
@@ -683,7 +683,7 @@ pub(crate) fn all() -> Vec<Cmd> {
 }
 
 impl Cmd {
-    pub fn label(self, app: &BananaApp) -> String {
+    pub fn label(self, app: &ConsLabApp) -> String {
         use Cmd::*;
         let s: &str = match self {
             New => tr("New…"),
@@ -1185,7 +1185,7 @@ impl Cmd {
     }
 
     /// `Some(state)` for check/radio items.
-    pub fn checked(self, app: &BananaApp) -> Option<bool> {
+    pub fn checked(self, app: &ConsLabApp) -> Option<bool> {
         use Cmd::*;
         let v = &app.timeline;
         // The layout in use, marked as VEGAS's (the others unmarked).
@@ -1320,7 +1320,7 @@ impl Cmd {
         )
     }
 
-    pub fn enabled(self, app: &BananaApp) -> bool {
+    pub fn enabled(self, app: &ConsLabApp) -> bool {
         use Cmd::*;
         let sel = !app.selection.is_empty();
         let clip = app.clipboard.is_some();
@@ -1438,7 +1438,7 @@ impl Cmd {
     /// Runs the command. The timeline's view follows the edit cursor when
     /// the command moved it (the arrows past the view's edge, Go To, a
     /// marker's number).
-    pub fn run(self, app: &mut BananaApp) {
+    pub fn run(self, app: &mut ConsLabApp) {
         let from = app.cursor;
         self.act(app);
         if app.cursor != from {
@@ -1446,7 +1446,7 @@ impl Cmd {
         }
     }
 
-    fn act(self, app: &mut BananaApp) {
+    fn act(self, app: &mut ConsLabApp) {
         use Cmd::*;
         match self {
             New => app.request(Pending::New),
@@ -1954,7 +1954,7 @@ pub(crate) fn automation_mode_name(m: bv_timeline::AutomationMode) -> &'static s
     }
 }
 
-pub fn shortcut_table(app: &BananaApp) -> Vec<(String, String)> {
+pub fn shortcut_table(app: &ConsLabApp) -> Vec<(String, String)> {
     let reg = crate::keymap::registry();
     let mut v: Vec<(String, String)> = reg
         .iter()
@@ -2000,7 +2000,7 @@ mod tests {
     use super::*;
     use crate::egui;
 
-    fn frame(ctx: &egui::Context, app: &mut BananaApp, events: Vec<egui::Event>) {
+    fn frame(ctx: &egui::Context, app: &mut ConsLabApp, events: Vec<egui::Event>) {
         let raw = egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(
                 egui::Pos2::ZERO,
@@ -2014,8 +2014,8 @@ mod tests {
     }
 
     /// Frames until the sound plays: playback waits for the preview's
-    /// first frame (`BananaApp::preroll`), a few frames here.
-    fn until_playing(ctx: &egui::Context, app: &mut BananaApp) {
+    /// first frame (`ConsLabApp::preroll`), a few frames here.
+    fn until_playing(ctx: &egui::Context, app: &mut ConsLabApp) {
         let start = std::time::Instant::now();
         while !app.engine.is_playing() {
             assert!(
@@ -2027,7 +2027,7 @@ mod tests {
         }
     }
 
-    fn press(ctx: &egui::Context, app: &mut BananaApp, modifiers: Modifiers, key: Key) {
+    fn press(ctx: &egui::Context, app: &mut ConsLabApp, modifiers: Modifiers, key: Key) {
         let event = |pressed| egui::Event::Key {
             key,
             physical_key: None,
@@ -2038,7 +2038,7 @@ mod tests {
         frame(ctx, app, vec![event(true), event(false)]);
     }
 
-    fn click(ctx: &egui::Context, app: &mut BananaApp, pos: egui::Pos2) {
+    fn click(ctx: &egui::Context, app: &mut ConsLabApp, pos: egui::Pos2) {
         let button = |pressed| egui::Event::PointerButton {
             pos,
             button: egui::PointerButton::Primary,
@@ -2052,7 +2052,7 @@ mod tests {
     #[test]
     fn switches_that_follow_edits_belong_to_them() {
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx.clone());
+        let mut app = ConsLabApp::new(ctx.clone());
         app.load_demo();
         let (id, media) = app
             .project()
@@ -2088,7 +2088,7 @@ mod tests {
     #[test]
     fn track_motion_opens_for_the_current_video_track() {
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx.clone());
+        let mut app = ConsLabApp::new(ctx.clone());
         app.load_demo();
         let v = app.project().tracks[0].id;
         app.selected_track = Some(v);
@@ -2132,7 +2132,7 @@ mod tests {
     #[test]
     fn multicamera_tracks_are_made_cut_and_expanded() {
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx.clone());
+        let mut app = ConsLabApp::new(ctx.clone());
         app.load_demo();
         app.multicam_for_review();
         let p = app.project();
@@ -2202,7 +2202,7 @@ mod tests {
     #[test]
     fn custom_compositing_asks_for_a_compositor_and_keeps_it() {
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx);
+        let mut app = ConsLabApp::new(ctx);
         app.load_demo();
         let v = app.project().tracks[0].id;
         app.choose_custom_compositing(v, false);
@@ -2277,7 +2277,7 @@ mod tests {
                 .collect(),
         );
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx);
+        let mut app = ConsLabApp::new(ctx);
         let s = bv_core::Tick::from_seconds;
         let (ca, cb) = app.modify(|p| {
             let (ma, mb) = (p.add_media(a), p.add_media(b));
@@ -2329,9 +2329,9 @@ mod tests {
         w.finish().unwrap();
         let info = bv_engine::Engine::probe_file(&path.to_string_lossy()).unwrap();
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx);
+        let mut app = ConsLabApp::new(ctx);
         let media = app.modify(|p| p.add_media(info));
-        let wait = |app: &BananaApp| {
+        let wait = |app: &ConsLabApp| {
             for _ in 0..2000 {
                 if app.engine.beat_progress().is_some_and(|p| p.finished) {
                     return;
@@ -2351,7 +2351,7 @@ mod tests {
         }
         app.keep_beats();
         assert!(app.beat_dialog.is_none());
-        let count = |app: &BananaApp| app.project().media(media).unwrap().markers.len();
+        let count = |app: &ConsLabApp| app.project().media(media).unwrap().markers.len();
         assert_eq!(count(&app), shown.len());
         app.beat_detection(media);
         wait(&app);
@@ -2400,7 +2400,7 @@ mod tests {
         w.finish().unwrap();
         let info = bv_engine::Engine::probe_file(&path.to_string_lossy()).unwrap();
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx);
+        let mut app = ConsLabApp::new(ctx);
         let s = bv_core::Tick::from_seconds;
         let clip = app.modify(|p| {
             let m = p.add_media(info);
@@ -2476,7 +2476,7 @@ mod tests {
         w.finish().unwrap();
         let info = bv_engine::Engine::probe_file(&path.to_string_lossy()).unwrap();
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx);
+        let mut app = ConsLabApp::new(ctx);
         let s = bv_core::Tick::from_seconds_f64;
         let (narration, music, clip) = app.modify(|p| {
             let m = p.add_media(info);
@@ -2534,7 +2534,7 @@ mod tests {
     #[test]
     fn takes_are_added_stepped_chosen_deleted_and_renamed() {
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx.clone());
+        let mut app = ConsLabApp::new(ctx.clone());
         app.load_demo();
         let p = app.project();
         let video = p
@@ -2578,7 +2578,7 @@ mod tests {
     fn velocity_freeze_progress_and_reverse_on_the_selected_events() {
         use bv_timeline::EnvelopeKind;
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx.clone());
+        let mut app = ConsLabApp::new(ctx.clone());
         app.load_demo();
         let p = app.project();
         let video = p
@@ -2624,7 +2624,7 @@ mod tests {
         assert!(c.reverse.is_some());
         assert_eq!(c.source_time(c.start), before.source_time(before.end()));
         // Its subclip in Project Media, backward, made once.
-        let reversed = |app: &BananaApp| {
+        let reversed = |app: &ConsLabApp| {
             app.project()
                 .subclips
                 .iter()
@@ -2648,7 +2648,7 @@ mod tests {
     #[test]
     fn loudness_meters_open_and_read_the_engine() {
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx.clone());
+        let mut app = ConsLabApp::new(ctx.clone());
         let km = crate::keymap::Keymap::in_memory();
         let action = crate::keymap::Action::Cmd(Cmd::Window(Tab::LoudnessMeters));
         assert_eq!(km.text_for(action), crate::i18n::system_keys("Ctrl+Alt+7"));
@@ -2677,7 +2677,7 @@ mod tests {
     #[test]
     fn adjustment_tracks_and_events_go_in_where_vegas_puts_them() {
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx.clone());
+        let mut app = ConsLabApp::new(ctx.clone());
         app.load_demo();
         Cmd::InsertAdjustmentTrack.run(&mut app);
         let p = app.project();
@@ -2710,7 +2710,7 @@ mod tests {
     fn v_and_p_insert_show_and_hide_track_envelopes() {
         use bv_timeline::TrackId;
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx.clone());
+        let mut app = ConsLabApp::new(ctx.clone());
         app.load_demo();
         app.insert_track(TrackKind::Audio);
         let audio: Vec<TrackId> = app
@@ -2723,7 +2723,7 @@ mod tests {
         assert!(audio.len() >= 2);
         app.pick_track(audio[0], false, false);
         app.pick_track(audio[1], false, true);
-        let has = |app: &BananaApp, kind| {
+        let has = |app: &ConsLabApp, kind| {
             audio[..2].iter().all(|&t| {
                 app.project()
                     .track(t)
@@ -2757,7 +2757,7 @@ mod tests {
     /// effects then work on them too); moved there, events stay.
     #[test]
     fn media_go_on_an_adjustment_track() {
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.load_demo();
         Cmd::InsertAdjustmentTrack.run(&mut app);
         let adjust = app.project().tracks[0].id;
@@ -2776,7 +2776,7 @@ mod tests {
     #[test]
     fn downmix_and_dim_switch_playback_only() {
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx.clone());
+        let mut app = ConsLabApp::new(ctx.clone());
         let before = app.project().clone();
         assert_eq!(Cmd::Downmix.checked(&app), Some(false));
         // A stereo project folds to mono, and back.
@@ -2796,7 +2796,7 @@ mod tests {
     fn track_list_keys_act_on_the_selected_track() {
         use crate::keymap::Context;
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx.clone());
+        let mut app = ConsLabApp::new(ctx.clone());
         app.load_demo();
         frame(&ctx, &mut app, Vec::new());
         let tracks: Vec<_> = app.project().tracks.iter().map(|t| t.id).collect();
@@ -2808,7 +2808,7 @@ mod tests {
         assert_eq!(app.selected_track, Some(tracks[0]));
         press(&ctx, &mut app, NONE, Key::ArrowDown);
         assert_eq!(app.selected_track, Some(tracks[1]), "Down: next track");
-        let audio = |app: &BananaApp| {
+        let audio = |app: &ConsLabApp| {
             let t = app.project().track(tracks[1]).expect("audio track");
             (t.level, t.pan)
         };
@@ -2855,11 +2855,11 @@ mod tests {
     fn a_click_in_the_explorer_gives_it_the_keys() {
         use crate::keymap::Context;
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx.clone());
+        let mut app = ConsLabApp::new(ctx.clone());
         app.load_demo();
         app.show_tab_named("Explorer");
         frame(&ctx, &mut app, Vec::new());
-        let clips = |app: &BananaApp| app.project().clips().count();
+        let clips = |app: &ConsLabApp| app.project().clips().count();
         let before = clips(&app);
         click(&ctx, &mut app, egui::pos2(300.0, 400.0));
         assert_eq!(app.key_focus, Context::Explorer);
@@ -2876,7 +2876,7 @@ mod tests {
     fn a_click_in_the_trimmer_gives_it_the_keys() {
         use crate::keymap::Context;
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx.clone());
+        let mut app = ConsLabApp::new(ctx.clone());
         app.load_demo();
         let bars = app.project().media[0].id;
         app.trimmer.open(bars);
@@ -2903,10 +2903,10 @@ mod tests {
     #[test]
     fn keyboard_runs_menu_commands() {
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx.clone());
+        let mut app = ConsLabApp::new(ctx.clone());
         app.load_demo();
         frame(&ctx, &mut app, Vec::new());
-        let clips = |app: &BananaApp| app.project().clips().count();
+        let clips = |app: &ConsLabApp| app.project().clips().count();
         let before = clips(&app);
         // S splits the selected event at the cursor (4,5 s).
         press(&ctx, &mut app, NONE, Key::S);
@@ -2946,7 +2946,7 @@ mod tests {
         // Insert › Audio Envelopes › Volume (Shift+V) on the audio track.
         press(&ctx, &mut app, SHIFT, Key::V);
         let audio = app.current_track(TrackKind::Audio).expect("audio track");
-        let has_volume = |app: &BananaApp| {
+        let has_volume = |app: &ConsLabApp| {
             app.project()
                 .track(audio)
                 .is_some_and(|t| t.envelopes.iter().any(|e| e.kind == EnvelopeKind::Volume))
@@ -2971,7 +2971,7 @@ mod tests {
     fn the_view_follows_a_cursor_a_key_moves_past_its_edge() {
         use bv_core::Tick;
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx.clone());
+        let mut app = ConsLabApp::new(ctx.clone());
         app.load_demo();
         frame(&ctx, &mut app, vec![]);
         // Zoomed in: a few seconds show.
@@ -3047,7 +3047,7 @@ mod tests {
             );
         }
         let ctx = egui::Context::default();
-        let _app = BananaApp::new(ctx.clone());
+        let _app = ConsLabApp::new(ctx.clone());
         for modifiers in [CMD, CMD_SHIFT, CMD_ALT_SHIFT] {
             assert!(
                 !closes(&ctx, modifiers),
@@ -3063,7 +3063,7 @@ mod tests {
     fn edit_cursor_moves_while_playback_continues() {
         use bv_core::Tick;
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx.clone());
+        let mut app = ConsLabApp::new(ctx.clone());
         // Options › Preferences › General: Space is Play/Stop.
         app.settings.prefs.space_play_stop = true;
         app.load_demo(); // edit cursor at 4,5 s
@@ -3117,7 +3117,7 @@ mod tests {
     #[test]
     fn space_pauses_where_playback_is() {
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx.clone());
+        let mut app = ConsLabApp::new(ctx.clone());
         app.load_demo();
         frame(&ctx, &mut app, Vec::new());
         press(&ctx, &mut app, NONE, Key::Space);
@@ -3154,7 +3154,7 @@ mod tests {
     #[test]
     fn enter_does_the_other_of_spaces_two() {
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx.clone());
+        let mut app = ConsLabApp::new(ctx.clone());
         app.load_demo();
         frame(&ctx, &mut app, Vec::new());
         let start = app.cursor;
@@ -3184,7 +3184,7 @@ mod tests {
     fn playback_goes_on_past_the_end() {
         use bv_core::Tick;
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx.clone());
+        let mut app = ConsLabApp::new(ctx.clone());
         app.load_demo();
         frame(&ctx, &mut app, Vec::new());
         let end = app.project().duration();
@@ -3203,7 +3203,7 @@ mod tests {
     fn the_playback_needle_held_and_let_go() {
         use bv_core::Tick;
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx.clone());
+        let mut app = ConsLabApp::new(ctx.clone());
         app.load_demo(); // edit cursor at 4,5 s
         frame(&ctx, &mut app, Vec::new());
         press(&ctx, &mut app, NONE, Key::Space);

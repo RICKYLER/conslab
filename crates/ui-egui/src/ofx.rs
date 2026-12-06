@@ -25,7 +25,7 @@ use bv_timeline::{
     Project,
 };
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, Color32, Pos2, Rect, RichText, Sense, Stroke, Ui, pos2, vec2};
 use crate::fx_window::FxTarget;
 use crate::i18n::tr;
@@ -136,9 +136,9 @@ pub fn group_of(info: &PluginInfo) -> String {
 /// The line about one of ConsLab's own plug-ins at the bottom of the
 /// choosers: the pack's say it is it, and their group in it.
 pub fn own_about(info: &PluginInfo, name: &str, category: &str) -> String {
-    if bv_engine::plugins::is_banana_split(info) {
+    if bv_engine::plugins::is_conslab_pack(info) {
         return trf!(
-            "{}: Banana Split, 32-bit floating point, GPU accelerated, group {}",
+            "{}: ConsLab Pack, 32-bit floating point, GPU accelerated, group {}",
             name,
             group_of(info)
         );
@@ -3403,7 +3403,7 @@ fn current_fx(p: &Project, key: &EditorKey) -> Option<PluginFx> {
 }
 
 /// Gives the project `fx` where `key` says (an edit of its settings).
-fn set_fx(app: &mut BananaApp, key: &EditorKey, fx: PluginFx) {
+fn set_fx(app: &mut ConsLabApp, key: &EditorKey, fx: PluginFx) {
     let id = egui::Id::new(("ofx-overlay", key.clone(), app.ofx.presses));
     let index = key.index;
     match key.owner {
@@ -3678,7 +3678,7 @@ pub(crate) fn shift_runs(runs: &str, old: &str, new: &str) -> String {
 /// left out.
 fn stabilization_points(
     ui: &Ui,
-    app: &BananaApp,
+    app: &ConsLabApp,
     key: &EditorKey,
     place: &FxPlace,
     frame: Rect,
@@ -3757,7 +3757,7 @@ const POSITION_ARM: f32 = 13.0;
 /// it, keyed at the cursor when it is animated, one undo step a drag.
 fn position_handles(
     ui: &Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     key: &EditorKey,
     place: &FxPlace,
     nav: &egui::Response,
@@ -3900,7 +3900,7 @@ fn position_handles(
     }
 }
 
-pub fn overlay_ui(ui: &Ui, app: &mut BananaApp, nav: &egui::Response, frame: Rect, area: Rect) {
+pub fn overlay_ui(ui: &Ui, app: &mut ConsLabApp, nav: &egui::Response, frame: Rect, area: Rect) {
     let Some((key, place)) = app.ofx.overlay.clone() else {
         return;
     };

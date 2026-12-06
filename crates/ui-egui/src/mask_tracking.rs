@@ -15,7 +15,7 @@ use bv_timeline::motion_tracks::Quad;
 use bv_timeline::scene::FxOwner;
 use bv_timeline::{ClipId, KeyCurve, MotionTrack, PluginKey, PluginParam, PluginValue};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui;
 use crate::i18n::tr;
 
@@ -95,7 +95,7 @@ pub(crate) fn mask_values(
     )
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Each frame: a mask's Start asked for, tracking started; what it
     /// found, once it is over, made keyframes.
     pub(crate) fn follow_mask_tracking(&mut self) {
@@ -304,7 +304,7 @@ impl BananaApp {
 }
 
 /// A mask's tracking in the status bar: how far, with Cancel.
-pub(crate) fn status(app: &mut BananaApp, ui: &mut egui::Ui) {
+pub(crate) fn status(app: &mut ConsLabApp, ui: &mut egui::Ui) {
     let Some(done) = app.mask_tracking.as_ref().map(|m| m.done) else {
         return;
     };

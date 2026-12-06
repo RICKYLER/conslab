@@ -16,7 +16,7 @@ use bv_timeline::audio_fx::wave_hammer as wh;
 
 use super::Own;
 
-/// BananaV's 5.1 order (L R C LFE Ls Rs) to the switches' (L R C Ls Rs
+/// ConsLab's 5.1 order (L R C LFE Ls Rs) to the switches' (L R C Ls Rs
 /// LFE).
 const SWITCH: [usize; 6] = [0, 1, 2, 5, 3, 4];
 

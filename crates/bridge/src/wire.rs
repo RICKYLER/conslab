@@ -1,4 +1,4 @@
-//! What BananaV and its 32-bit bridge say to each other through the
+//! What ConsLab and its 32-bit bridge say to each other through the
 //! bridge's standard input and output: frames of a length (u32) and bytes,
 //! numbers little-endian, texts and lists of a length first. A request is
 //! its kind (a byte) and its arguments; an answer its first byte

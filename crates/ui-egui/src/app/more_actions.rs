@@ -9,7 +9,7 @@ use bv_timeline::{
     TrackKind,
 };
 
-use super::BananaApp;
+use super::ConsLabApp;
 
 /// Built-in scripts listed under Tools › Scripting.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -161,7 +161,7 @@ fn free_name(dir: &Path, name: &str) -> PathBuf {
         .expect("some free name")
 }
 
-impl BananaApp {
+impl ConsLabApp {
     // ---- tracks -----------------------------------------------------------------
 
     /// The track an Insert/Tools command acts on: the selected track or the

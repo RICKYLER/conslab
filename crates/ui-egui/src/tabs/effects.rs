@@ -11,7 +11,7 @@ use crate::i18n::tr;
 use bv_timeline::{ClipId, Effect, EffectKind, TrackId, TrackKind};
 
 use super::chooser::{self, Category, Plugin};
-use crate::app::{BananaApp, MediaDrag};
+use crate::app::{ConsLabApp, MediaDrag};
 use crate::egui::{
     self, Color32, ColorImage, Rect, Stroke, TextureHandle, TextureId, TextureOptions, pos2,
 };
@@ -155,7 +155,7 @@ pub fn description(k: EffectKind) -> &'static str {
 
 /// Adds `chain` (an effect, or a filter package's) to the video events of
 /// the list; how many took it.
-pub fn apply_to_clips(app: &mut BananaApp, clips: &[ClipId], chain: &[Effect]) -> usize {
+pub fn apply_to_clips(app: &mut ConsLabApp, clips: &[ClipId], chain: &[Effect]) -> usize {
     let ids = clips.to_vec();
     let chain = chain.to_vec();
     app.modify(|p| {
@@ -171,7 +171,7 @@ pub fn apply_to_clips(app: &mut BananaApp, clips: &[ClipId], chain: &[Effect]) -
     })
 }
 
-pub fn apply_to_track(app: &mut BananaApp, track: TrackId, chain: &[Effect]) {
+pub fn apply_to_track(app: &mut ConsLabApp, track: TrackId, chain: &[Effect]) {
     let chain = chain.to_vec();
     app.modify(|p| {
         if let Some(t) = p.track_by_id_mut(track) {
@@ -181,7 +181,7 @@ pub fn apply_to_track(app: &mut BananaApp, track: TrackId, chain: &[Effect]) {
 }
 
 /// The window's categories, as VEGAS's: ConsLab's effects are in
-/// Creative, Color, Utility and Blur, and its pack's in Banana Split (by
+/// Creative, Color, Utility and Blur, and its pack's in ConsLab Pack (by
 /// group in its Filter); Filter Packages has the chains saved.
 fn categories() -> [Category; 9] {
     let c = |name, ready| Category {
@@ -191,7 +191,7 @@ fn categories() -> [Category; 9] {
     };
     [
         // First, where it shows in any width.
-        c("Banana Split", true),
+        c("ConsLab Pack", true),
         c(tr("AI/ML"), true),
         c(tr("Creative"), true),
         c(tr("Color"), true),
@@ -227,7 +227,7 @@ fn category_of(k: EffectKind) -> usize {
     }
 }
 
-/// The window's index of the Banana Split category (ConsLab's own pack).
+/// The window's index of the ConsLab Pack category (ConsLab's own pack).
 const BANANA_SPLIT: usize = 0;
 
 /// The window's index of the Third Party category (OFX plug-ins).
@@ -238,7 +238,7 @@ pub(crate) const FILTER_PACKAGES: usize = 8;
 
 /// The category of one of ConsLab's own plug-ins: its group's.
 fn own_category(p: &bv_ofx::PluginInfo) -> usize {
-    if bv_engine::plugins::is_banana_split(p) {
+    if bv_engine::plugins::is_conslab_pack(p) {
         return BANANA_SPLIT;
     }
     match p.grouping.rsplit(['/', '\\']).next().unwrap_or("") {
@@ -253,11 +253,11 @@ fn own_category(p: &bv_ofx::PluginInfo) -> usize {
 
 /// An OFX plug-in's presets: its defaults, ConsLab's (for its own) and
 /// the user's.
-fn plugin_presets(app: &mut BananaApp, p: &bv_ofx::PluginInfo) -> Vec<(String, Effect)> {
+fn plugin_presets(app: &mut ConsLabApp, p: &bv_ofx::PluginInfo) -> Vec<(String, Effect)> {
     let mut v = vec![(tr("(Default)").to_string(), crate::ofx::new_effect(p))];
     for (name, values) in crate::presets::builtin_plugin(&p.identifier) {
         // One of the pack's that is the defaults: (Default) already.
-        if values.is_empty() && bv_engine::plugins::is_banana_split(p) {
+        if values.is_empty() && bv_engine::plugins::is_conslab_pack(p) {
             continue;
         }
         let mut e = crate::ofx::new_effect(p);
@@ -357,7 +357,7 @@ fn plugins(ofx: &[std::sync::Arc<bv_ofx::PluginInfo>], packages: &[Package]) -> 
 }
 
 /// An effect's presets: its defaults, ConsLab's and the user's.
-fn presets(app: &mut BananaApp, k: EffectKind) -> Vec<(String, Effect)> {
+fn presets(app: &mut ConsLabApp, k: EffectKind) -> Vec<(String, Effect)> {
     let mut v = vec![(tr("(Default)").to_string(), Effect::new(k))];
     for (name, pairs) in crate::presets::builtin(k) {
         let mut e = Effect::new(k);
@@ -625,7 +625,7 @@ fn paint_preset(
 /// selected video events; from the preset's + (`edit`) the event's FX
 /// window then opens, where it can be changed and saved as a preset of its
 /// own. Properties opens by itself never, only from View › Window.
-fn apply_selected(app: &mut BananaApp, chain: &[Effect], edit: bool) {
+fn apply_selected(app: &mut ConsLabApp, chain: &[Effect], edit: bool) {
     let sel = app.selected();
     if apply_to_clips(app, &sel, chain) == 0 {
         app.notify(tr("Select a video clip to apply the effect."));
@@ -641,7 +641,7 @@ fn apply_selected(app: &mut BananaApp, chain: &[Effect], edit: bool) {
 
 /// The track of the event picked first, when it is a video one (a
 /// preset's Apply to Track).
-fn picked_video_track(app: &BananaApp) -> Option<TrackId> {
+fn picked_video_track(app: &ConsLabApp) -> Option<TrackId> {
     app.primary_clip()
         .and_then(|c| app.project().clip_track(c))
         .filter(|t| t.kind == TrackKind::Video)
@@ -653,7 +653,7 @@ fn picked_video_track(app: &BananaApp) -> Option<TrackId> {
 /// to the events; its menu renames or deletes it.
 fn package_grid(
     ui: &mut egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     state: &mut chooser::ChooserState,
     grid: Rect,
     package: &Package,
@@ -708,7 +708,7 @@ fn package_grid(
     }
 }
 
-pub fn ui(ui: &mut egui::Ui, app: &mut BananaApp) {
+pub fn ui(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     let mut state = std::mem::take(&mut app.choosers.effects);
     state.keys = app.browse.take(crate::dock::Tab::VideoFx);
     let categories = categories();
@@ -834,7 +834,7 @@ mod tests {
     #[test]
     fn letters_and_arrows_pick_effects_and_presets() {
         crate::i18n::set_language(crate::i18n::Language::English);
-        let mut app = BananaApp::new(crate::egui::Context::default());
+        let mut app = ConsLabApp::new(crate::egui::Context::default());
         app.welcome_for_review("closed");
         app.fx_packages_for_review();
         app.show_tab(crate::dock::Tab::VideoFx, false);
@@ -842,14 +842,14 @@ mod tests {
         let mut h = Harness::builder()
             .with_size(crate::egui::vec2(1600.0, 960.0))
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     crate::apply_theme(ui.ctx());
                     app.frame(ui);
                 },
                 app,
             );
         h.run_steps(4);
-        let chosen = |h: &Harness<'_, BananaApp>| h.state().choosers.effects.plugin.clone();
+        let chosen = |h: &Harness<'_, ConsLabApp>| h.state().choosers.effects.plugin.clone();
         for c in "sepia".chars() {
             h.event(crate::egui::Event::Text(c.to_string()));
         }
@@ -876,7 +876,7 @@ mod tests {
     #[test]
     fn an_effect_dragged_from_the_list_lands_on_the_event_with_its_default() {
         crate::i18n::set_language(crate::i18n::Language::English);
-        let mut app = BananaApp::new(crate::egui::Context::default());
+        let mut app = ConsLabApp::new(crate::egui::Context::default());
         app.welcome_for_review("closed");
         app.fx_packages_for_review();
         app.load_demo();
@@ -885,7 +885,7 @@ mod tests {
         let mut h = Harness::builder()
             .with_size(crate::egui::vec2(1600.0, 960.0))
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     crate::apply_theme(ui.ctx());
                     app.frame(ui);
                 },
@@ -904,7 +904,7 @@ mod tests {
         let to = h.state().timeline_spot_for_review(0, 7.0).expect("event");
         h.event(crate::egui::Event::PointerMoved(from));
         h.step();
-        let button = |h: &mut Harness<'_, BananaApp>, pos, pressed| {
+        let button = |h: &mut Harness<'_, ConsLabApp>, pos, pressed| {
             h.event(crate::egui::Event::PointerButton {
                 pos,
                 button: crate::egui::PointerButton::Primary,

@@ -1,6 +1,6 @@
 //! File › Properties › Video's color management, as VEGAS's: ACES — the
 //! space video is composited in, the view frames are shown and rendered
-//! through, a look — on BananaV's own OpenColorIO configuration
+//! through, a look — on ConsLab's own OpenColorIO configuration
 //! (`bv_ocio::builtin`). It works with 32-bit floating point (full range)
 //! and a view transform; then video composites in linear light.
 
@@ -52,7 +52,7 @@ impl AcesSpace {
     }
 }
 
-/// The displays of BananaV's configuration.
+/// The displays of ConsLab's configuration.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum AcesDisplay {
     Srgb,
@@ -259,7 +259,7 @@ impl ColorSpace {
         }
     }
 
-    /// Whether BananaV converts it (the Academy Density Exchange encodings
+    /// Whether ConsLab converts it (the Academy Density Exchange encodings
     /// of film scans are still to come).
     pub fn drawn(self) -> bool {
         !matches!(self, ColorSpace::Adx10 | ColorSpace::Adx16)
@@ -296,7 +296,7 @@ pub struct ColorPipeline {
     /// The working space.
     pub working: AcesSpace,
     /// Media and the colors picked for generators and fades, linearized
-    /// as BananaV reads them (BT.709's curve) and taken as ACES2065-1 —
+    /// as ConsLab reads them (BT.709's curve) and taken as ACES2065-1 —
     /// VEGAS's default media color space under ACES (its help; the
     /// calibration card's colors through VEGAS's sRGB view match to 1–2
     /// of 255 that way, and miss by up to 70 read as Rec. 709) — into the
@@ -366,7 +366,7 @@ impl ColorPipeline {
 
 /// A media's values in `space` (its file's values, not linearized: a
 /// camera's log as it was recorded) to the working space `working`, worked
-/// out once each; `None` for a space BananaV does not convert.
+/// out once each; `None` for a space ConsLab does not convert.
 pub fn media_input(space: ColorSpace, working: AcesSpace) -> Option<Arc<bv_ocio::Processor>> {
     type Inputs = HashMap<(ColorSpace, AcesSpace), Option<Arc<bv_ocio::Processor>>>;
     static INPUTS: OnceLock<Mutex<Inputs>> = OnceLock::new();

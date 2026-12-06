@@ -8,10 +8,10 @@ use std::path::{Path, PathBuf};
 
 use bv_core::Tick;
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::i18n::tr;
 
-impl BananaApp {
+impl ConsLabApp {
     /// File › Real-Time Render…: where the file goes, then the render.
     pub(crate) fn real_time_render(&mut self) {
         let folder = self

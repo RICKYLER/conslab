@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 use bv_core::Tick;
 use bv_timeline::{ClipId, History, MediaSource, Project};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::ask::{Ask, Asked};
 use crate::i18n::tr;
 
@@ -24,7 +24,7 @@ pub(crate) struct ParentTimeline {
     selection: BTreeSet<ClipId>,
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// The file of the nested project the selected event shows, if it
     /// shows one.
     pub(crate) fn selected_nested_project(&self) -> Option<PathBuf> {
@@ -238,7 +238,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("bv-nested-timeline-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         let mut p = Project::new(ProjectSettings::default());
         let v = p
             .tracks

@@ -213,7 +213,7 @@ pub(crate) fn paint(ui: &egui::Ui, rect: Rect, shown: Option<&Shown>, o: &VuOpti
             painter.hline(
                 bar.x_range(),
                 y_of(o.kind.position(*l)),
-                Stroke::new(1.0, theme::banana()),
+                Stroke::new(1.0, theme::accent()),
             );
         }
         if s.clipped.get(i).copied().unwrap_or(false) {

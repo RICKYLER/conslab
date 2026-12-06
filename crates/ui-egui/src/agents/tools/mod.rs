@@ -1,6 +1,6 @@
 //! The tools: each a name, a title, a description and its arguments' JSON
 //! Schema (what MCP's `tools/list` gives an agent and `bananav-cli tools`
-//! prints), and what it does to a [`BananaApp`]. Arguments are checked
+//! prints), and what it does to a [`ConsLabApp`]. Arguments are checked
 //! against the schema before a tool runs (missing, unknown or of the wrong
 //! kind: the agent is told which and why).
 
@@ -15,7 +15,7 @@ use bv_timeline::{Clip, MediaInfo, MediaSource, Project, Track, TrackKind};
 use serde_json::{Map, Value, json};
 
 use super::Outcome;
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::i18n::tr;
 
 /// What a tool does, for the agent's program (its hints) and the window
@@ -48,7 +48,7 @@ pub(crate) struct Tool {
     /// The arguments it cannot do without.
     pub required: &'static [&'static str],
     pub kind: Kind,
-    pub run: fn(&mut BananaApp, &Args<'_>) -> Outcome,
+    pub run: fn(&mut ConsLabApp, &Args<'_>) -> Outcome,
 }
 
 /// Every tool, in the order they are listed.
@@ -109,7 +109,7 @@ pub(crate) fn list(live: bool) -> Vec<Value> {
 
 /// What the window asks the user before tool `name` runs with `args`
 /// (`None`: it runs at once).
-pub(crate) fn question(app: &BananaApp, name: &str, args: &Map<String, Value>) -> Option<String> {
+pub(crate) fn question(app: &ConsLabApp, name: &str, args: &Map<String, Value>) -> Option<String> {
     let tool = find(name, true)?;
     let path = args.get("path").and_then(Value::as_str).unwrap_or_default();
     match tool.kind {
@@ -141,7 +141,7 @@ pub(crate) fn question(app: &BananaApp, name: &str, args: &Map<String, Value>) -
 
 /// Runs tool `name` with `args` on `app` (the open window's: `live`).
 pub(crate) fn call(
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     name: &str,
     args: &Map<String, Value>,
     live: bool,

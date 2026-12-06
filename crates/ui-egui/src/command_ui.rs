@@ -14,7 +14,7 @@ use bv_timeline::captions::{channel_of, has_markup, pop_on, shown_text};
 use bv_timeline::commands::COMMANDS;
 use serde::{Deserialize, Serialize};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, Ui, vec2};
 use crate::icons::Icon;
 use crate::theme;
@@ -53,7 +53,7 @@ const FIELD_W: f32 = 300.0;
 
 impl CommandDialog {
     /// A new command at `at`.
-    pub fn new(app: &BananaApp, at: Tick) -> CommandDialog {
+    pub fn new(app: &ConsLabApp, at: Tick) -> CommandDialog {
         CommandDialog {
             editing: None,
             template: String::new(),
@@ -67,7 +67,7 @@ impl CommandDialog {
     }
 
     /// The command marker `id`, to edit.
-    pub fn edit(app: &BananaApp, id: MarkerId) -> Option<CommandDialog> {
+    pub fn edit(app: &ConsLabApp, id: MarkerId) -> Option<CommandDialog> {
         let c = app.project().command(id)?;
         Some(CommandDialog {
             editing: Some(id),
@@ -82,7 +82,7 @@ impl CommandDialog {
     }
 
     /// Draws the dialog; `false` once it is closed.
-    pub fn show(&mut self, ctx: &egui::Context, app: &mut BananaApp) -> bool {
+    pub fn show(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) -> bool {
         let (mut open, mut ok, mut cancel) = (true, false, false);
         crate::floating::Window::new(tr("Command Properties"))
             .collapsible(false)
@@ -144,7 +144,7 @@ impl CommandDialog {
     }
 
     /// The template box with its Save and Delete buttons.
-    fn template_row(&mut self, ui: &mut Ui, app: &mut BananaApp) {
+    fn template_row(&mut self, ui: &mut Ui, app: &mut ConsLabApp) {
         ui.label(tr("Template:"));
         ui.horizontal(|ui| {
             let names: Vec<String> = app
@@ -206,7 +206,7 @@ impl CommandDialog {
 
     /// OK: the command made or changed; `false` while the position cannot
     /// be read.
-    fn apply(&mut self, app: &mut BananaApp) -> bool {
+    fn apply(&mut self, app: &mut ConsLabApp) -> bool {
         let Some(at) = app.parse_ruler_text(&self.position) else {
             self.bad_position = true;
             return false;
@@ -285,7 +285,7 @@ pub(crate) fn editable_combo(
     picked
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Command Properties open on a new command at 2 seconds, with a
     /// template saved and a URL typed (screen tests; the settings in
     /// memory).

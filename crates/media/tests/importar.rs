@@ -1,4 +1,4 @@
-//! Import against ffmpeg: a file of each container and codec BananaV
+//! Import against ffmpeg: a file of each container and codec ConsLab
 //! imports is made by ffmpeg and read through `bv_media` — the right frame
 //! at each time (seeking back and forth, against ffmpeg's frames), the
 //! sound where it was made (against the tone itself), stills at their size. Formats nothing decodes are
@@ -506,7 +506,7 @@ fn wide_pixels_are_read() {
 
 /// ffmpeg's frames as 8-bit RGBA (turned as their files say), each once;
 /// Y′CbCr ones converted as BT.709's when `bt709` (untagged files are
-/// BT.601's to ffmpeg; BananaV takes HD ones for BT.709).
+/// BT.601's to ffmpeg; ConsLab takes HD ones for BT.709).
 fn ffmpeg_rgba(path: &str, bt709: bool) -> Vec<u8> {
     let mut c = Command::new("ffmpeg");
     c.args(["-v", "error", "-i", path, "-fps_mode", "passthrough"]);
@@ -561,7 +561,7 @@ fn check_colors(path: &str, mean_max: f64, bt709: bool) {
     );
 }
 
-/// QuickTime's own formats in `.mov` files (BananaV's decoders on Windows,
+/// QuickTime's own formats in `.mov` files (ConsLab's decoders on Windows,
 /// FFmpeg's on Linux): each frame in its place, its colors and alpha as
 /// ffmpeg's; µ-law, A-law and IMA 4:1 sound as the tone made; a phone's
 /// portrait video standing up.

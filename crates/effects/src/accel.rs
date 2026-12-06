@@ -1,7 +1,7 @@
-//! BananaV's own effects on the graphics card: what each needs to draw a
+//! ConsLab's own effects on the graphics card: what each needs to draw a
 //! frame, worked out by the plug-ins' own code from their parameters'
 //! values at that time. OpenFX gives a plug-in pictures in the processor's
-//! memory only, so BananaV draws its own effects on the card itself:
+//! memory only, so ConsLab draws its own effects on the card itself:
 //! `bv-gpu`'s kernels do the same math as the plug-ins' renders (its
 //! tests compare them), from what [`plan`] gives.
 
@@ -102,7 +102,7 @@ pub struct Moment {
     pub length: f64,
 }
 
-/// A picture laid over the frame (BananaV's writing): `w` × `h` pixels,
+/// A picture laid over the frame (ConsLab's writing): `w` × `h` pixels,
 /// premultiplied, its top left at pixel `x`, `y` of the frame (rows from
 /// the top).
 #[derive(Clone, Debug, PartialEq)]
@@ -150,7 +150,7 @@ impl Caption {
     }
 }
 
-/// One of BananaV's transitions on the card: its kernel (an entry point of
+/// One of ConsLab's transitions on the card: its kernel (an entry point of
 /// `bv-gpu`'s `shaders/own_transitions.wgsl`, as the plug-in's `Kind`), its
 /// settings laid out as the kernels read them (`f`, `i`, `j`: each
 /// kernel's comment says how) and the work around the kernel (`steps`).
@@ -201,7 +201,7 @@ pub enum TransitionSteps {
     Cards { under: u32, table: Vec<[i32; 4]> },
 }
 
-/// BananaV's transitions, each a kernel of its own.
+/// ConsLab's transitions, each a kernel of its own.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TransitionKernel {
     LinearWipe,
@@ -222,9 +222,9 @@ pub enum TransitionKernel {
     Cards,
 }
 
-/// What the card draws for BananaV's own transition `id` at `progress`
+/// What the card draws for ConsLab's own transition `id` at `progress`
 /// from its parameters' values, in a frame `frame` canonical units big and
-/// `size` pixels (`None`: not one of BananaV's).
+/// `size` pixels (`None`: not one of ConsLab's).
 pub fn transition_plan(
     id: &str,
     values: Values<'_>,
@@ -263,7 +263,7 @@ pub enum GradeLut {
     },
 }
 
-/// What the card draws for one of BananaV's effects.
+/// What the card draws for one of ConsLab's effects.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Plan {
     /// Color Grading.
@@ -1803,7 +1803,7 @@ pub fn box_radius(sigma: f64) -> usize {
 
 /// What the card draws for effect `id` with `values`, on a frame `frame`
 /// canonical units big at `at`; `None` for an effect that is not
-/// BananaV's own.
+/// ConsLab's own.
 pub fn plan(id: &str, values: Values<'_>, frame: [f64; 2], at: Moment) -> Option<Plan> {
     let is = |c: &CStr| c.to_str().ok() == Some(id);
     if is(flicker_control::ID) {

@@ -1,4 +1,4 @@
-//! White Balance through BananaV's OpenFX host, as any host runs it:
+//! White Balance through ConsLab's OpenFX host, as any host runs it:
 //! described as VEGAS's (its numbers at their defaults), the neutral color
 //! and the temperature and tint keeping each other up to date with the
 //! amount that takes the light's color to gray, and the picture: unchanged
@@ -25,7 +25,7 @@ fn plugin() -> &'static Arc<Plugin> {
                 bv_effects::get_plugin,
                 None,
             );
-            let (plugins, failures) = bin.plugins().expect("BananaV's effects load");
+            let (plugins, failures) = bin.plugins().expect("ConsLab's effects load");
             assert!(failures.is_empty(), "{failures:?}");
             plugins
         })

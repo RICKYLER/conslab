@@ -1,4 +1,4 @@
-//! Cookie Cutter and Layer Dimensionality through BananaV's OpenFX host,
+//! Cookie Cutter and Layer Dimensionality through ConsLab's OpenFX host,
 //! as any host runs them: described, rendered with their presets and
 //! settings, Cookie Cutter's center dragged on the preview, Layer
 //! Dimensionality's parameters greyed out by its settings and its light
@@ -22,7 +22,7 @@ fn plugin(id: &str) -> &'static Arc<Plugin> {
                 bv_effects::get_plugin,
                 None,
             );
-            let (plugins, failures) = bin.plugins().expect("BananaV's effects load");
+            let (plugins, failures) = bin.plugins().expect("ConsLab's effects load");
             assert!(failures.is_empty(), "{failures:?}");
             plugins
         })

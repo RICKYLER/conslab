@@ -4,7 +4,7 @@
 use crate::i18n::tr;
 use std::time::Instant;
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::dock::Tab;
 use crate::egui::{self, Color32, Rect, RichText, Sense, Stroke, pos2, vec2};
 use crate::icons::{self, Icon};
@@ -255,7 +255,7 @@ fn vegas_scale(painter: &egui::Painter, rect: Rect) {
 /// clipped; a click on the meters clears it).
 /// The window: the Master's strip, and with View › Mixer Preview Fader
 /// the preview bus's strip left of it, as VEGAS's Help shows them.
-pub fn ui(ui: &mut egui::Ui, app: &mut BananaApp) {
+pub fn ui(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     if !app.settings.preview_fader {
         master_strip(ui, app);
         return;
@@ -280,7 +280,7 @@ pub fn ui(ui: &mut egui::Ui, app: &mut BananaApp) {
 
 /// The preview bus's strip: its name, its fader (the level previews play
 /// at) and its meters.
-pub(crate) fn preview_strip(ui: &mut egui::Ui, app: &mut BananaApp) {
+pub(crate) fn preview_strip(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     // The rows the Master's strip has above its fader, empty here.
     ui.horizontal(|ui| {
         ui.allocate_exact_size(vec2(1.0, 22.0), Sense::hover());
@@ -374,7 +374,7 @@ pub(crate) fn preview_strip(ui: &mut egui::Ui, app: &mut BananaApp) {
 }
 
 /// The Master's strip: its buttons, fader and meters.
-pub(crate) fn master_strip(ui: &mut egui::Ui, app: &mut BananaApp) {
+pub(crate) fn master_strip(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     let master = app.project().master;
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 0.0;
@@ -558,7 +558,7 @@ pub(crate) fn master_strip(ui: &mut egui::Ui, app: &mut BananaApp) {
 /// The Audio Device Selector's menu: the output device's pairs of channels
 /// the Master plays on (playback only) — its pair, or in 5.1 each of its
 /// three.
-pub(crate) fn device_menu(ui: &mut egui::Ui, app: &mut BananaApp) {
+pub(crate) fn device_menu(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     let now = app.project().master.device_pairs;
     let n = app
         .engine
@@ -596,7 +596,7 @@ pub(crate) fn device_menu(ui: &mut egui::Ui, app: &mut BananaApp) {
 
 /// The Surround Master's channel faders: L, R, C, LFE, Ls and Rs, each a
 /// trim in dB (−∞ at the bottom); locked, one moves them all as far.
-pub(crate) fn surround_faders(ui: &mut egui::Ui, app: &mut BananaApp) {
+pub(crate) fn surround_faders(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     let master = app.project().master;
     ui.add_space(4.0);
     ui.label(RichText::new(tr("Surround Master")).color(theme::text_dim()));
@@ -625,7 +625,7 @@ pub(crate) fn surround_faders(ui: &mut egui::Ui, app: &mut BananaApp) {
             painter.rect_filled(rail, 1.0, theme::panel_dark());
             let knob = Rect::from_center_size(pos2(rect.center().x, y), vec2(W - 3.0, 6.0));
             let lit = resp.hovered() || resp.dragged();
-            painter.rect_filled(knob, 1.0, if lit { theme::banana() } else { theme::text() });
+            painter.rect_filled(knob, 1.0, if lit { theme::accent() } else { theme::text() });
             let mut new = None;
             if resp.dragged()
                 && let Some(p) = resp.interact_pointer_pos()
@@ -660,7 +660,7 @@ pub(crate) fn surround_faders(ui: &mut egui::Ui, app: &mut BananaApp) {
     });
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// The Master Bus's meters at these peaks (linear, one a channel), as
     /// if the project were playing (for screen tests).
     pub fn meters_for_review(&mut self, peaks: Vec<f32>) {

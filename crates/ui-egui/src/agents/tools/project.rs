@@ -8,7 +8,7 @@ use serde_json::{Value, json};
 
 use super::{Args, Kind, Tool, arg, event_json, fps, media_json, media_of, secs, track_json};
 use crate::agents::{Outcome, Output};
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::i18n::tr;
 use crate::media_files::FileKind;
 
@@ -32,7 +32,7 @@ pub(super) fn frame_rate(r: f64) -> Result<FrameRate, String> {
     Ok(FrameRate::new((r * 1000.0).round() as u32, 1000))
 }
 
-fn info(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
+fn info(app: &mut ConsLabApp, a: &Args<'_>) -> Outcome {
     let detail = a.bool_or("detail", false)?;
     let p = app.project();
     let s = &p.settings;
@@ -90,7 +90,7 @@ fn info(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
     done(v)
 }
 
-fn new_project(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
+fn new_project(app: &mut ConsLabApp, a: &Args<'_>) -> Outcome {
     let s = app.project().settings;
     let width = a.opt_u64("width")?.map_or(s.width, |w| w as u32);
     let height = a.opt_u64("height")?.map_or(s.height, |h| h as u32);
@@ -127,7 +127,7 @@ fn extension(path: &Path) -> String {
         .to_ascii_lowercase()
 }
 
-fn open_project(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
+fn open_project(app: &mut ConsLabApp, a: &Args<'_>) -> Outcome {
     let path = PathBuf::from(a.str("path")?);
     if !path.exists() {
         return Err(trf!("There is no file {}.", path.display()));
@@ -152,7 +152,7 @@ fn open_project(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
     info(app, &Args::empty())
 }
 
-fn save_project(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
+fn save_project(app: &mut ConsLabApp, a: &Args<'_>) -> Outcome {
     let path = match a.opt_str("path")? {
         Some(p) => PathBuf::from(p),
         None => app
@@ -218,7 +218,7 @@ fn save_project(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
     }))
 }
 
-fn set_project_settings(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
+fn set_project_settings(app: &mut ConsLabApp, a: &Args<'_>) -> Outcome {
     let width = a.opt_u64("width")?;
     let height = a.opt_u64("height")?;
     if width.is_some_and(|w| !(16..=16384).contains(&w))
@@ -249,12 +249,12 @@ fn set_project_settings(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
     info(app, &Args::empty())
 }
 
-fn list_media(app: &mut BananaApp, _: &Args<'_>) -> Outcome {
+fn list_media(app: &mut ConsLabApp, _: &Args<'_>) -> Outcome {
     let p = app.project();
     done(json!({"media": p.media.iter().map(media_json).collect::<Vec<_>>()}))
 }
 
-fn import_media(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
+fn import_media(app: &mut ConsLabApp, a: &Args<'_>) -> Outcome {
     let Some(list) = a.get("paths").and_then(Value::as_array) else {
         return Err(tr("\"paths\" is a list of files.").into());
     };
@@ -282,7 +282,7 @@ fn import_media(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
     }))
 }
 
-fn remove_media(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
+fn remove_media(app: &mut ConsLabApp, a: &Args<'_>) -> Outcome {
     let id = media_of(app.project(), a.u64("media")?)?.id;
     app.agent_edit(|p| p.remove_media(id))?;
     app.prune_selection();

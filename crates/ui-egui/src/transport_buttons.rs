@@ -7,7 +7,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, Color32, Pos2, Rect, Stroke, pos2, vec2};
 use crate::i18n::tr;
 use crate::icons::Icon;
@@ -379,7 +379,7 @@ pub(crate) struct TransportDialog {
     shown: Vec<TransportButton>,
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// The buttons `bar` shows, in its order.
     pub(crate) fn transport_shown(&self, bar: Bar) -> Vec<TransportButton> {
         let set = match bar {
@@ -490,7 +490,7 @@ mod tests {
     /// the rest goes to More.
     #[test]
     fn a_bar_shows_what_is_ticked_and_more_keeps_the_rest() {
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.settings = crate::settings::UiSettings::in_memory();
         use TransportButton::*;
         assert_eq!(app.transport_shown(Bar::Preview), [Loop, Play, Pause, Stop]);

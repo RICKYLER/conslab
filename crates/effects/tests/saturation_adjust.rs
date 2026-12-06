@@ -1,4 +1,4 @@
-//! Saturation Adjust through BananaV's OpenFX host, as any host runs it:
+//! Saturation Adjust through ConsLab's OpenFX host, as any host runs it:
 //! described as VEGAS's (its settings, ranges and presets) and the picture
 //! through it: each color moved toward or away from its luma by how
 //! saturated it is.
@@ -23,7 +23,7 @@ fn plugin() -> &'static Arc<Plugin> {
                 bv_effects::get_plugin,
                 None,
             );
-            let (plugins, failures) = bin.plugins().expect("BananaV's effects load");
+            let (plugins, failures) = bin.plugins().expect("ConsLab's effects load");
             assert!(failures.is_empty(), "{failures:?}");
             plugins
         })

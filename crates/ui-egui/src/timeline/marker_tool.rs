@@ -16,7 +16,7 @@ use bv_timeline::{MarkerId, Project};
 
 use super::bars::BarDrag;
 use super::{Layout, TimelineView};
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, Color32, Rect, Sense, Stroke, StrokeKind, pos2};
 use crate::theme;
 
@@ -187,7 +187,7 @@ pub(crate) fn start_drag(
 /// The picked tags follow the pointer (at `now`), the first one snapping.
 pub(crate) fn drag(
     view: &mut TimelineView,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     project: &Project,
     now: Tick,
     merge: egui::Id,
@@ -273,7 +273,7 @@ pub(crate) fn button(view: &mut TimelineView, ui: &mut egui::Ui, l: &Layout) {
     ));
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// The Marker Tool on, two markers and a region picked on the marker
     /// bar, command markers beside (screen tests).
     pub fn marker_tool_for_review(&mut self) {
@@ -364,7 +364,7 @@ mod tests {
         use crate::egui::{self, Event, Key, Modifiers, PointerButton, vec2};
         use egui_kittest::Harness;
         crate::i18n::set_language(crate::i18n::Language::English);
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.welcome_for_review("closed");
         app.load_demo();
         let events = app.project().clips().count();
@@ -373,14 +373,14 @@ mod tests {
             .with_size(vec2(1600.0, 960.0))
             .with_step_dt(1.0 / 60.0)
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     crate::apply_theme(ui.ctx());
                     app.frame(ui);
                 },
                 app,
             );
         h.run_steps(4);
-        let click = |h: &mut Harness<'_, BananaApp>, at: egui::Pos2| {
+        let click = |h: &mut Harness<'_, ConsLabApp>, at: egui::Pos2| {
             h.event(Event::PointerMoved(at));
             for pressed in [true, false] {
                 h.event(Event::PointerButton {

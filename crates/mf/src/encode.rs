@@ -1,7 +1,7 @@
 //! Encoding with Media Foundation transforms (MFTs), driven directly: the
 //! encoder of a chosen graphics card (NVIDIA NVENC, AMD AMF, Intel Quick
 //! Sync) or of the processor, fed frames and samples, returning compressed
-//! packets for BananaV's own MP4/MOV writer.
+//! packets for ConsLab's own MP4/MOV writer.
 //!
 //! Hardware encoders are asynchronous MFTs: they ask for input and announce
 //! output through events. Software ones are synchronous. Both are handled.

@@ -7,10 +7,10 @@
 
 use bv_timeline::ClipId;
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::fx_window::FxTarget;
 
-impl BananaApp {
+impl ConsLabApp {
     /// The FX window on the transition event `clip` comes in with (`out`:
     /// the one it goes out with).
     pub(crate) fn open_transition_window(&mut self, clip: ClipId, out: bool) {

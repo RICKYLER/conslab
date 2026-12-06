@@ -23,7 +23,7 @@ pub fn markers_path(media: &str) -> PathBuf {
     PathBuf::from(name)
 }
 
-/// A WAV file's sample rate, if `path` is one BananaV writes markers into
+/// A WAV file's sample rate, if `path` is one ConsLab writes markers into
 /// (plain RIFF).
 fn wav_rate(path: &str) -> Option<u32> {
     let mut f = std::io::BufReader::new(std::fs::File::open(path).ok()?);

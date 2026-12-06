@@ -8,7 +8,7 @@
 
 use std::time::{Duration, Instant};
 
-use bv_ui_egui::{BananaApp, Language, apply_theme, egui, set_language};
+use bv_ui_egui::{ConsLabApp, Language, apply_theme, egui, set_language};
 use egui_kittest::Harness;
 
 #[test]
@@ -18,7 +18,7 @@ fn the_sound_waits_for_the_first_frame() {
         return;
     };
     set_language(Language::English);
-    let mut app = BananaApp::new(egui::Context::default());
+    let mut app = ConsLabApp::new(egui::Context::default());
     app.welcome_for_review("closed");
     assert!(
         app.import_and_place(std::path::Path::new(&path)),
@@ -29,13 +29,13 @@ fn the_sound_waits_for_the_first_frame() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
             app,
         );
-    let steps = |h: &mut Harness<'_, BananaApp>, n: usize| {
+    let steps = |h: &mut Harness<'_, ConsLabApp>, n: usize| {
         for _ in 0..n {
             h.step();
             std::thread::sleep(Duration::from_millis(10));

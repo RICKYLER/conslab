@@ -11,7 +11,7 @@ use std::time::Instant;
 
 use bv_core::Tick;
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::settings::{LocateMessages, MidiRoute, MtcRate};
 use crate::sync::{ChaseAction, ChaseSettings, ClockOut, Generator, MtcDecoder, MtcOut, Transport};
 
@@ -141,7 +141,7 @@ impl MidiPorts {
     }
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Opens the MIDI ports the preferences and the Options menu need,
     /// closing the others; `active`: ConsLab is the active program. A port
     /// that does not open is told once, and tried again when what is needed

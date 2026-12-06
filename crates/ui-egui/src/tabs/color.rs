@@ -24,7 +24,7 @@ use crate::i18n::tr;
 use bv_ofx::{ParamInfo, Value};
 use bv_timeline::{Effect, PluginFx, TrackKind};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{
     self, Align, Align2, Color32, FontId, Layout, Pos2, Rect, RichText, Sense, Stroke, UiBuilder,
     pos2, vec2,
@@ -396,7 +396,7 @@ impl Cx {
 
 /// The context of the panel's level now (`None`: nothing to grade there,
 /// or the plug-in missing).
-fn context(app: &BananaApp) -> Option<Cx> {
+fn context(app: &ConsLabApp) -> Option<Cx> {
     let p = app.project();
     let (target, name) = match app.color_panel.level {
         Level::Event => {
@@ -453,7 +453,7 @@ fn context(app: &BananaApp) -> Option<Cx> {
 
 /// Sets parameters (a change merged with those of the same `key`): the
 /// effect added when it was not in the chain.
-fn set(app: &mut BananaApp, cx: &Cx, values: &[(&str, Value)], key: egui::Id) {
+fn set(app: &mut ConsLabApp, cx: &Cx, values: &[(&str, Value)], key: egui::Id) {
     let mut chain = cx.chain.clone();
     let i = match cx.index {
         Some(i) => i,
@@ -475,7 +475,7 @@ fn set(app: &mut BananaApp, cx: &Cx, values: &[(&str, Value)], key: egui::Id) {
 }
 
 /// [`set`] with the parameters' names made as it runs.
-fn set_named(app: &mut BananaApp, cx: &Cx, values: &[(String, Value)], key: egui::Id) {
+fn set_named(app: &mut ConsLabApp, cx: &Cx, values: &[(String, Value)], key: egui::Id) {
     let values: Vec<(&str, Value)> = values
         .iter()
         .map(|(n, v)| (n.as_str(), v.clone()))
@@ -485,7 +485,7 @@ fn set_named(app: &mut BananaApp, cx: &Cx, values: &[(String, Value)], key: egui
 
 /// Changes the effect in the chain (bypass, reset); nothing when it is not
 /// there.
-fn change_effect(app: &mut BananaApp, cx: &Cx, f: impl FnOnce(&mut Effect)) {
+fn change_effect(app: &mut ConsLabApp, cx: &Cx, f: impl FnOnce(&mut Effect)) {
     let Some(i) = cx.index else {
         return;
     };
@@ -495,7 +495,7 @@ fn change_effect(app: &mut BananaApp, cx: &Cx, f: impl FnOnce(&mut Effect)) {
     app.modify(move |p| t.set_chain(p, chain));
 }
 
-pub fn ui(ui: &mut egui::Ui, app: &mut BananaApp) {
+pub fn ui(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     app.color_panel.drawn = true;
     let cx = context(app);
     header(ui, app, cx.as_ref());
@@ -546,7 +546,7 @@ pub fn ui(ui: &mut egui::Ui, app: &mut BananaApp) {
 /// The header, as VEGAS's: the FX level — a menu of the others — and what
 /// it grades, then Bypass Color Grading, Reset All and More at the right;
 /// a dark line under it.
-fn header(ui: &mut egui::Ui, app: &mut BananaApp, cx: Option<&Cx>) {
+fn header(ui: &mut egui::Ui, app: &mut ConsLabApp, cx: Option<&Cx>) {
     let (row, _) = ui.allocate_exact_size(vec2(ui.available_width(), 30.0), Sense::hover());
     ui.painter().hline(
         row.x_range(),
@@ -660,7 +660,7 @@ fn header(ui: &mut egui::Ui, app: &mut BananaApp, cx: Option<&Cx>) {
 }
 
 /// Export LUT: the grade at this level as a `.cube` file.
-fn export_lut(app: &mut BananaApp, cx: &Cx) {
+fn export_lut(app: &mut ConsLabApp, cx: &Cx) {
     let Some(path) = rfd::FileDialog::new()
         .set_title(crate::i18n::os_text(tr("Export LUT")))
         .add_filter(crate::i18n::os_text(tr("Cube LUT")), &["cube"])
@@ -680,7 +680,7 @@ fn export_lut(app: &mut BananaApp, cx: &Cx) {
 /// and, open, its items under it, a changed one marked, a wheel's view and
 /// a curve's pin at their right. A click picks a group (its items side by
 /// side) or an item (alone).
-fn navigation(ui: &mut egui::Ui, app: &mut BananaApp, cx: &Cx) {
+fn navigation(ui: &mut egui::Ui, app: &mut ConsLabApp, cx: &Cx) {
     ui.spacing_mut().item_spacing.y = 0.0;
     let width = ui.available_width();
     for (g, (name, section, items)) in GROUPS.iter().enumerate() {
@@ -849,7 +849,7 @@ fn pin_toggle(ui: &mut egui::Ui, rect: Rect, id: egui::Id, on: bool) -> egui::Re
     let resp = ui.interact(rect, id, Sense::click());
     let painter = ui.painter();
     let c = if on {
-        theme::banana()
+        theme::accent()
     } else if resp.hovered() {
         theme::text_strong()
     } else {
@@ -875,7 +875,7 @@ fn pin_toggle(ui: &mut egui::Ui, rect: Rect, id: egui::Id, on: bool) -> egui::Re
 /// What the navigation picked, as VEGAS lays it out: an item alone in
 /// half the width, a group's items side by side in columns; the pinned
 /// curves at the right, their left border dragged.
-fn content(ui: &mut egui::Ui, app: &mut BananaApp, cx: &Cx) {
+fn content(ui: &mut egui::Ui, app: &mut ConsLabApp, cx: &Cx) {
     let area = ui.max_rect();
     let (section, item) = (app.color_panel.section, app.color_panel.item);
     let shown = |k: usize| section == Section::Curves && item.is_none_or(|i| i == k);
@@ -1213,7 +1213,7 @@ fn band(painter: &egui::Painter, xs: egui::Rangef, y: f32, colors: &[Color32]) {
 #[allow(clippy::too_many_arguments)]
 fn slider_row(
     ui: &mut egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     cx: &Cx,
     row: Rect,
     name: &str,
@@ -1265,7 +1265,7 @@ fn which_knob(p: Pos2, knobs: [Rect; 2], near: impl Fn(Rect) -> f32) -> usize {
 #[allow(clippy::too_many_arguments)]
 fn range_row(
     ui: &mut egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     cx: &Cx,
     row: Rect,
     label: &str,
@@ -1378,7 +1378,7 @@ fn lut_entries(camera: bool) -> Vec<(String, String, bool)> {
 /// Tetrahedral Interpolation, LUT Selection, Reset and Browse on its title
 /// row; its table in a box — its picture, its name, the arrows to the one
 /// before or after; a click lists them —; its Strength.
-fn lut_column(ui: &mut egui::Ui, app: &mut BananaApp, cx: &Cx, k: usize, rect: Rect) {
+fn lut_column(ui: &mut egui::Ui, app: &mut ConsLabApp, cx: &Cx, k: usize, rect: Rect) {
     let (title, camera) = [(tr("Camera LUT"), true), (tr("Look LUT"), false)][k];
     let (file_p, strength_p, tetra_p, on_p) = (
         cg::LUT_FILE[k],
@@ -1611,7 +1611,7 @@ fn wheel_settings(stem: &str, rgb: [f64; 3], dot: [f64; 2]) -> Vec<(String, Valu
 /// wheel's point gives its color as VEGAS's does
 /// (`color_grading::wheel_values`); a color typed puts the point about
 /// where it gives it.
-fn wheel_column(ui: &mut egui::Ui, app: &mut BananaApp, cx: &Cx, i: usize, rect: Rect) {
+fn wheel_column(ui: &mut egui::Ui, app: &mut ConsLabApp, cx: &Cx, i: usize, rect: Rect) {
     let (stem, name) = WHEELS[i];
     let range = wheel_range(i);
     let (min, max, rest) = range;
@@ -1840,7 +1840,7 @@ fn y_slider(
 /// The RL Color Wheels' Threshold column, as VEGAS's: the upper
 /// threshold's box, both on one slider, the lower one's box, and Show
 /// Limits on Scopes.
-fn threshold_column(ui: &mut egui::Ui, app: &mut BananaApp, cx: &Cx, rect: Rect) {
+fn threshold_column(ui: &mut egui::Ui, app: &mut ConsLabApp, cx: &Cx, rect: Rect) {
     let (_, mut body) = column(ui, rect, tr("Threshold"), false);
     let inner = body.max_rect();
     let small = vec2(40.0, BOX.y);
@@ -1966,7 +1966,7 @@ fn utility_height(k: usize) -> f32 {
 /// The Utilities, as VEGAS's: Levels and Tone in one column, White
 /// Balance and HSL in the other — or the one picked alone —, scrolled when
 /// the panel is too low for them.
-fn utilities(ui: &mut egui::Ui, app: &mut BananaApp, cx: &Cx, rect: Rect, item: Option<usize>) {
+fn utilities(ui: &mut egui::Ui, app: &mut ConsLabApp, cx: &Cx, rect: Rect, item: Option<usize>) {
     let columns: Vec<(Rect, Vec<usize>)> = match item {
         None => split(rect, 2)
             .into_iter()
@@ -2006,7 +2006,7 @@ fn utilities(ui: &mut egui::Ui, app: &mut BananaApp, cx: &Cx, rect: Rect, item: 
 /// A Utilities block (`k`: Levels, Tone, White Balance, HSL) in `rect`:
 /// its title with Reset — and White Balance's Select Neutral Tone —, its
 /// rows.
-fn utility(ui: &mut egui::Ui, app: &mut BananaApp, cx: &Cx, k: usize, rect: Rect) {
+fn utility(ui: &mut egui::Ui, app: &mut ConsLabApp, cx: &Cx, k: usize, rect: Rect) {
     let (title, names) = UTILITIES[k];
     let (mut bar, mut body) = column(ui, rect, tr(title), false);
     if reset_button(&mut bar) {
@@ -2128,7 +2128,7 @@ fn utility(ui: &mut egui::Ui, app: &mut BananaApp, cx: &Cx, k: usize, rect: Rect
 }
 
 /// A Curves column: the Color Curves (`k` 0) or the HSL Curves (1).
-fn curves_column(ui: &mut egui::Ui, app: &mut BananaApp, cx: &Cx, k: usize, rect: Rect) {
+fn curves_column(ui: &mut egui::Ui, app: &mut ConsLabApp, cx: &Cx, k: usize, rect: Rect) {
     if k == 0 {
         color_curves(ui, app, cx, rect);
     } else {
@@ -2140,7 +2140,7 @@ fn curves_column(ui: &mut egui::Ui, app: &mut BananaApp, cx: &Cx, k: usize, rect
 /// Brightness, Red, Green and Blue in one graph, or side by side when the
 /// column is wide (`grading_curves.rs`). Each curve is kept as its text,
 /// as VEGAS's is.
-fn color_curves(ui: &mut egui::Ui, app: &mut BananaApp, cx: &Cx, rect: Rect) {
+fn color_curves(ui: &mut egui::Ui, app: &mut ConsLabApp, cx: &Cx, rect: Rect) {
     let (mut bar, mut body) = column(ui, rect, tr("Color Curves"), false);
     let id = egui::Id::new("cg-curves");
     if reset_button(&mut bar) {
@@ -2222,7 +2222,7 @@ fn from_editor(mut p: CurvePoint) -> CurvePoint {
 /// point's menu (Lock Tangents, Smooth curves, All or Selected tangents,
 /// Lock axis, Reset), the hue swatches adding points, the point's numbers,
 /// Reset and Delete All.
-fn hsl_curves(ui: &mut egui::Ui, app: &mut BananaApp, cx: &Cx, column_rect: Rect) {
+fn hsl_curves(ui: &mut egui::Ui, app: &mut ConsLabApp, cx: &Cx, column_rect: Rect) {
     let (mut bar, mut body) = column(ui, column_rect, "", false);
     let mut head = ui.new_child(
         UiBuilder::new()
@@ -2597,7 +2597,7 @@ fn hsl_curves(ui: &mut egui::Ui, app: &mut BananaApp, cx: &Cx, column_rect: Rect
     for (i, q) in curve.iter().enumerate() {
         let at = to_screen(q.x, q.y);
         let fill = if view.picked == Some(i) {
-            theme::banana()
+            theme::accent()
         } else {
             Color32::WHITE
         };
@@ -2742,7 +2742,7 @@ fn hsl_curves(ui: &mut egui::Ui, app: &mut BananaApp, cx: &Cx, column_rect: Rect
 
 /// A picker's button (a crosshair): lit while it waits for the Video
 /// Preview; a click starts or stops it.
-fn picker_button(ui: &mut egui::Ui, app: &mut BananaApp, cx: &Cx, picker: Picker, tip: &str) {
+fn picker_button(ui: &mut egui::Ui, app: &mut ConsLabApp, cx: &Cx, picker: Picker, tip: &str) {
     let on = app.color_panel.picking.is_some_and(|p| p.picker == picker);
     if crate::widgets::icon_toggle(ui, Icon::Crosshair, on, tip).clicked() {
         if on {
@@ -2755,7 +2755,7 @@ fn picker_button(ui: &mut egui::Ui, app: &mut BananaApp, cx: &Cx, picker: Picker
 
 /// Starts a picker. The effect is added first when it is not in the chain:
 /// its input is what is picked.
-fn start_picking(app: &mut BananaApp, cx: &Cx, picker: Picker) {
+fn start_picking(app: &mut ConsLabApp, cx: &Cx, picker: Picker) {
     if cx.index.is_none() {
         set(app, cx, &[], egui::Id::new("cg-picker-adds"));
     }
@@ -2765,7 +2765,7 @@ fn start_picking(app: &mut BananaApp, cx: &Cx, picker: Picker) {
 }
 
 /// Stops the picker waiting.
-pub(crate) fn stop_picking(app: &mut BananaApp) {
+pub(crate) fn stop_picking(app: &mut ConsLabApp) {
     if app.color_panel.picking.take().is_some() {
         app.ofx.watch_held = false;
     }
@@ -2774,7 +2774,7 @@ pub(crate) fn stop_picking(app: &mut BananaApp) {
 
 /// Under a picker's button while it waits: the color under the pointer
 /// on the preview (a black or white point's), or what to do.
-fn picking_readout(ui: &mut egui::Ui, app: &BananaApp, picker: Picker) {
+fn picking_readout(ui: &mut egui::Ui, app: &ConsLabApp, picker: Picker) {
     let waiting = app.color_panel.picking.is_some_and(|p| {
         p.picker == picker
             || matches!(
@@ -2818,7 +2818,7 @@ fn picking_readout(ui: &mut egui::Ui, app: &BananaApp, picker: Picker) {
 /// rectangle dragged picked from the effect's input there. Escape stops it.
 pub(crate) fn pick_on_preview(
     ui: &egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     nav: &egui::Response,
     frame: Rect,
 ) {
@@ -2945,7 +2945,7 @@ fn mean(colors: &[[f32; 3]]) -> Option<[f32; 3]> {
 /// Sets what a picker took from `colors` (`region`: a rectangle's), each
 /// pick its own undo; the Color Selector's new point in the middle is
 /// picked on the curve shown.
-fn apply_pick(app: &mut BananaApp, cx: &Cx, picker: Picker, colors: &[[f32; 3]], region: bool) {
+fn apply_pick(app: &mut ConsLabApp, cx: &Cx, picker: Picker, colors: &[[f32; 3]], region: bool) {
     if colors.is_empty() {
         app.notify(tr(
             "The Video Preview has not shown this effect's picture yet.",
@@ -3011,14 +3011,14 @@ fn distance(a: f64, b: f64, wrap: bool) -> f64 {
 }
 
 /// Every frame's end: a picker waits only while the panel shows.
-pub(crate) fn end_frame(app: &mut BananaApp) {
+pub(crate) fn end_frame(app: &mut ConsLabApp) {
     if !std::mem::take(&mut app.color_panel.drawn) {
         stop_picking(app);
     }
 }
 
 /// The RL thresholds the Video Scopes draw (Show Limits on Scopes).
-pub(crate) fn scope_limits(app: &BananaApp) -> Option<[f64; 2]> {
+pub(crate) fn scope_limits(app: &ConsLabApp) -> Option<[f64; 2]> {
     if !app.color_panel.show_limits {
         return None;
     }
@@ -3028,7 +3028,7 @@ pub(crate) fn scope_limits(app: &BananaApp) -> Option<[f64; 2]> {
 
 /// Opens the panel at `level` (the event's, the track's, the media's or
 /// the video output's More menu).
-pub(crate) fn open_at(app: &mut BananaApp, level: Level) {
+pub(crate) fn open_at(app: &mut ConsLabApp, level: Level) {
     stop_picking(app);
     app.color_panel.level = level;
     app.show_tab(crate::dock::Tab::ColorGrading, false);
@@ -3037,7 +3037,7 @@ pub(crate) fn open_at(app: &mut BananaApp, level: Level) {
 /// A picker waiting with a color under the pointer (screen tests): 0 the
 /// black point, 1 the white point, 2 Select Neutral Tone, 3 the Color
 /// Selector (the hues turned to put red in the middle).
-pub(crate) fn picker_for_review(app: &mut BananaApp, which: usize) {
+pub(crate) fn picker_for_review(app: &mut ConsLabApp, which: usize) {
     let Some(cx) = context(app) else {
         return;
     };
@@ -3055,7 +3055,7 @@ pub(crate) fn picker_for_review(app: &mut BananaApp, which: usize) {
     app.color_panel.hover = Some([0.082, 0.071, 0.094]);
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// The HSL Curves' tangents shown on every point, the first picked
     /// (screen tests).
     pub fn hsl_tangents_for_review(&mut self) {
@@ -3065,7 +3065,7 @@ impl BananaApp {
 }
 
 /// A little grade on what the panel shows now (screen tests).
-pub(crate) fn grade_for_review(app: &mut BananaApp) {
+pub(crate) fn grade_for_review(app: &mut ConsLabApp) {
     let Some(cx) = context(app) else {
         return;
     };
@@ -3156,7 +3156,7 @@ mod tests {
     /// the grade.
     #[test]
     fn the_first_change_adds_the_effect() {
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.load_demo();
         let video = app
             .project()
@@ -3229,7 +3229,7 @@ mod tests {
     /// output's chain.
     #[test]
     fn a_black_point_sets_lift() {
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.load_demo();
         let video = app
             .project()

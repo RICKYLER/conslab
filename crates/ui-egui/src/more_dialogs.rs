@@ -7,7 +7,7 @@ use std::path::PathBuf;
 use bv_core::{Tick, timecode};
 use serde::{Deserialize, Serialize};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, RichText};
 use crate::theme;
 
@@ -84,7 +84,7 @@ pub struct Preferences {
 }
 
 impl Preferences {
-    pub fn of(app: &BananaApp) -> Preferences {
+    pub fn of(app: &ConsLabApp) -> Preferences {
         Preferences {
             snapping: app.snapping,
             quantize: app.quantize,
@@ -99,7 +99,7 @@ impl Preferences {
         }
     }
 
-    pub fn apply(self, app: &mut BananaApp) {
+    pub fn apply(self, app: &mut ConsLabApp) {
         app.snapping = self.snapping;
         app.quantize = self.quantize;
         app.snap_grid = self.snap_grid;
@@ -117,7 +117,7 @@ impl Preferences {
     }
 }
 
-pub fn export_preferences(app: &mut BananaApp) {
+pub fn export_preferences(app: &mut ConsLabApp) {
     let Some(path) = rfd::FileDialog::new()
         .set_title(crate::i18n::os_text(tr("Export Preferences")))
         .add_filter(crate::i18n::os_text(tr("ConsLab Preferences")), &["json"])
@@ -133,7 +133,7 @@ pub fn export_preferences(app: &mut BananaApp) {
     }
 }
 
-pub fn import_preferences(app: &mut BananaApp) {
+pub fn import_preferences(app: &mut ConsLabApp) {
     let Some(path) = rfd::FileDialog::new()
         .set_title(crate::i18n::os_text(tr("Import Preferences")))
         .add_filter(crate::i18n::os_text(tr("ConsLab Preferences")), &["json"])
@@ -156,7 +156,7 @@ pub fn import_preferences(app: &mut BananaApp) {
 /// The loudness log's text: the measures, then the short-term loudness
 /// along the time.
 fn loudness_text(
-    app: &BananaApp,
+    app: &ConsLabApp,
     r: &bv_engine::LoudnessReport,
     timeline: &[(bv_core::Tick, f64)],
 ) -> String {
@@ -241,7 +241,7 @@ impl MoreDialogs {
         self.ruler_time = Some((current, project, false));
     }
 
-    pub fn show(&mut self, ctx: &egui::Context, app: &mut BananaApp) {
+    pub fn show(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) {
         self.insert_time_window(ctx, app);
         self.slideshow_window(ctx, app);
         self.ruler_time_window(ctx, app);
@@ -334,7 +334,7 @@ impl MoreDialogs {
         }
     }
 
-    fn insert_time_window(&mut self, ctx: &egui::Context, app: &mut BananaApp) {
+    fn insert_time_window(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) {
         let Some((mut text, mut error)) = self.insert_time.take() else {
             return;
         };
@@ -377,7 +377,7 @@ impl MoreDialogs {
         }
     }
 
-    fn slideshow_window(&mut self, ctx: &egui::Context, app: &mut BananaApp) {
+    fn slideshow_window(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) {
         let Some(mut s) = self.slideshow.take() else {
             return;
         };
@@ -430,7 +430,7 @@ impl MoreDialogs {
         }
     }
 
-    fn ruler_time_window(&mut self, ctx: &egui::Context, app: &mut BananaApp) {
+    fn ruler_time_window(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) {
         let Some((mut text, project, mut error)) = self.ruler_time.take() else {
             return;
         };
@@ -494,7 +494,7 @@ impl MoreDialogs {
         }
     }
 
-    fn loudness_window(&mut self, ctx: &egui::Context, app: &mut BananaApp) {
+    fn loudness_window(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) {
         if !self.loudness {
             return;
         }
@@ -615,7 +615,7 @@ impl MoreDialogs {
         self.loudness = open;
     }
 
-    fn help_window(&mut self, ctx: &egui::Context, app: &mut BananaApp) {
+    fn help_window(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) {
         let Some(mut page) = self.help else {
             return;
         };
@@ -634,7 +634,7 @@ impl MoreDialogs {
                     .show(ui, |ui| {
                         if page == 0 {
                             for (title, text) in HELP {
-                                ui.label(RichText::new(tr(title)).strong().color(theme::banana()));
+                                ui.label(RichText::new(tr(title)).strong().color(theme::accent()));
                                 ui.label(tr(text));
                                 ui.add_space(6.0);
                             }

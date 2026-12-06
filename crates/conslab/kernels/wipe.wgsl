@@ -1,4 +1,4 @@
-// Banana Split's transitions: from the first picture to the second. f0: how
+// ConsLab Pack's transitions: from the first picture to the second. f0: how
 // far (0 to 1). The wipes share: f1: their edge's softness, f2: a glow's
 // width on it, f3-5 its color, f6: its strength, f7: the turn, f8-9 the
 // middle, f10: the pattern's size, f11: its stretch, f12: how uneven, f13:

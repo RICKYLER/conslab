@@ -11,7 +11,7 @@ use crate::i18n::tr;
 use bv_timeline::{Output, Project, Send, SendTo, Track, TrackId, TrackKind};
 
 use super::{Layout, TimelineView};
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::automation::TrackControl;
 use crate::cursors::{self, Cursor};
 use crate::egui::{self, Align2, Color32, FontId, Key, Pos2, Rect, Sense, Stroke, pos2, vec2};
@@ -310,7 +310,7 @@ pub(super) fn parse_pan(text: &str) -> Option<f32> {
 fn value_text(
     view: &mut TimelineView,
     ui: &mut egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     track: TrackId,
     which: HeaderValue,
     rect: Rect,
@@ -434,12 +434,12 @@ fn slider_response(
             let knob = Rect::from_center_size(pos2(x, y), vec2(9.0, 13.0));
             crate::widgets::paint_knob(painter, knob, hot);
             if automation {
-                painter.circle_filled(knob.center(), 2.5, theme::banana());
+                painter.circle_filled(knob.center(), 2.5, theme::accent());
             }
         }
         Thumb::Triangle => {
             let c = match (automation, hot) {
-                (true, _) => theme::banana(),
+                (true, _) => theme::accent(),
                 (false, true) => theme::text_strong(),
                 (false, false) => theme::text(),
             };
@@ -528,7 +528,7 @@ fn level_slider(
     let knob = Rect::from_center_size(pos2(x_of(steps), y), vec2(9.0, 13.0));
     crate::widgets::paint_knob(painter, knob, resp.hovered() || resp.dragged());
     if automation {
-        painter.circle_filled(knob.center(), 2.5, theme::banana());
+        painter.circle_filled(knob.center(), 2.5, theme::accent());
     }
     let key = id.with("grab");
     let mut grab: LevelGrab = ui.ctx().data(|d| d.get_temp(key)).unwrap_or_default();
@@ -613,7 +613,7 @@ fn level_slider(
 fn header_button(
     ui: &egui::Ui,
     view: &mut TimelineView,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     project: &Project,
     track: &Track,
     spot: Spot,
@@ -747,7 +747,7 @@ fn header_button(
 /// Automation Settings, as VEGAS's: its icon (the mode's, as the Mixing
 /// Console's) turns the track's automation controls on or off — lit
 /// while they are —, its arrow opens the menu of the modes.
-fn automation_button(ui: &egui::Ui, app: &mut BananaApp, track: &Track, rect: Rect) {
+fn automation_button(ui: &egui::Ui, app: &mut ConsLabApp, track: &Track, rect: Rect) {
     let tid = track.id;
     let auto = track.automation;
     let id = egui::Id::new(("cabecalho", tid.0, "automacao"));
@@ -807,7 +807,7 @@ fn automation_button(ui: &egui::Ui, app: &mut BananaApp, track: &Track, rect: Re
 /// Video effects (a preset's, a filter package's chain) let go on a video
 /// track's header, VEGAS's way to add track effects, or on an adjustment
 /// track: added to its chain, its Video Track FX window shown.
-pub(super) fn drop_track_effects(app: &mut BananaApp, track: TrackId, drag: crate::app::MediaDrag) {
+pub(super) fn drop_track_effects(app: &mut ConsLabApp, track: TrackId, drag: crate::app::MediaDrag) {
     let chain = match drag {
         crate::app::MediaDrag::Effect(e) => vec![e],
         crate::app::MediaDrag::Package(_, chain) => chain,
@@ -820,7 +820,7 @@ pub(super) fn drop_track_effects(app: &mut BananaApp, track: TrackId, drag: crat
 
 /// Invert Track Phase: the selected audio tracks with `track`, when it is
 /// one of them.
-fn invert_phase(app: &mut BananaApp, track: &Track) {
+fn invert_phase(app: &mut ConsLabApp, track: &Track) {
     let v = !track.invert_phase;
     let mut ids = app.track_selection();
     if !ids.contains(&track.id) {
@@ -837,7 +837,7 @@ fn invert_phase(app: &mut BananaApp, track: &Track) {
 
 /// An output meter's shortcut menu, as VEGAS's: Reset Clip, the display
 /// scale, Use Vertical Meters and Show Output Meters.
-fn meter_menu(ui: &mut egui::Ui, app: &mut BananaApp, tid: TrackId) {
+fn meter_menu(ui: &mut egui::Ui, app: &mut ConsLabApp, tid: TrackId) {
     if ui.button(tr("Reset Clip")).clicked() {
         if let Some(m) = app.track_meters.get_mut(&tid) {
             m.reset_clip();
@@ -1141,7 +1141,7 @@ fn meter_peak(meter: Option<&crate::tabs::master::MeterState>) -> Option<f32> {
 pub(crate) fn ui(
     view: &mut TimelineView,
     ui: &mut egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     l: &Layout,
     project: &Project,
 ) {
@@ -1369,7 +1369,7 @@ pub(crate) fn ui(
                         id("solo"),
                         track.solo,
                         "S",
-                        theme::banana(),
+                        theme::accent(),
                         tr("Solo (Ctrl+click: this track alone; on a soloed one, none)"),
                     ) {
                         if ui.input(|i| i.modifiers.ctrl || i.modifiers.command) {
@@ -1869,7 +1869,7 @@ pub(crate) fn ui(
 /// bus.
 fn bus_button(
     ui: &egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     project: &Project,
     track: &Track,
     rect: Rect,
@@ -1897,7 +1897,7 @@ fn bus_button(
                 Align2::CENTER_CENTER,
                 letter.to_string(),
                 FontId::proportional(13.5),
-                theme::banana(),
+                theme::accent(),
             );
         }
     }
@@ -1925,7 +1925,7 @@ fn bus_button(
 fn send_row(
     view: &mut TimelineView,
     ui: &mut egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     project: &Project,
     track: &Track,
     r: Rect,
@@ -1973,7 +1973,7 @@ fn send_row(
         painter.rect_filled(label, 2.0, theme::hover());
     }
     let color = if send.pre_volume {
-        theme::banana()
+        theme::accent()
     } else {
         theme::text()
     };
@@ -2052,7 +2052,7 @@ fn send_row(
 
 /// A send's options (the multipurpose slider's right-click): from before
 /// or after the volume; panned as the track or from the middle.
-fn send_options(ui: &mut egui::Ui, app: &mut BananaApp, tid: TrackId, send: Send) {
+fn send_options(ui: &mut egui::Ui, app: &mut ConsLabApp, tid: TrackId, send: Send) {
     for (label, pre) in [(tr("Pre Volume"), true), (tr("Post Volume"), false)] {
         if crate::widgets::radio(ui, send.pre_volume == pre, label).clicked() {
             app.modify(|p| {
@@ -2090,7 +2090,7 @@ fn send_options(ui: &mut egui::Ui, app: &mut BananaApp, tid: TrackId, send: Send
 fn header_menu(
     ui: &mut egui::Ui,
     view: &mut TimelineView,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     project: &Project,
     track: &Track,
     shown: &[Spot],
@@ -2224,7 +2224,7 @@ fn header_menu(
 
 /// The Pan Type submenu (the track header's, the Mixing Console's pan):
 /// how the track's pan and its pan envelope place the sound.
-pub(crate) fn pan_type_items(ui: &mut egui::Ui, app: &mut BananaApp, tid: TrackId) {
+pub(crate) fn pan_type_items(ui: &mut egui::Ui, app: &mut ConsLabApp, tid: TrackId) {
     let now = app.project().track(tid).map(|t| t.pan_mode);
     for mode in bv_timeline::PanMode::ALL {
         if crate::widgets::radio(ui, now == Some(mode), tr(mode.name())).clicked() {
@@ -2307,7 +2307,7 @@ fn edges_ui(view: &mut TimelineView, ui: &egui::Ui, l: &Layout) {
 
 /// Height `height` for track `track`, whose header's edge is dragged: for
 /// all the tracks selected with it, as VEGAS's.
-fn resize_tracks(view: &mut TimelineView, app: &BananaApp, track: TrackId, height: f32) {
+fn resize_tracks(view: &mut TimelineView, app: &ConsLabApp, track: TrackId, height: f32) {
     let picked = app.track_selection();
     let tracks = if picked.contains(&track) {
         picked
@@ -2322,7 +2322,7 @@ fn resize_tracks(view: &mut TimelineView, app: &BananaApp, track: TrackId, heigh
 /// A track header or its edge being dragged: the track's new height while
 /// resizing; while reordering, the line where it will land, and the move
 /// when it is dropped.
-pub(crate) fn drag_ui(view: &mut TimelineView, ui: &egui::Ui, app: &mut BananaApp, l: &Layout) {
+pub(crate) fn drag_ui(view: &mut TimelineView, ui: &egui::Ui, app: &mut ConsLabApp, l: &Layout) {
     edges_ui(view, ui, l);
     let Some(drag) = view.track_drag else {
         return;
@@ -2369,7 +2369,7 @@ pub(crate) fn drag_ui(view: &mut TimelineView, ui: &egui::Ui, app: &mut BananaAp
                 );
                 painter.line_segment(
                     [pos2(x0, y), pos2(x1, y)],
-                    Stroke::new(3.0, theme::banana()),
+                    Stroke::new(3.0, theme::accent()),
                 );
                 if !down {
                     app.modify(|p| p.move_track_group_to(group, index));
@@ -2388,7 +2388,7 @@ pub(crate) fn drag_ui(view: &mut TimelineView, ui: &egui::Ui, app: &mut BananaAp
                 );
                 painter.line_segment(
                     [pos2(x0, y), pos2(x1, y)],
-                    Stroke::new(3.0, theme::banana()),
+                    Stroke::new(3.0, theme::accent()),
                 );
                 if !down {
                     let from = app.project().track_index(track);
@@ -2436,7 +2436,7 @@ pub(super) fn automation_tip(tip: &str, auto: bv_timeline::TrackAutomation) -> S
 }
 
 /// Activate Automation Controls, and the Automation Settings submenu.
-fn automation_items(ui: &mut egui::Ui, app: &mut BananaApp, project: &Project, id: TrackId) {
+fn automation_items(ui: &mut egui::Ui, app: &mut ConsLabApp, project: &Project, id: TrackId) {
     let auto = project.track(id).map(|t| t.automation).unwrap_or_default();
     if mark_item(ui, tr("Activate Automation Controls"), auto.controls) {
         app.toggle_automation_controls(id);
@@ -2455,7 +2455,7 @@ fn automation_items(ui: &mut egui::Ui, app: &mut BananaApp, project: &Project, i
 /// Compositors window's).
 fn composite_modes(
     ui: &mut egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     id: TrackId,
     now: bv_timeline::CompositeMode,
     parent: bool,
@@ -2483,7 +2483,7 @@ fn composite_modes(
 }
 
 /// A compositing parent's Parent Composite Mode submenu.
-fn parent_mode_sub(ui: &mut egui::Ui, app: &mut BananaApp, project: &Project, id: TrackId) {
+fn parent_mode_sub(ui: &mut egui::Ui, app: &mut ConsLabApp, project: &Project, id: TrackId) {
     if let Some(t) = project
         .track(id)
         .filter(|_| project.is_compositing_parent(id))
@@ -2497,7 +2497,7 @@ fn parent_mode_sub(ui: &mut egui::Ui, app: &mut BananaApp, project: &Project, id
 
 /// The Compositing Mode button's menu: its modes (a parent's Parent
 /// Composite Mode first).
-fn compositing_menu(ui: &mut egui::Ui, app: &mut BananaApp, project: &Project, id: TrackId) {
+fn compositing_menu(ui: &mut egui::Ui, app: &mut ConsLabApp, project: &Project, id: TrackId) {
     let Some(now) = project.track(id).map(|t| t.composite_mode) else {
         return;
     };
@@ -2510,7 +2510,7 @@ fn compositing_menu(ui: &mut egui::Ui, app: &mut BananaApp, project: &Project, i
 
 /// Mute's click without Ctrl: the mute envelope's with Automation
 /// Settings on, else the whole track's.
-fn toggle_mute(app: &mut BananaApp, track: &Track, key: egui::Id) {
+fn toggle_mute(app: &mut ConsLabApp, track: &Track, key: egui::Id) {
     if track.automation.controls {
         app.click_mute(crate::automation::AutoOwner::Track(track.id), key);
     } else {
@@ -2520,7 +2520,7 @@ fn toggle_mute(app: &mut BananaApp, track: &Track, key: egui::Id) {
 }
 
 /// Solo's click without Ctrl.
-fn toggle_solo(app: &mut BananaApp, track: &Track) {
+fn toggle_solo(app: &mut ConsLabApp, track: &Track) {
     let (tid, v) = (track.id, !track.solo);
     app.edit(|p| p.set_track_solo(tid, v));
 }
@@ -2531,7 +2531,7 @@ fn toggle_solo(app: &mut BananaApp, track: &Track) {
 fn more_menu(
     ui: &mut egui::Ui,
     view: &mut TimelineView,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     project: &Project,
     track: &Track,
     shown: &[Spot],
@@ -2550,7 +2550,7 @@ fn more_menu(
 /// More's Mute and Solo, when the header does not show them.
 fn mute_solo_items(
     ui: &mut egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     track: &Track,
     hidden: &dyn Fn(Spot) -> bool,
 ) {
@@ -2586,7 +2586,7 @@ fn height_items(
 fn video_more_menu(
     ui: &mut egui::Ui,
     view: &mut TimelineView,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     project: &Project,
     track: &Track,
     hidden: &dyn Fn(Spot) -> bool,
@@ -2652,7 +2652,7 @@ fn video_more_menu(
 fn audio_more_menu(
     ui: &mut egui::Ui,
     view: &mut TimelineView,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     project: &Project,
     track: &Track,
     hidden: &dyn Fn(Spot) -> bool,
@@ -2705,7 +2705,7 @@ fn audio_more_menu(
 /// channels; monitoring the input is to come.
 pub(crate) fn record_input_menu(
     ui: &mut egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     project: &Project,
     id: TrackId,
 ) {
@@ -2800,7 +2800,7 @@ pub(crate) fn record_input_menu(
 fn rename_field(
     view: &mut TimelineView,
     ui: &mut egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     rect: Rect,
     track: TrackId,
     id: egui::Id,
@@ -2861,7 +2861,7 @@ fn default_name(project: &Project, id: TrackId) -> String {
     }
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Every audio track's meter lit at `peaks` (linear, a channel each),
     /// for screen tests.
     /// The meters across the headers (Use Vertical Meters off), on
@@ -2911,13 +2911,13 @@ mod tests {
     fn volume_and_pan_share_the_row_alike() {
         use egui_kittest::kittest::Queryable;
         crate::i18n::set_language(crate::i18n::Language::English);
-        let mut app = crate::app::BananaApp::new(egui::Context::default());
+        let mut app = crate::app::ConsLabApp::new(egui::Context::default());
         app.welcome_for_review("closed");
         app.load_demo();
         let mut h = egui_kittest::Harness::builder()
             .with_size(egui::vec2(1600.0, 960.0))
             .build_ui_state(
-                |ui, app: &mut crate::app::BananaApp| {
+                |ui, app: &mut crate::app::ConsLabApp| {
                     crate::apply_theme(ui.ctx());
                     app.frame(ui);
                 },
@@ -3102,7 +3102,7 @@ mod tests {
     /// alike, as VEGAS's; a track not among them alone.
     #[test]
     fn the_selected_tracks_take_one_height() {
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         let (a1, a2, a3) = app.modify(|p| {
             (
                 p.add_track(TrackKind::Audio),
@@ -3159,7 +3159,7 @@ mod tests {
         use egui_kittest::Harness;
         use egui_kittest::kittest::Queryable;
         crate::i18n::set_language(crate::i18n::Language::English);
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.welcome_for_review("closed");
         app.load_demo();
         let tracks = app.project().tracks.len();
@@ -3167,7 +3167,7 @@ mod tests {
         let mut h = Harness::builder()
             .with_size(egui::vec2(1600.0, 960.0))
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     crate::apply_theme(ui.ctx());
                     app.frame(ui);
                 },

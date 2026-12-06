@@ -10,7 +10,7 @@
 use bv_core::{Tick, timecode};
 use bv_timeline::{ClipId, Generator, MediaId, MediaSource, Project};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::color_picker::{ColorPicker, Outcome};
 use crate::egui::{self, RichText};
 use crate::i18n::tr;
@@ -159,7 +159,7 @@ fn set_generator(p: &mut Project, id: MediaId, g: Generator) {
     }
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Opens the Video Media Generators window for event `clip` (of
     /// generated media).
     pub(crate) fn open_generated_media(&mut self, clip: ClipId) {
@@ -250,7 +250,7 @@ impl BananaApp {
 
 impl GeneratedMediaWindow {
     /// Shows the window; whether it stays open.
-    fn show(&mut self, ctx: &egui::Context, app: &mut BananaApp) -> bool {
+    fn show(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) -> bool {
         let p = app.project();
         let Some(clip) = p.clip(self.clip) else {
             return false;
@@ -779,15 +779,15 @@ mod window_tests {
     use egui_kittest::Harness;
     use egui_kittest::kittest::Queryable;
 
-    use crate::app::BananaApp;
+    use crate::app::ConsLabApp;
     use crate::egui;
 
-    fn harness(app: BananaApp) -> Harness<'static, BananaApp> {
+    fn harness(app: ConsLabApp) -> Harness<'static, ConsLabApp> {
         let mut h = Harness::builder()
             .with_size(egui::vec2(1600.0, 960.0))
             .with_step_dt(1.0 / 60.0)
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     crate::apply_theme(ui.ctx());
                     app.frame(ui);
                 },
@@ -798,7 +798,7 @@ mod window_tests {
     }
 
     /// A click of the mouse on the first control named `label`.
-    fn click(h: &mut Harness<'_, BananaApp>, label: &str) {
+    fn click(h: &mut Harness<'_, ConsLabApp>, label: &str) {
         let at = h
             .query_all_by_label(label)
             .next()
@@ -821,9 +821,9 @@ mod window_tests {
 
     /// Two Titles & Text events crossing on an adjustment track, the
     /// second coming in with a transition: the user's own case.
-    fn titles_on_an_adjustment_track() -> (BananaApp, bv_timeline::ClipId, bv_timeline::ClipId) {
+    fn titles_on_an_adjustment_track() -> (ConsLabApp, bv_timeline::ClipId, bv_timeline::ClipId) {
         crate::i18n::set_language(crate::i18n::Language::English);
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.welcome_for_review("closed");
         app.insert_adjustment_track(None);
         let track = app.project().tracks[0].id;

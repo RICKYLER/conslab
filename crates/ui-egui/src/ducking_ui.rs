@@ -9,7 +9,7 @@
 
 use bv_timeline::{ClipId, DuckLevels, Ducking, TrackId};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, RichText};
 use crate::i18n::tr;
 use crate::theme;
@@ -22,7 +22,7 @@ pub(crate) enum DuckTarget {
     Event(ClipId),
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Auto Ducking Controller, on or off: on, its events' loudness is read
     /// (those not read yet) and its dialog opens.
     pub(crate) fn toggle_duck_controller(&mut self, track: TrackId) {

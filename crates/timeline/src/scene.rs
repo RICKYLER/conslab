@@ -149,7 +149,7 @@ pub trait PluginEffects: Sync {
     }
 
     /// A transition from `from` to `to` (the same size), `progress` (0–1)
-    /// of the way; `None` when the plug-in cannot draw it (BananaV's own
+    /// of the way; `None` when the plug-in cannot draw it (ConsLab's own
     /// transition stands in).
     fn transition(
         &self,
@@ -160,7 +160,7 @@ pub trait PluginEffects: Sync {
     ) -> Option<ImageRgbaF32>;
 
     /// `call`'s parameters' values at its time, as its plug-in sees them:
-    /// the graphics card draws BananaV's own effects itself with them
+    /// the graphics card draws ConsLab's own effects itself with them
     /// (`None`: they are not known, the plug-in draws).
     fn values_at(&self, _call: &PluginCall<'_>) -> Option<Vec<(String, crate::PluginValue)>> {
         None
@@ -176,7 +176,7 @@ pub trait PluginEffects: Sync {
     fn note_input(&self, _call: &PluginCall<'_>, _input: std::sync::Arc<ImageRgbaF32>) {}
 
     /// `call`'s parameter `name`'s numbers at `time` (frames, as its
-    /// plug-in counts them): BananaV's own effects that read a parameter at
+    /// plug-in counts them): ConsLab's own effects that read a parameter at
     /// other frames (Slow Motion's playback rate, Flicker Control's motion
     /// data) read it so when the graphics card draws them (`None`: not
     /// known).
@@ -185,7 +185,7 @@ pub trait PluginEffects: Sync {
     }
 
     /// `call`'s input at `time` (frames, as its plug-in counts them), `size`
-    /// big, as its plug-in would get it there: BananaV's own effects that
+    /// big, as its plug-in would get it there: ConsLab's own effects that
     /// read other frames take them so when the graphics card draws them
     /// (`None`: not known).
     fn input_at(
@@ -1156,7 +1156,7 @@ fn event_layer<'a>(
 /// event shows its media at another rate than the media's own — its frame
 /// rate not the project's, the event slowed or sped up —, the frame after
 /// the one of the media's instant `time` and how far `time` is on the way
-/// to it, the part of it mixed in. Optical flow blends until BananaV has
+/// to it, the part of it mixed in. Optical flow blends until ConsLab has
 /// it; generated media and stills have no frames to blend.
 fn frame_blend(
     project: &Project,

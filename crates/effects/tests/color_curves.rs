@@ -1,4 +1,4 @@
-//! Color Curves through BananaV's OpenFX host, as any host runs it:
+//! Color Curves through ConsLab's OpenFX host, as any host runs it:
 //! described, rendered with curves and presets, and Calculate reading the
 //! picture.
 
@@ -21,7 +21,7 @@ fn curves_plugin() -> &'static Arc<Plugin> {
                 bv_effects::get_plugin,
                 None,
             );
-            let (plugins, failures) = bin.plugins().expect("BananaV's effects load");
+            let (plugins, failures) = bin.plugins().expect("ConsLab's effects load");
             assert!(failures.is_empty(), "{failures:?}");
             plugins
         })

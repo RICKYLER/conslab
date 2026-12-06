@@ -169,7 +169,7 @@ impl Own for TrackEq {
         self.memory
             .resize_with(count, || vec![[0.0; 4]; self.sections.len()]);
         for (c, ch) in channels.iter_mut().enumerate() {
-            // BananaV's 5.1 order is L R C LFE Ls Rs; the switches' is L R C
+            // ConsLab's 5.1 order is L R C LFE Ls Rs; the switches' is L R C
             // Ls Rs LFE.
             let switch = [0, 1, 2, 5, 3, 4].get(c).copied().unwrap_or(c % 2);
             if !self.channels[switch] {

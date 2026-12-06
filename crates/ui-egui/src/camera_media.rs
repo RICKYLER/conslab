@@ -7,7 +7,7 @@ use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, vec2};
 use crate::i18n::tr;
 use crate::theme;
@@ -228,7 +228,7 @@ fn folder_line(ui: &mut egui::Ui, value: &mut PathBuf, title: &str) {
     });
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// The files copied: added to Project Media.
     fn finish_copy(&mut self, result: Result<Vec<PathBuf>, String>) {
         match result {

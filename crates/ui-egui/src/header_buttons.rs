@@ -8,7 +8,7 @@
 
 use bv_timeline::TrackKind;
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, vec2};
 use crate::i18n::tr;
 use crate::settings::HeaderButton;
@@ -23,7 +23,7 @@ pub(crate) struct ButtonsDialog {
 /// Its buttons' size, as VEGAS's.
 const BUTTON: egui::Vec2 = vec2(96.0, 26.0);
 
-impl BananaApp {
+impl ConsLabApp {
     /// Opens Edit Visible Button Set for `kind`'s headers.
     pub(crate) fn open_header_buttons(&mut self, kind: TrackKind) {
         self.header_buttons_dialog = Some(ButtonsDialog {

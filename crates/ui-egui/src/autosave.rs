@@ -15,7 +15,7 @@ use std::time::{Duration, Instant};
 
 use bv_timeline::Project;
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::ask::{Ask, Asked};
 use crate::i18n::tr;
 use crate::settings::Prefs;
@@ -76,7 +76,7 @@ struct Original {
     path: Option<PathBuf>,
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Copies the project when it changed since the last copy and enough
     /// time went by.
     pub(crate) fn autosave_tick(&mut self) {
@@ -273,8 +273,8 @@ mod tests {
     }
 
     /// An app whose copies go to `dir`, its project changed.
-    fn changed(dir: &Path) -> BananaApp {
-        let mut app = BananaApp::new(crate::egui::Context::default());
+    fn changed(dir: &Path) -> ConsLabApp {
+        let mut app = ConsLabApp::new(crate::egui::Context::default());
         app.settings.prefs.temp_folder = Some(dir.to_path_buf());
         app.load_demo();
         app.modify(|p| p.add_marker(bv_core::Tick::from_seconds(1)));
@@ -282,7 +282,7 @@ mod tests {
     }
 
     /// Five minutes later: the copy, written by its thread.
-    fn tick(app: &mut BananaApp) -> PathBuf {
+    fn tick(app: &mut ConsLabApp) -> PathBuf {
         app.autosave.at = Instant::now() - EVERY;
         app.autosave_tick();
         let (file, _) = files(&app.settings.prefs, std::process::id());
@@ -295,7 +295,7 @@ mod tests {
 
     /// A session that ended badly: its lock no longer held (its copy and
     /// its file renamed as another process's).
-    fn ended(app: &mut BananaApp, file: &Path) -> PathBuf {
+    fn ended(app: &mut ConsLabApp, file: &Path) -> PathBuf {
         app.autosave.lock = None;
         let gone = file.with_file_name("4000000001.bvproj");
         std::fs::rename(file, &gone).expect("renamed");
@@ -312,7 +312,7 @@ mod tests {
         assert!(file.exists(), "copied");
         let left = ended(&mut app, &file);
         // ConsLab did not close normally: the next start offers it.
-        let mut next = BananaApp::new(crate::egui::Context::default());
+        let mut next = ConsLabApp::new(crate::egui::Context::default());
         next.settings.prefs.temp_folder = Some(dir.clone());
         next.offer_recovery();
         let what = next.ask.take().expect("offered").what;
@@ -368,7 +368,7 @@ mod tests {
         let other = file.with_file_name("4000000002.bvproj");
         std::fs::copy(&file, &other).expect("copied");
         let held = hold_lock(&other).expect("locked");
-        let mut next = BananaApp::new(crate::egui::Context::default());
+        let mut next = ConsLabApp::new(crate::egui::Context::default());
         next.settings.prefs.temp_folder = Some(dir.clone());
         next.offer_recovery();
         assert!(next.ask.is_none(), "nothing offered");

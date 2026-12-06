@@ -397,7 +397,7 @@ fn render(fx: Fx, args: Props) -> OfxStatus {
     let s = Settings::at(fx, time);
     let rate = fx.props().dbl(kOfxImageEffectPropFrameRate, 0);
     let rate = if rate > 0.0 { rate } else { 30.0 };
-    // The frame's time on the ruler: BananaV's host says it; others' time
+    // The frame's time on the ruler: ConsLab's host says it; others' time
     // is their project's.
     let seconds = args.dbl_or(kBananaVImageEffectPropTimelineTime, f64::NAN);
     let seconds = if seconds.is_finite() {

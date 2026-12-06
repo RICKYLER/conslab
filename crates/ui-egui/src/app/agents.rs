@@ -11,7 +11,7 @@ use std::time::Instant;
 use bv_engine::{RenderProgress, RenderSettings};
 use bv_timeline::Project;
 
-use super::BananaApp;
+use super::ConsLabApp;
 use crate::agents::link::{Call, Host};
 use crate::egui;
 use crate::i18n::tr;
@@ -35,7 +35,7 @@ pub(crate) struct AgentState {
     pub address: Option<PathBuf>,
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Makes this ConsLab one for agents without a window: the user's
     /// settings, keyboard map and plug-ins read but never written, no
     /// autosave, session, update check, proxies or peak files, the

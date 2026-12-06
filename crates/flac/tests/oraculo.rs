@@ -62,7 +62,7 @@ fn ffmpeg_decodes_the_same_samples() {
             48_000,
             channels as u16,
             bits,
-            &[("TITLE", "BananaV test")],
+            &[("TITLE", "ConsLab test")],
         )
         .unwrap();
         // In uneven pieces, as a render feeds it.
@@ -149,6 +149,6 @@ fn ffmpeg_decodes_the_same_samples() {
             .arg(&path)
             .output()
             .unwrap();
-        assert!(String::from_utf8_lossy(&tags.stdout).contains("BananaV test"));
+        assert!(String::from_utf8_lossy(&tags.stdout).contains("ConsLab test"));
     }
 }

@@ -1425,7 +1425,7 @@ impl Knob {
             0.0
         };
         let accent = if enabled {
-            theme::banana()
+            theme::accent()
         } else {
             theme::text_disabled()
         };

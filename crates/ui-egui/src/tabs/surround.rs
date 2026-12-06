@@ -28,7 +28,7 @@ use bv_timeline::{
     AutomationMode, PanMode, Project, Strip, SurroundOwner, SurroundPan, TrackId, TrackKind,
 };
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{
     self, Align2, Color32, FontId, Key, Pos2, Rect, Sense, Shape, Stroke, pos2, vec2,
 };
@@ -393,7 +393,7 @@ pub(crate) fn paint_room(
     let soloed = s.sp.solo.iter().any(|v| *v);
     for c in SPEAKERS {
         let color = if s.sp.solo[c] {
-            theme::banana()
+            theme::accent()
         } else if s.sp.mute[c] || (soloed && !s.sp.solo[c]) || s.sp.lfe_only {
             Color32::from_gray(90)
         } else {
@@ -536,7 +536,7 @@ fn paint_speaker(painter: &egui::Painter, room: &Room, c: usize, color: Color32,
     painter.add(Shape::convex_polygon(cone, color, Stroke::NONE));
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Whose panner the Surround Panner shows: picking another track shows
     /// that one's; `None` when it is not an audio track, a bus or a chain.
     pub(crate) fn surround_target(&mut self) -> Option<SurroundOwner> {
@@ -561,7 +561,7 @@ impl BananaApp {
     }
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Insert › Audio Envelopes › Surround Pan Keyframes' track: the
     /// current audio track, when it pans in the room.
     pub(crate) fn surround_keys_track(&self) -> Option<TrackId> {
@@ -586,7 +586,7 @@ impl BananaApp {
     }
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// The demo in 5.1: its audio track panned in the room — three Surround
     /// Pan Keyframes, Smoothness, the center 3 dB down, its row shown —, a
     /// second audio track through a bus panned toward the back left (its
@@ -638,7 +638,7 @@ impl BananaApp {
 /// Inserts `owner`'s keyframes row (a keyframe at the start holding the
 /// panning) and shows the rows, or removes it (the panning at its start
 /// kept as the trim).
-pub(crate) fn toggle_keyframes(app: &mut BananaApp, owner: SurroundOwner) {
+pub(crate) fn toggle_keyframes(app: &mut ConsLabApp, owner: SurroundOwner) {
     let on = app.project().surround(owner).is_some_and(|s| s.keyframes);
     app.modify(|p| {
         if let Some(s) = p.surround_mut(owner) {
@@ -705,7 +705,7 @@ pub(crate) struct SurroundWrite {
 
 /// `owner`'s point let go (a drag ended, a key or the wheel done): in
 /// Touch its recording stops, in Latch it goes on.
-pub(crate) fn release_surround(app: &mut BananaApp, owner: SurroundOwner) {
+pub(crate) fn release_surround(app: &mut ConsLabApp, owner: SurroundOwner) {
     if let Some(w) = &mut app.surround_write
         && w.owner == owner
     {
@@ -713,7 +713,7 @@ pub(crate) fn release_surround(app: &mut BananaApp, owner: SurroundOwner) {
     }
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Each frame while playing back: the Surround Panner's point being
     /// recorded writes on — held in Touch, until playback stops in Latch
     /// — a keyframe at most every tenth of a second, those it passes over
@@ -748,7 +748,7 @@ impl BananaApp {
 
 /// The time a keyframe set now goes to: the cursor, or the playback
 /// position while a track's Touch or Latch records (then true).
-fn key_time(app: &BananaApp, owner: SurroundOwner) -> (Tick, bool) {
+fn key_time(app: &ConsLabApp, owner: SurroundOwner) -> (Tick, bool) {
     let writes = match owner {
         SurroundOwner::Track(t) => app
             .project()
@@ -768,7 +768,7 @@ fn key_time(app: &BananaApp, owner: SurroundOwner) -> (Tick, bool) {
 /// Moves `owner`'s pan point to `point` (`key`: one undo for a drag): the
 /// keyframe at the cursor when it automates (the row inserted when it had
 /// none), else the trim (what its keyframes leave there, taken off).
-pub(crate) fn set_point(app: &mut BananaApp, owner: SurroundOwner, point: [f32; 2], key: egui::Id) {
+pub(crate) fn set_point(app: &mut ConsLabApp, owner: SurroundOwner, point: [f32; 2], key: egui::Id) {
     let point = [point[0].clamp(-1.0, 1.0), point[1].clamp(-1.0, 1.0)];
     let keyed = keyframes_edited(app.project(), owner);
     let plays = keyframes_play(app.project(), owner);
@@ -813,7 +813,7 @@ pub(crate) fn set_point(app: &mut BananaApp, owner: SurroundOwner, point: [f32; 
 }
 
 /// Changes `owner`'s panner with `f` (made when it had none).
-fn change(app: &mut BananaApp, owner: SurroundOwner, f: impl FnOnce(&mut SurroundPan)) {
+fn change(app: &mut ConsLabApp, owner: SurroundOwner, f: impl FnOnce(&mut SurroundPan)) {
     app.modify(|p| {
         if let Some(sp) = p.surround_mut(owner) {
             f(sp);
@@ -822,7 +822,7 @@ fn change(app: &mut BananaApp, owner: SurroundOwner, f: impl FnOnce(&mut Surroun
 }
 
 /// The Surround Panner window.
-pub fn ui(ui: &mut egui::Ui, app: &mut BananaApp) {
+pub fn ui(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     let area = ui.available_rect_before_wrap();
     ui.allocate_rect(area, Sense::hover());
     let painter = ui.painter_at(area);
@@ -861,7 +861,7 @@ pub fn ui(ui: &mut egui::Ui, app: &mut BananaApp) {
         .on_hover_text(tr("LFE Only: everything into the low-frequency channel"));
     let lfe_on = sp.lfe_only;
     if lfe_on {
-        painter.rect_filled(lfe_rect, 2.0, theme::banana_dim());
+        painter.rect_filled(lfe_rect, 2.0, theme::accent_dim());
     } else if resp.hovered() {
         painter.rect_filled(lfe_rect, 2.0, theme::hover());
     }
@@ -1034,7 +1034,7 @@ fn path_of(sp: &SurroundPan) -> Vec<[f32; 2]> {
 
 /// The owner's badge: a track's number on its color and a speaker, a
 /// bus's letter, a chain's "FX".
-fn paint_badge(painter: &egui::Painter, app: &BananaApp, owner: SurroundOwner, r: Rect) {
+fn paint_badge(painter: &egui::Painter, app: &ConsLabApp, owner: SurroundOwner, r: Rect) {
     let p = app.project();
     let (fill, text) = match owner {
         SurroundOwner::Track(t) => {
@@ -1047,11 +1047,11 @@ fn paint_badge(painter: &egui::Painter, app: &BananaApp, owner: SurroundOwner, r
         SurroundOwner::Strip(Strip::Bus(b)) => {
             let i = p.busses.iter().position(|x| x.id == b).unwrap_or(0);
             (
-                theme::banana_dim(),
+                theme::accent_dim(),
                 bv_timeline::busses::bus_letter(i).to_string(),
             )
         }
-        SurroundOwner::Strip(Strip::Chain(_)) => (theme::banana_dim(), "FX".to_string()),
+        SurroundOwner::Strip(Strip::Chain(_)) => (theme::accent_dim(), "FX".to_string()),
     };
     painter.rect_filled(r, 0.0, fill);
     painter.text(
@@ -1176,7 +1176,7 @@ fn labeled_slider(
 #[allow(clippy::too_many_arguments)]
 fn room_input(
     ui: &egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     owner: SurroundOwner,
     room: &Room,
     resp: &egui::Response,
@@ -1415,7 +1415,7 @@ fn keys_move(ui: &egui::Ui, point: [f32; 2], m: egui::Modifiers) -> Option<[f32;
 /// joystick pushes it, its menu sets the pan type and LFE Only.
 pub(crate) fn mini_panner(
     ui: &egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     rect: Rect,
     owner: SurroundOwner,
     id: egui::Id,

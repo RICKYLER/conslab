@@ -1,6 +1,6 @@
 //! The Mask group of VEGAS's Glint and Rays: where the effect shows — a
 //! rectangle, a bar, a wipe or an ellipse — and how (on the effect, on
-//! its source, or the mask alone). The shapes are BananaV's; the card's
+//! its source, or the mask alone). The shapes are ConsLab's; the card's
 //! `vm_mask` (the
 //! shaders' prelude) works them out the same way.
 
@@ -114,7 +114,7 @@ pub(crate) struct Mask {
 }
 
 impl Mask {
-    /// The settings `s` name, the effect's shapes in `order` (BananaV's
+    /// The settings `s` name, the effect's shapes in `order` (ConsLab's
     /// number for each of the list's).
     pub(crate) fn of(s: &Vals, order: [u32; 4]) -> Mask {
         let pc = |name| (s.f(name).clamp(0.0, 100.0) * 0.01) as f32;

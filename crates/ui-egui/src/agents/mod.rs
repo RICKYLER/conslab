@@ -3,7 +3,7 @@
 //! The same tools ([`tools`]: open and save projects, import media, tracks,
 //! events, effects and their parameters, transitions, markers, envelopes,
 //! the model as JSON, a frame as a picture, renders, the keyboard map's
-//! commands) run on a [`BananaApp`] two ways:
+//! commands) run on a [`ConsLabApp`] two ways:
 //!
 //! - **headless** ([`Headless`]): a ConsLab of their own without a window,
 //!   for the command line (`bananav-cli call`, `render`, `info`…, [`cli`])
@@ -30,7 +30,7 @@ pub(crate) mod tools;
 
 use serde_json::{Map, Value};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui;
 
 /// What a tool gives back.
@@ -68,13 +68,13 @@ pub(crate) trait Backend {
 #[derive(Debug)]
 pub(crate) struct Headless {
     ctx: egui::Context,
-    app: Box<BananaApp>,
+    app: Box<ConsLabApp>,
 }
 
 impl Headless {
     pub fn new() -> Headless {
         let ctx = egui::Context::default();
-        let mut app = Box::new(BananaApp::new(ctx.clone()));
+        let mut app = Box::new(ConsLabApp::new(ctx.clone()));
         app.agent_headless();
         let mut h = Headless { ctx, app };
         h.pump();

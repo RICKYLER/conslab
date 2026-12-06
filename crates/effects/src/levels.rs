@@ -27,7 +27,7 @@ use crate::{Preset, PresetValue};
 
 pub(crate) const ID: &CStr = c"org.bananav.Levels";
 
-/// The parameters (BananaV's earlier Levels' names, so its projects open).
+/// The parameters (ConsLab's earlier Levels' names, so its projects open).
 const CHANNEL: &CStr = c"channel";
 const INPUT_START: &CStr = c"inputStart";
 const INPUT_END: &CStr = c"inputEnd";
@@ -43,7 +43,7 @@ const CHANNELS: [&CStr; 5] = [c"All", c"Red", c"Green", c"Blue", c"Alpha"];
 const GAMMA_MIN: f64 = 0.45;
 const GAMMA_MAX: f64 = 5.0;
 
-/// How far under the exact value BananaV's results come: a 32nd of an
+/// How far under the exact value ConsLab's results come: a 32nd of an
 /// 8-bit step, so their halves round down as VEGAS's do.
 const TIE: f64 = 1.0 / (32.0 * 255.0);
 

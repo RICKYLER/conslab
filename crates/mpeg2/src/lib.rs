@@ -1,4 +1,4 @@
-//! MPEG-2 video (ISO/IEC 13818-2) written by BananaV: Main profile, 4:2:0,
+//! MPEG-2 video (ISO/IEC 13818-2) written by ConsLab: Main profile, 4:2:0,
 //! 8 bits, frame pictures, I, P and B pictures (`Settings::b_frames`
 //! between two anchors, held until the anchor after them is coded: the
 //! pictures come out in the order they are decoded, each with its place in

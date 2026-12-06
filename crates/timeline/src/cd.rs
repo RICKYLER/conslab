@@ -30,7 +30,7 @@ pub struct CdTrack {
     /// The Q subcode's copy protection flag (Prot).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub protect: bool,
-    /// The Q subcode's pre-emphasis flag (Emph): BananaV only sets it.
+    /// The Q subcode's pre-emphasis flag (Emph): ConsLab only sets it.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub emphasis: bool,
     /// The track's International Standard Recording Code.

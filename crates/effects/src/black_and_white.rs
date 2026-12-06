@@ -20,11 +20,11 @@ use crate::{Preset, PresetValue};
 
 pub(crate) const ID: &CStr = c"org.bananav.BlackAndWhite";
 
-/// The parameter (BananaV's earlier Black and White's name, so its
+/// The parameter (ConsLab's earlier Black and White's name, so its
 /// projects open).
 const AMOUNT: &CStr = c"blendAmount";
 
-/// How far under the exact value BananaV's results come: a 32nd of an
+/// How far under the exact value ConsLab's results come: a 32nd of an
 /// 8-bit step, so their halves round down as VEGAS's do.
 const TIE: f32 = 1.0 / (32.0 * 255.0);
 

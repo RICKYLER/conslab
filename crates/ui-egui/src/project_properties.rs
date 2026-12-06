@@ -21,7 +21,7 @@ use bv_timeline::{
     OutputRotation, PixelFormat, Project, ProjectSettings, RenderQuality, ViewTransform,
 };
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, RichText, Stroke, Ui, vec2};
 use crate::i18n::tr;
 use crate::icons::Icon;
@@ -417,7 +417,7 @@ impl ProjectPropertiesDialog {
         self
     }
 
-    pub fn new(app: &BananaApp) -> ProjectPropertiesDialog {
+    pub fn new(app: &ConsLabApp) -> ProjectPropertiesDialog {
         let draft = Draft::of(app.project());
         let s = draft.settings;
         let folder = shown_folder(&draft.prerender_folder, default_prerender_folder());
@@ -444,7 +444,7 @@ impl ProjectPropertiesDialog {
     }
 
     /// Draws the window; `false` once it is closed.
-    pub fn show(&mut self, ctx: &egui::Context, app: &mut BananaApp) -> bool {
+    pub fn show(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) -> bool {
         let mut open = true;
         let mut close = false;
         crate::floating::Window::new(tr("Project Properties"))
@@ -548,7 +548,7 @@ impl ProjectPropertiesDialog {
     }
 
     /// Something to apply: an edited value or "Start all new projects".
-    fn changed(&self, app: &BananaApp) -> bool {
+    fn changed(&self, app: &ConsLabApp) -> bool {
         self.start_new_projects || self.edited() != Draft::of(app.project())
     }
 
@@ -578,7 +578,7 @@ impl ProjectPropertiesDialog {
         d
     }
 
-    fn apply(&mut self, app: &mut BananaApp) {
+    fn apply(&mut self, app: &mut ConsLabApp) {
         self.draft = self.edited();
         self.refresh_texts(app);
         let d = self.draft.clone();
@@ -607,7 +607,7 @@ impl ProjectPropertiesDialog {
     }
 
     /// Writes the draft's values back into the text boxes.
-    fn refresh_texts(&mut self, app: &BananaApp) {
+    fn refresh_texts(&mut self, app: &ConsLabApp) {
         let s = &self.draft.settings;
         self.width = s.width.to_string();
         self.height = s.height.to_string();
@@ -618,7 +618,7 @@ impl ProjectPropertiesDialog {
         self.template = template_name(s, &app.settings.video_templates);
     }
 
-    fn video(&mut self, ui: &mut Ui, app: &mut BananaApp) {
+    fn video(&mut self, ui: &mut Ui, app: &mut ConsLabApp) {
         ui.spacing_mut().item_spacing.y = 6.0;
         self.template_row(ui, app);
         ui.add_space(4.0);
@@ -631,7 +631,7 @@ impl ProjectPropertiesDialog {
         self.follow_template(app);
     }
 
-    fn template_row(&mut self, ui: &mut Ui, app: &mut BananaApp) {
+    fn template_row(&mut self, ui: &mut Ui, app: &mut ConsLabApp) {
         ui.horizontal(|ui| {
             ui.label(tr("Template:"));
             let saved = app.settings.video_templates.clone();
@@ -731,7 +731,7 @@ impl ProjectPropertiesDialog {
     }
 
     /// Sets the frame size and rate from a media file the user picks.
-    fn match_media(&mut self, app: &mut BananaApp) {
+    fn match_media(&mut self, app: &mut ConsLabApp) {
         let Some(path) = rfd::FileDialog::new()
             .set_title(crate::i18n::os_text(tr("Match Media Video Settings")))
             .pick_file()
@@ -753,7 +753,7 @@ impl ProjectPropertiesDialog {
 
     /// Width, height, HDR mode | field order, pixel aspect ratio, output
     /// rotation and frame rate.
-    fn frame_grid(&mut self, ui: &mut Ui, app: &BananaApp) {
+    fn frame_grid(&mut self, ui: &mut Ui, app: &ConsLabApp) {
         let h = ui.spacing().interact_size.y;
         egui::Grid::new("pp-frame")
             .num_columns(4)
@@ -851,7 +851,7 @@ impl ProjectPropertiesDialog {
 
     /// The template box follows the values, except while a new name is
     /// being typed (to be saved).
-    fn follow_template(&mut self, app: &BananaApp) {
+    fn follow_template(&mut self, app: &ConsLabApp) {
         if self.template_typing {
             return;
         }
@@ -870,7 +870,7 @@ impl ProjectPropertiesDialog {
     }
 
     /// Reads the width and height boxes (even sizes from 16 to 8192).
-    fn commit_size(&mut self, app: &BananaApp) {
+    fn commit_size(&mut self, app: &ConsLabApp) {
         let s = &mut self.draft.settings;
         if let Some(w) = parse_size(&self.width) {
             s.width = w;
@@ -1937,7 +1937,7 @@ mod tests {
 
     #[test]
     fn apply_edits_the_project_and_can_start_new_projects() {
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         let mut d = ProjectPropertiesDialog::new(&app);
         assert!(!d.changed(&app));
         d.width = "1281".into();

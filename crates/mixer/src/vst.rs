@@ -1,6 +1,6 @@
 //! VST effects in the mixer's chains — VST 3 (`bv-vst3`) and VST 2
-//! (`bv-vst2`, BananaV's own compatibility); 32-bit plug-ins of either
-//! kind in BananaV's 32-bit bridge: an instance of the plug-in for each chain, given the effect's
+//! (`bv-vst2`, ConsLab's own compatibility); 32-bit plug-ins of either
+//! kind in ConsLab's 32-bit bridge: an instance of the plug-in for each chain, given the effect's
 //! state when made, then following its state and its parameters as they
 //! change (no instance made again, not even after a seek: plug-ins take
 //! long to start; a seek clears their sound instead). Each block tells the

@@ -13,7 +13,7 @@ use bv_timeline::{
     Generator, MediaInfo, PluginParam, PluginValue, ProjectSettings, RulerFormat, TrackKind,
 };
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, RichText};
 use crate::i18n::tr;
 use crate::theme;
@@ -135,7 +135,7 @@ pub(crate) fn from_regions(p: &bv_timeline::Project) -> Vec<Subtitle> {
 
 /// Puts `subs` on a new video track at the top: a Titles & Text event each,
 /// `look`'s settings with the subtitle's text. Returns how many.
-pub(crate) fn insert(app: &mut BananaApp, subs: &[Subtitle], look: &Generator) -> usize {
+pub(crate) fn insert(app: &mut ConsLabApp, subs: &[Subtitle], look: &Generator) -> usize {
     let Generator::Plugin(base) = look else {
         return 0;
     };
@@ -178,7 +178,7 @@ pub struct SubtitlesDialog {
 
 impl SubtitlesDialog {
     /// From a file (`true`) or from the regions; the preset last kept.
-    pub fn new(app: &BananaApp, from_file: bool) -> SubtitlesDialog {
+    pub fn new(app: &ConsLabApp, from_file: bool) -> SubtitlesDialog {
         SubtitlesDialog {
             from_file,
             path: String::new(),
@@ -189,7 +189,7 @@ impl SubtitlesDialog {
     }
 
     /// Shows the dialog; `false` once it is closed.
-    pub fn show(&mut self, ctx: &egui::Context, app: &mut BananaApp) -> bool {
+    pub fn show(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) -> bool {
         let presets = crate::tabs::generators::titles_presets_all(app);
         if presets.is_empty() {
             return false;

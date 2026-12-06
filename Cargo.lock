@@ -525,19 +525,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "bv-banana"
-version = "0.4.0"
-dependencies = [
- "bv-core",
- "bv-effects",
- "bv-ofx",
- "bv-ofx-sys",
- "bv-png",
- "bytemuck",
- "naga",
-]
-
-[[package]]
 name = "bv-bitstream"
 version = "0.4.0"
 
@@ -550,6 +537,19 @@ name = "bv-color"
 version = "0.4.0"
 dependencies = [
  "bv-core",
+]
+
+[[package]]
+name = "bv-conslab"
+version = "0.4.0"
+dependencies = [
+ "bv-core",
+ "bv-effects",
+ "bv-ofx",
+ "bv-ofx-sys",
+ "bv-png",
+ "bytemuck",
+ "naga",
 ]
 
 [[package]]
@@ -594,8 +594,8 @@ dependencies = [
 name = "bv-engine"
 version = "0.4.0"
 dependencies = [
- "bv-banana",
  "bv-color",
+ "bv-conslab",
  "bv-core",
  "bv-cuda",
  "bv-dvd",
@@ -633,8 +633,8 @@ dependencies = [
 name = "bv-gpu"
 version = "0.4.0"
 dependencies = [
- "bv-banana",
  "bv-color",
+ "bv-conslab",
  "bv-core",
  "bv-cuda",
  "bv-effects",
@@ -1124,7 +1124,7 @@ dependencies = [
 name = "conslab-ofx"
 version = "0.4.0"
 dependencies = [
- "bv-banana",
+ "bv-conslab",
  "bv-effects",
  "bv-ofx-sys",
 ]

@@ -7,7 +7,7 @@ use std::path::PathBuf;
 
 use bv_engine::{PrerenderFormat, PrerenderOptions};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, RichText};
 use crate::i18n::tr;
 
@@ -34,7 +34,7 @@ fn is_prerendered(file: &std::path::Path) -> bool {
     name.starts_with("prerender_") && matches!(ext, "mp4" | "mov")
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Where prerendered parts go: File › Properties › Video's folder, or
     /// ConsLab's in the temporary files folder.
     fn prerender_folder(&self) -> PathBuf {
@@ -240,7 +240,7 @@ mod tests {
     /// next project's tracks and events have the same numbers.
     #[test]
     fn what_was_kept_of_a_project_goes_with_it() {
-        let mut app = BananaApp::new(crate::egui::Context::default());
+        let mut app = ConsLabApp::new(crate::egui::Context::default());
         app.load_demo();
         let track = app.project().tracks[0].id;
         app.timeline.track_heights.insert(track, 200.0);
@@ -261,7 +261,7 @@ mod tests {
     #[test]
     fn an_edit_during_a_drag_ends_the_drag_and_stays() {
         let s = Tick::from_seconds;
-        let mut app = BananaApp::new(crate::egui::Context::default());
+        let mut app = ConsLabApp::new(crate::egui::Context::default());
         app.load_demo();
         let before = app.project().markers.len();
         let g = app.history.begin_gesture();
@@ -313,8 +313,8 @@ mod tests {
     }
 
     /// Inverted color bars, the first second selected.
-    fn app(folder: &std::path::Path) -> BananaApp {
-        let mut app = BananaApp::new(egui::Context::default());
+    fn app(folder: &std::path::Path) -> ConsLabApp {
+        let mut app = ConsLabApp::new(egui::Context::default());
         let mut p = Project::new(ProjectSettings {
             width: 256,
             height: 144,
@@ -335,7 +335,7 @@ mod tests {
     }
 
     /// Tools › Selectively Prerender Video, followed to the end.
-    fn prerender(app: &mut BananaApp) {
+    fn prerender(app: &mut ConsLabApp) {
         let ctx = egui::Context::default();
         app.start_prerender(PrerenderOptions {
             format: PrerenderFormat::ProRes,

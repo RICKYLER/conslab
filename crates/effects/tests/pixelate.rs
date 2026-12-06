@@ -1,4 +1,4 @@
-//! Pixelate through BananaV's OpenFX host, as any host runs it: described
+//! Pixelate through ConsLab's OpenFX host, as any host runs it: described
 //! as VEGAS's, its presets' cells counted on a frame and each cell the
 //! average of the pixels it covers, see-through ones weighing less.
 
@@ -21,7 +21,7 @@ fn plugin() -> &'static Arc<Plugin> {
                 bv_effects::get_plugin,
                 None,
             );
-            let (plugins, failures) = bin.plugins().expect("BananaV's effects load");
+            let (plugins, failures) = bin.plugins().expect("ConsLab's effects load");
             assert!(failures.is_empty(), "{failures:?}");
             plugins
         })

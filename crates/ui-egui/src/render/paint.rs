@@ -195,7 +195,7 @@ pub fn drop_arrow(p: &Painter, c: Pos2, color: Color32) {
 
 /// The loop region bracket of the "Render loop region only" toggle.
 pub fn loop_bracket(p: &Painter, r: Rect, on: bool) {
-    let color = if on { theme::banana() } else { theme::marker() };
+    let color = if on { theme::accent() } else { theme::marker() };
     let r = r.shrink(2.5);
     let s = Stroke::new(1.6, color);
     p.line_segment([r.left_top(), r.right_top()], s);
@@ -238,7 +238,7 @@ pub fn use_case(p: &Painter, r: Rect, case: UseCase) {
         }
         UseCase::SocialMedia => {
             let phone = Rect::from_min_max(at(16.0, 4.0), at(32.0, 36.0));
-            p.rect_filled(phone, 3.0 * s, theme::banana());
+            p.rect_filled(phone, 3.0 * s, theme::accent());
             p.rect_filled(
                 phone.shrink(2.0 * s),
                 1.5 * s,

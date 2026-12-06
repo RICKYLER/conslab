@@ -11,7 +11,7 @@ use crate::i18n::tr;
 use egui_dock::{DockArea, DockState, Node, NodeIndex, Style, TabStyle, TabViewer};
 use serde::{Deserialize, Serialize};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::app::actions::LayoutPreset;
 use crate::egui::{
     Color32, CornerRadius, Id, Margin, Rect, Sense, Stroke, StrokeKind, Ui, WidgetText, vec2,
@@ -304,7 +304,7 @@ pub fn restore(dock: &mut DockState<Tab>, m: &Maximized) {
 }
 
 /// Does what `req` asks of `dock`.
-fn apply(dock: &mut DockState<Tab>, app: &mut BananaApp, req: DockRequest) {
+fn apply(dock: &mut DockState<Tab>, app: &mut ConsLabApp, req: DockRequest) {
     // A maximized window is restored first: the areas count as they were.
     if let Some(m) = app.dock_maximized.take() {
         restore(dock, &m);
@@ -336,7 +336,7 @@ fn apply(dock: &mut DockState<Tab>, app: &mut BananaApp, req: DockRequest) {
     }
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// The window titled `title` floating in a window of its own (screen
     /// tests).
     pub fn float_for_review(&mut self, title: &str) {
@@ -350,7 +350,7 @@ impl BananaApp {
 /// (the tab's menu: Float in Its Own Window): each one resizable and
 /// movable to any monitor, with Dock to put it back where windows open;
 /// closing it closes the window, as a docked tab's close button does.
-pub fn floating_windows(ctx: &crate::egui::Context, app: &mut BananaApp) {
+pub fn floating_windows(ctx: &crate::egui::Context, app: &mut ConsLabApp) {
     for tab in app.floating_panels.clone() {
         let mut open = true;
         let mut dock = false;
@@ -542,7 +542,7 @@ pub fn preset_layout(preset: LayoutPreset) -> DockState<Tab> {
 }
 
 struct Viewer<'a> {
-    app: &'a mut BananaApp,
+    app: &'a mut ConsLabApp,
 }
 
 impl TabViewer for Viewer<'_> {
@@ -779,7 +779,7 @@ fn master_width(dock: &DockState<Tab>) -> Option<(f32, f32)> {
     (master > 0.0).then_some((master, whole))
 }
 
-pub fn show(ui: &mut Ui, dock: &mut DockState<Tab>, app: &mut BananaApp) {
+pub fn show(ui: &mut Ui, dock: &mut DockState<Tab>, app: &mut ConsLabApp) {
     let prefs = &app.settings.prefs;
     // Options › Preferences › Display: the tabs below the windows unless
     // "Position tabs at top of docked windows"; a window dragged out of a
@@ -854,7 +854,7 @@ fn style(ui: &Ui, at_bottom: bool) -> Style {
     style.buttons.close_tab_active_color = theme::text_strong();
     style.buttons.close_tab_bg_fill = theme::hover();
     style.separator.color_idle = bar;
-    style.separator.color_hovered = theme::banana_dim();
+    style.separator.color_hovered = theme::accent_dim();
     style.separator.width = 4.0;
     // A tab dragged, as Premiere's and Resolve's windows dock: the room it
     // would take lit up as the pointer moves (the middle of a window: a tab
@@ -882,7 +882,7 @@ mod tests {
     #[test]
     fn a_tab_asked_for_while_the_layout_draws_is_shown_after() {
         let ctx = crate::egui::Context::default();
-        let mut app = BananaApp::new(ctx.clone());
+        let mut app = ConsLabApp::new(ctx.clone());
         let tab = Tab::ALL
             .into_iter()
             .find(|t| !app.is_tab_open(*t))
@@ -907,20 +907,20 @@ mod tests {
     #[test]
     fn a_tab_shows_the_moving_pointer_only_while_it_is_held() {
         crate::i18n::set_language(crate::i18n::Language::English);
-        let mut app = BananaApp::new(crate::egui::Context::default());
+        let mut app = ConsLabApp::new(crate::egui::Context::default());
         app.welcome_for_review("closed");
         let mut h = egui_kittest::Harness::builder()
             .with_size(crate::egui::vec2(1600.0, 960.0))
             .with_step_dt(1.0 / 60.0)
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     crate::apply_theme(ui.ctx());
                     app.frame(ui);
                 },
                 app,
             );
         h.run_steps(4);
-        let moving = |h: &egui_kittest::Harness<'_, BananaApp>| {
+        let moving = |h: &egui_kittest::Harness<'_, ConsLabApp>| {
             matches!(
                 h.output().platform_output.cursor_icon,
                 crate::egui::CursorIcon::Grab | crate::egui::CursorIcon::Grabbing
@@ -956,7 +956,7 @@ mod tests {
     /// it back; the timeline never floats.
     #[test]
     fn a_window_floats_on_its_own_and_docks_back() {
-        let mut app = BananaApp::new(crate::egui::Context::default());
+        let mut app = ConsLabApp::new(crate::egui::Context::default());
         let mut dock = default_layout();
         assert!(dock.find_tab(&Tab::Explorer).is_some());
         apply(&mut dock, &mut app, DockRequest::Float(Tab::Explorer));
@@ -1318,23 +1318,23 @@ mod tests {
     #[test]
     fn the_layouts_place_the_windows_as_vegas_s() {
         use crate::app::actions::LayoutPreset as P;
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.welcome_for_review("closed");
         let mut h = Harness::builder()
             .with_size(vec2(1920.0, 1040.0))
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     crate::apply_theme(ui.ctx());
                     app.frame(ui);
                 },
                 app,
             );
-        let rect = |h: &Harness<'_, BananaApp>, tab: Tab| {
+        let rect = |h: &Harness<'_, ConsLabApp>, tab: Tab| {
             let tree = h.state().dock.as_ref().unwrap().main_surface();
             let (node, _) = tree.find_tab(&tab).unwrap_or_else(|| panic!("{tab:?}"));
             tree[node].rect().unwrap()
         };
-        let open = |h: &Harness<'_, BananaApp>, tab: Tab| {
+        let open = |h: &Harness<'_, ConsLabApp>, tab: Tab| {
             let tree = h.state().dock.as_ref().unwrap().main_surface();
             let (node, index) = tree.find_tab(&tab).unwrap();
             tree[node].get_leaf().unwrap().active == index

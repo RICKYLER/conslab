@@ -1,4 +1,4 @@
-//! BananaV's versions of the rest of the studio set: Compressor, Phaser,
+//! ConsLab's versions of the rest of the studio set: Compressor, Phaser,
 //! Chorus/Flanger, Studio Reverb and Stereo Delay, built from what their
 //! controls do.
 

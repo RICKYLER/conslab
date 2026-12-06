@@ -1,4 +1,4 @@
-//! OpenColorIO's BuiltinTransforms BananaV does, by their styles' names:
+//! OpenColorIO's BuiltinTransforms ConsLab does, by their styles' names:
 //! ACES's encodings, Looks and SDR output transforms, cameras' log
 //! encodings and gamuts to ACES2065-1, and displays' encodings from the
 //! CIE XYZ (D65) display connection space.
@@ -63,7 +63,7 @@ fn power(gamma: f64) -> Op {
     Op::Power([1.0 / gamma; 3], Negatives::Clamp)
 }
 
-/// A builtin's steps, forward; `None` when BananaV does not know it.
+/// A builtin's steps, forward; `None` when ConsLab does not know it.
 pub fn ops(style: &str) -> Option<Vec<Op>> {
     Some(match style {
         "IDENTITY" => Vec::new(),

@@ -18,7 +18,7 @@
 
 use std::time::{Duration, Instant};
 
-use bv_ui_egui::{BananaApp, Language, apply_theme, egui, set_language};
+use bv_ui_egui::{ConsLabApp, Language, apply_theme, egui, set_language};
 use egui_kittest::{Harness, TestRenderer};
 
 /// The median time the interface may take for a frame, any window shown
@@ -46,7 +46,7 @@ impl TestRenderer for Discard {
 
 /// The app and how long it took for its frames (milliseconds).
 struct Timed {
-    app: BananaApp,
+    app: ConsLabApp,
     took: Vec<f64>,
 }
 
@@ -82,7 +82,7 @@ fn keep_playing(h: &mut Harness<'_, Timed>) {
 #[ignore = "times the interface: an optimized build (cargo xtask perf)"]
 fn the_interface_keeps_within_its_frame_budget() {
     set_language(Language::English);
-    let mut app = BananaApp::new(egui::Context::default());
+    let mut app = ConsLabApp::new(egui::Context::default());
     app.welcome_for_review("closed");
     app.fx_packages_for_review();
     match std::env::var("BV_BUDGET_FILE") {

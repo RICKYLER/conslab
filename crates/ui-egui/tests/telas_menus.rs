@@ -9,18 +9,18 @@
 use std::path::PathBuf;
 use std::time::Duration;
 
-use bv_ui_egui::{BananaApp, Language, apply_theme, egui, set_language};
+use bv_ui_egui::{ConsLabApp, Language, apply_theme, egui, set_language};
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;
 
-fn settle(h: &mut Harness<'_, BananaApp>) {
+fn settle(h: &mut Harness<'_, ConsLabApp>) {
     for _ in 0..20 {
         h.step();
         std::thread::sleep(Duration::from_millis(40));
     }
 }
 
-fn snap(h: &mut Harness<'_, BananaApp>, name: &str) {
+fn snap(h: &mut Harness<'_, ConsLabApp>, name: &str) {
     settle(h);
     let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../target/telas");
     std::fs::create_dir_all(&dir).expect("output folder");
@@ -29,13 +29,13 @@ fn snap(h: &mut Harness<'_, BananaApp>, name: &str) {
         .expect("save");
 }
 
-fn harness(app: BananaApp) -> Harness<'static, BananaApp> {
+fn harness(app: ConsLabApp) -> Harness<'static, ConsLabApp> {
     Harness::builder()
         .with_size(egui::vec2(1920.0, 1035.0))
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -44,7 +44,7 @@ fn harness(app: BananaApp) -> Harness<'static, BananaApp> {
 }
 
 /// A press and release of `button` at `at`.
-fn click_with(h: &mut Harness<'_, BananaApp>, at: egui::Pos2, button: egui::PointerButton) {
+fn click_with(h: &mut Harness<'_, ConsLabApp>, at: egui::Pos2, button: egui::PointerButton) {
     h.event(egui::Event::PointerMoved(at));
     h.step();
     for pressed in [true, false] {
@@ -60,7 +60,7 @@ fn click_with(h: &mut Harness<'_, BananaApp>, at: egui::Pos2, button: egui::Poin
 
 /// The pointer on the item whose label holds `label` (the last one: a
 /// menu's, over the window's own button of that name); a submenu opens.
-fn hover(h: &mut Harness<'_, BananaApp>, label: &str) {
+fn hover(h: &mut Harness<'_, ConsLabApp>, label: &str) {
     let at = h
         .get_all_by_label_contains(label)
         .last()
@@ -76,7 +76,7 @@ fn hover(h: &mut Harness<'_, BananaApp>, label: &str) {
 #[test]
 #[ignore = "renders images for visual review"]
 fn captura_menus() {
-    let mut app = BananaApp::new(egui::Context::default());
+    let mut app = ConsLabApp::new(egui::Context::default());
     set_language(Language::English);
     app.load_demo();
     app.welcome_for_review("closed");
@@ -339,7 +339,7 @@ fn captura_menus() {
 #[test]
 #[ignore = "renders images for visual review"]
 fn captura_selecao_e_medidores() {
-    let mut app = BananaApp::new(egui::Context::default());
+    let mut app = ConsLabApp::new(egui::Context::default());
     set_language(Language::English);
     app.load_demo();
     app.welcome_for_review("closed");
@@ -383,14 +383,14 @@ fn captura_selecao_e_medidores() {
 fn captura_boas_vindas() {
     // The welcome screen's pages; nothing is created, opened or saved (the
     // check box and the languages are left alone).
-    let mut app = BananaApp::new(egui::Context::default());
+    let mut app = ConsLabApp::new(egui::Context::default());
     set_language(Language::English);
     app.welcome_for_review("new");
     let mut h = harness(app);
     snap(&mut h, "boas_vindas_novo");
     // The resolution's and the frame rate's lists: the welcome screen's,
     // top to bottom (the Explorer has one too, higher up).
-    let combo = |h: &Harness<'_, BananaApp>, i: usize| {
+    let combo = |h: &Harness<'_, ConsLabApp>, i: usize| {
         let mut lists: Vec<egui::Rect> = h
             .get_all_by_role(egui::accesskit::Role::ComboBox)
             .map(|n| n.rect())
@@ -415,7 +415,7 @@ fn captura_boas_vindas() {
     h.key_press(egui::Key::Escape);
     h.get_by_label("Open Project").click();
     snap(&mut h, "boas_vindas_abrir");
-    // Getting Started: BananaV's website first, then GitHub, Discord and
+    // Getting Started: ConsLab's website first, then GitHub, Discord and
     // donations, each card with its address (nothing is opened).
     h.get_by_label("Getting Started").click();
     snap(&mut h, "boas_vindas_comecar");
@@ -438,7 +438,7 @@ fn captura_boas_vindas() {
 #[test]
 #[ignore = "renders images for visual review"]
 fn captura_curvas_de_fade() {
-    let mut app = BananaApp::new(egui::Context::default());
+    let mut app = ConsLabApp::new(egui::Context::default());
     set_language(Language::English);
     app.load_demo();
     app.welcome_for_review("closed");
@@ -487,7 +487,7 @@ fn captura_curvas_de_fade() {
 #[test]
 #[ignore = "renders images for visual review"]
 fn captura_menu_arquivo() {
-    let mut app = BananaApp::new(egui::Context::default());
+    let mut app = ConsLabApp::new(egui::Context::default());
     set_language(Language::English);
     app.load_demo();
     app.welcome_for_review("closed");
@@ -525,7 +525,7 @@ fn captura_menu_arquivo() {
 #[test]
 #[ignore = "renders images for visual review"]
 fn captura_menu_de_soltar_midia() {
-    let mut app = BananaApp::new(egui::Context::default());
+    let mut app = ConsLabApp::new(egui::Context::default());
     set_language(Language::English);
     app.welcome_for_review("closed");
     app.load_demo();
@@ -534,7 +534,7 @@ fn captura_menu_de_soltar_midia() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },

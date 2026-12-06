@@ -1,8 +1,8 @@
-//! The binary interface VST 2 plug-ins use, as BananaV declares it: what a
+//! The binary interface VST 2 plug-ins use, as ConsLab declares it: what a
 //! plug-in's library exports, the object it hands the host, the numbers its
 //! functions take and the host's answers. These are facts of how the
 //! plug-ins behave — offsets, numbers, a calling convention — written in
-//! BananaV's own words; no code, header or text of Steinberg's is used.
+//! ConsLab's own words; no code, header or text of Steinberg's is used.
 //!
 //! A plug-in library exports an entry point (`VSTPluginMain`, older ones
 //! `main`) that takes the host's callback and returns the plug-in's object.
@@ -45,7 +45,7 @@ pub struct PluginObject {
     pub inputs: i32,
     pub outputs: i32,
     pub flags: i32,
-    /// For the host's own use (BananaV keeps its instance's data here).
+    /// For the host's own use (ConsLab keeps its instance's data here).
     pub host_data: [isize; 2],
     /// Its latency (samples).
     pub latency: i32,
@@ -141,7 +141,7 @@ pub mod host_op {
     pub const END_EDIT: i32 = 44;
 }
 
-/// The interface's version BananaV answers.
+/// The interface's version ConsLab answers.
 pub const HOST_VERSION: isize = 2400;
 
 /// Plug-ins' categories (`op::PLUG_CATEGORY`).
@@ -197,7 +197,7 @@ pub struct Rect {
     pub right: i16,
 }
 
-/// The longest text BananaV takes from a plug-in (they write past the
+/// The longest text ConsLab takes from a plug-in (they write past the
 /// lengths they promise).
 pub const TEXT: usize = 256;
 

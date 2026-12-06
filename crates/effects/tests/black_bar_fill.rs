@@ -1,4 +1,4 @@
-//! Black Bar Fill through BananaV's OpenFX host, as any host runs it:
+//! Black Bar Fill through ConsLab's OpenFX host, as any host runs it:
 //! described as VEGAS's (its groups, settings and presets), a portrait
 //! picture's bars filled, and its crosshairs on the preview.
 
@@ -22,7 +22,7 @@ fn plugin() -> &'static Arc<Plugin> {
                 bv_effects::get_plugin,
                 None,
             );
-            let (plugins, failures) = bin.plugins().expect("BananaV's effects load");
+            let (plugins, failures) = bin.plugins().expect("ConsLab's effects load");
             assert!(failures.is_empty(), "{failures:?}");
             plugins
         })

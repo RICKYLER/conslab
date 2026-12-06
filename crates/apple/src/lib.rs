@@ -1,4 +1,4 @@
-//! What BananaV's plug-in hosts (`bv-vst3`, `bv-vst2`, `bv-ofx`) and its
+//! What ConsLab's plug-in hosts (`bv-vst3`, `bv-vst2`, `bv-ofx`) and its
 //! OS services (`bv-platform`) share on macOS.
 //!
 //! - [`macho`]: Mach-O files — macOS's programs, libraries and plug-ins —

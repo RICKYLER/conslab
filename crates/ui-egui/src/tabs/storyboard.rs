@@ -18,7 +18,7 @@ use bv_timeline::{
     TimelineCell, TrackId, TrackKind,
 };
 
-use crate::app::{BananaApp, MediaDrag};
+use crate::app::{ConsLabApp, MediaDrag};
 use crate::egui::{
     self, Align2, Color32, FontId, Modifiers, Pos2, Rect, Sense, Stroke, Ui, pos2, vec2,
 };
@@ -70,7 +70,7 @@ fn cell_center(origin: Pos2, cols: usize, i: usize) -> Pos2 {
 }
 
 /// What a cell's menu asks, done once the cells are drawn.
-type Later = Box<dyn FnOnce(&mut BananaApp)>;
+type Later = Box<dyn FnOnce(&mut ConsLabApp)>;
 
 /// Which storyboard: the Main Timeline's, or one of the project's.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -96,7 +96,7 @@ struct Shown {
     clip: Option<ClipId>,
 }
 
-fn board(app: &BananaApp) -> Option<Board> {
+fn board(app: &ConsLabApp) -> Option<Board> {
     match app.media_window.bin {
         BinChoice::MainTimeline => Some(Board::Main),
         BinChoice::Storyboard(id) => Some(Board::Own(id)),
@@ -105,14 +105,14 @@ fn board(app: &BananaApp) -> Option<Board> {
 }
 
 /// A media's (or subclip's) information.
-fn info_of(app: &BananaApp, m: MediaId) -> Option<MediaInfo> {
+fn info_of(app: &ConsLabApp, m: MediaId) -> Option<MediaInfo> {
     let p = app.project();
     p.media(m).cloned().or_else(|| p.subclip_info(m))
 }
 
 /// The Main Timeline storyboard's cells as shown (live, or as last
 /// refreshed) and whether that is not the timeline's state now.
-fn main_cells(app: &mut BananaApp) -> (Vec<TimelineCell>, bool) {
+fn main_cells(app: &mut ConsLabApp) -> (Vec<TimelineCell>, bool) {
     let live = app.project().timeline_cells();
     if app.settings.storyboard_auto_sync {
         app.media_window.story.snapshot = None;
@@ -129,7 +129,7 @@ fn main_cells(app: &mut BananaApp) -> (Vec<TimelineCell>, bool) {
 }
 
 /// The cells of `b` as shown; whether they are out of date.
-fn shown_cells(app: &mut BananaApp, b: Board) -> (Vec<Shown>, bool) {
+fn shown_cells(app: &mut ConsLabApp, b: Board) -> (Vec<Shown>, bool) {
     match b {
         Board::Main => {
             let (cells, stale) = main_cells(app);
@@ -199,7 +199,7 @@ fn placeholder_name(name: &str) -> String {
 /// What a drag from elsewhere brings: media of the project (files of the
 /// Explorer are imported first) and their parts, another storyboard's
 /// cells.
-fn incoming(app: &mut BananaApp, drag: &MediaDrag) -> Vec<StoryCell> {
+fn incoming(app: &mut ConsLabApp, drag: &MediaDrag) -> Vec<StoryCell> {
     match drag {
         MediaDrag::Cells(cells) => cells.clone(),
         MediaDrag::Media(m) => vec![StoryCell::of(*m, None)],
@@ -260,7 +260,7 @@ fn place_at(origin: Pos2, cols: usize, p: Pos2) -> Option<(usize, bool)> {
 }
 
 /// The storyboard chosen, in `rect`.
-pub(crate) fn ui(ui: &mut Ui, app: &mut BananaApp, rect: Rect) {
+pub(crate) fn ui(ui: &mut Ui, app: &mut ConsLabApp, rect: Rect) {
     let Some(b) = board(app) else {
         return;
     };
@@ -328,7 +328,7 @@ pub(crate) fn ui(ui: &mut Ui, app: &mut BananaApp, rect: Rect) {
                         ui.painter().vline(
                             r.left() - GAP / 2.0,
                             r.y_range(),
-                            Stroke::new(2.0, theme::banana()),
+                            Stroke::new(2.0, theme::accent()),
                         );
                     }
                     if resp.clicked() {
@@ -386,7 +386,7 @@ pub(crate) fn ui(ui: &mut Ui, app: &mut BananaApp, rect: Rect) {
                         if let Some(m) = media
                             && ui.button(tr("Open in Trimmer")).clicked()
                         {
-                            action = Some(Box::new(move |app: &mut BananaApp| {
+                            action = Some(Box::new(move |app: &mut ConsLabApp| {
                                 app.open_in_trimmer(m);
                                 app.show_tab(crate::dock::Tab::Trimmer, false);
                             }));
@@ -394,7 +394,7 @@ pub(crate) fn ui(ui: &mut Ui, app: &mut BananaApp, rect: Rect) {
                         }
                         if placeholder && ui.button(tr("Rename Placeholder")).clicked() {
                             let n = name.clone();
-                            action = Some(Box::new(move |app: &mut BananaApp| {
+                            action = Some(Box::new(move |app: &mut ConsLabApp| {
                                 app.media_window.story.renaming = Some((i, n));
                             }));
                             ui.close();
@@ -402,7 +402,7 @@ pub(crate) fn ui(ui: &mut Ui, app: &mut BananaApp, rect: Rect) {
                         if let Board::Own(id) = b
                             && ui.button(tr("Remove from Storyboard")).clicked()
                         {
-                            action = Some(Box::new(move |app: &mut BananaApp| {
+                            action = Some(Box::new(move |app: &mut ConsLabApp| {
                                 app.modify(|p| p.storyboard_remove(id, i));
                                 app.media_window.story.picked.clear();
                             }));
@@ -478,7 +478,7 @@ pub(crate) fn ui(ui: &mut Ui, app: &mut BananaApp, rect: Rect) {
 /// "simply dragging a thumbnail sets a selection on the media"). Whether
 /// the drag was taken.
 fn part_drag(
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     b: Board,
     i: usize,
     cell: &Shown,
@@ -529,7 +529,7 @@ fn part_drag(
 }
 
 /// Ctrl one cell more or less, Shift the run from the last, else this one.
-fn pick(app: &mut BananaApp, i: usize, mods: Modifiers) {
+fn pick(app: &mut ConsLabApp, i: usize, mods: Modifiers) {
     let picked = &mut app.media_window.story.picked;
     if mods.ctrl || mods.command {
         match picked.iter().position(|&k| k == i) {
@@ -551,7 +551,7 @@ fn pick(app: &mut BananaApp, i: usize, mods: Modifiers) {
 /// name in red over the squares), its name under it.
 fn paint_cell(
     ui: &Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     cell: &Shown,
     r: Rect,
     pic: Rect,
@@ -653,7 +653,7 @@ fn paint_cell(
 }
 
 /// The placeholder being renamed: its name in a small window.
-fn rename_dialog(ui: &Ui, app: &mut BananaApp, b: Board, cells: &[Shown]) {
+fn rename_dialog(ui: &Ui, app: &mut ConsLabApp, b: Board, cells: &[Shown]) {
     let Some((i, mut text)) = app.media_window.story.renaming.take() else {
         return;
     };
@@ -697,7 +697,7 @@ fn rename_dialog(ui: &Ui, app: &mut BananaApp, b: Board, cells: &[Shown]) {
 
 /// The Main Timeline storyboard may be changed: in step with the
 /// timeline (else a note says to refresh it first).
-fn may_change(app: &mut BananaApp, b: Board, stale: bool) -> bool {
+fn may_change(app: &mut ConsLabApp, b: Board, stale: bool) -> bool {
     if b == Board::Main && stale {
         app.notify(tr(
             "The Main Timeline storyboard shows an older state of the timeline: refresh it first.",
@@ -708,7 +708,7 @@ fn may_change(app: &mut BananaApp, b: Board, stale: bool) -> bool {
 }
 
 /// Cell `from` moved before place `to`.
-fn move_cell(app: &mut BananaApp, b: Board, cells: &[Shown], from: usize, to: usize, stale: bool) {
+fn move_cell(app: &mut ConsLabApp, b: Board, cells: &[Shown], from: usize, to: usize, stale: bool) {
     if from == to || to == from + 1 || !may_change(app, b, stale) {
         return;
     }
@@ -733,7 +733,7 @@ fn move_cell(app: &mut BananaApp, b: Board, cells: &[Shown], from: usize, to: us
 /// Media brought to place `k` (`left`: before that cell). Whether they
 /// went in.
 fn drop_cells(
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     b: Board,
     cells: &[Shown],
     brought: Vec<StoryCell>,
@@ -774,7 +774,7 @@ fn drop_cells(
 
 /// Puts `cells` at the end of the timeline's sequence, then before event
 /// `before` when there is one.
-fn add_to_sequence(app: &mut BananaApp, cells: &[StoryCell], before: Option<ClipId>) {
+fn add_to_sequence(app: &mut ConsLabApp, cells: &[StoryCell], before: Option<ClipId>) {
     let p = app.project();
     let track = p.storyboard_track().or_else(|| {
         p.tracks
@@ -800,7 +800,7 @@ fn add_to_sequence(app: &mut BananaApp, cells: &[StoryCell], before: Option<Clip
     });
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Storyboard cells on the timeline from `at` on `track`, end to end:
     /// each media (or its part), a placeholder as a text media saying its
     /// name. The events added on `track` (or the first of each placed).
@@ -944,7 +944,7 @@ impl BananaApp {
     }
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Project Media on a storyboard (screen tests): `"own"`, one of the
     /// project's media with a placeholder among them; `"main"`, the Main
     /// Timeline's, refreshed; `"stale"`, the Main Timeline's after an edit
@@ -987,12 +987,12 @@ mod tests {
     use crate::egui::{Event, PointerButton};
     use egui_kittest::Harness;
 
-    fn harness(app: BananaApp) -> Harness<'static, BananaApp> {
+    fn harness(app: ConsLabApp) -> Harness<'static, ConsLabApp> {
         let mut h = Harness::builder()
             .with_size(vec2(1600.0, 960.0))
             .with_step_dt(1.0 / 60.0)
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     crate::apply_theme(ui.ctx());
                     app.frame(ui);
                 },
@@ -1002,12 +1002,12 @@ mod tests {
         h
     }
 
-    fn spot(h: &Harness<'_, BananaApp>, i: usize) -> Pos2 {
+    fn spot(h: &Harness<'_, ConsLabApp>, i: usize) -> Pos2 {
         let (origin, cols) = h.state().media_window.story.layout.expect("the cells");
         cell_center(origin, cols, i)
     }
 
-    fn button(h: &mut Harness<'_, BananaApp>, at: Pos2, pressed: bool, modifiers: Modifiers) {
+    fn button(h: &mut Harness<'_, ConsLabApp>, at: Pos2, pressed: bool, modifiers: Modifiers) {
         h.event(Event::PointerButton {
             pos: at,
             button: PointerButton::Primary,
@@ -1023,7 +1023,7 @@ mod tests {
     #[test]
     fn cells_take_parts_and_media_move_into_storyboards() {
         crate::i18n::set_language(crate::i18n::Language::English);
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.welcome_for_review("closed");
         let a = crate::tabs::media::tests::offline_video(&mut app, "a");
         let b = crate::tabs::media::tests::offline_video(&mut app, "b");
@@ -1067,7 +1067,7 @@ mod tests {
         // Media of the custom bin let go on storyboard Two: out of the bin.
         h.state_mut().media_window.bin = BinChoice::Storyboard(two);
         h.run_steps(2);
-        let drop = |h: &mut Harness<'_, BananaApp>, m: MediaId, i: usize, mods: Modifiers| {
+        let drop = |h: &mut Harness<'_, ConsLabApp>, m: MediaId, i: usize, mods: Modifiers| {
             let at = spot(h, i);
             let w = &mut h.state_mut().media_window;
             w.drag_from = Some(DragFrom::Bin(bin));
@@ -1080,7 +1080,7 @@ mod tests {
             h.run_steps(2);
         };
         drop(&mut h, a, 0, Modifiers::NONE);
-        let held = |h: &Harness<'_, BananaApp>| h.state().project().bin(bin).unwrap().media.clone();
+        let held = |h: &Harness<'_, ConsLabApp>| h.state().project().bin(bin).unwrap().media.clone();
         assert_eq!(held(&h), [b], "moved out of the bin");
         drop(&mut h, b, 1, Modifiers::COMMAND);
         assert_eq!(held(&h), [b], "Ctrl copies");
@@ -1110,7 +1110,7 @@ mod tests {
     #[test]
     fn storyboards_take_media_move_cells_and_follow_the_timeline() {
         crate::i18n::set_language(crate::i18n::Language::English);
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.welcome_for_review("closed");
         app.load_demo();
         let media: Vec<MediaId> = app.project().media.iter().map(|m| m.id).collect();
@@ -1125,7 +1125,7 @@ mod tests {
         h.step();
         button(&mut h, at, false, Modifiers::NONE);
         h.run_steps(2);
-        let cells = |h: &Harness<'_, BananaApp>| -> Vec<Option<MediaId>> {
+        let cells = |h: &Harness<'_, ConsLabApp>| -> Vec<Option<MediaId>> {
             h.state()
                 .project()
                 .storyboard(id)

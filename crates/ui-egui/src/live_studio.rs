@@ -14,7 +14,7 @@ use bv_engine::{
 };
 use serde::{Deserialize, Serialize};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, Align2, Color32, FontId, Pos2, Rect, RichText, Sense, Stroke, StrokeKind, pos2, vec2};
 use crate::i18n::tr;
 use crate::icons::Icon;
@@ -197,7 +197,7 @@ pub(crate) fn clamp_rect(rect: [f32; 4]) -> [f32; 4] {
     [x, y, w, h]
 }
 
-fn ensure_scenes(app: &mut BananaApp) {
+fn ensure_scenes(app: &mut ConsLabApp) {
     if app.settings.live_scenes.is_empty() {
         app.settings.live_scenes = default_scenes();
     }
@@ -207,7 +207,7 @@ fn ensure_scenes(app: &mut BananaApp) {
     }
 }
 
-fn sync_capture_sources(app: &mut BananaApp) {
+fn sync_capture_sources(app: &mut ConsLabApp) {
     let scene_idx = app.live_studio.active_scene;
     let Some(scene) = app.settings.live_scenes.get(scene_idx) else {
         return;
@@ -235,7 +235,7 @@ fn sync_capture_sources(app: &mut BananaApp) {
 }
 
 /// Renders the Live Studio dock window.
-pub(crate) fn ui(ui: &mut egui::Ui, app: &mut BananaApp) {
+pub(crate) fn ui(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     ensure_scenes(app);
     sync_capture_sources(app);
 
@@ -300,7 +300,7 @@ pub(crate) fn ui(ui: &mut egui::Ui, app: &mut BananaApp) {
 
 fn top_bar(
     ui: &mut egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     stats: Option<&bv_engine::StreamStats>,
 ) {
     let is_streaming = app.live_studio.streamer.is_some();
@@ -324,7 +324,7 @@ fn top_bar(
                 )
             }
             Some(_) if connecting => {
-                (tr("Connecting…").to_string(), theme::banana())
+                (tr("Connecting…").to_string(), theme::accent())
             }
             _ => (tr("Offline").to_string(), theme::panel_dark()),
         };
@@ -405,7 +405,7 @@ fn top_bar(
     });
 }
 
-fn stream_settings_bar(ui: &mut egui::Ui, app: &mut BananaApp) {
+fn stream_settings_bar(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     let is_streaming = app.live_studio.streamer.is_some();
     let mut changed = false;
 
@@ -496,7 +496,7 @@ fn stream_settings_bar(ui: &mut egui::Ui, app: &mut BananaApp) {
     }
 }
 
-fn start_stream(app: &mut BananaApp) {
+fn start_stream(app: &mut ConsLabApp) {
     app.live_studio.stream_error = None;
     let prof = &app.settings.stream_profile;
     let (width, height, fps, video_bitrate_kbps) = prof.quality.params();
@@ -520,7 +520,7 @@ fn start_stream(app: &mut BananaApp) {
     }
 }
 
-fn program_canvas(ui: &mut egui::Ui, app: &mut BananaApp) {
+fn program_canvas(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     let avail = ui.available_size();
     let (cw, ch) = if avail.x / 16.0 < avail.y / 9.0 {
         (avail.x.max(160.0), (avail.x.max(160.0) * 9.0 / 16.0))
@@ -682,11 +682,11 @@ fn program_canvas(ui: &mut egui::Ui, app: &mut BananaApp) {
         painter.rect_stroke(
             sel_rect,
             0.0,
-            Stroke::new(2.0, theme::banana()),
+            Stroke::new(2.0, theme::accent()),
             StrokeKind::Inside,
         );
         let handle = Rect::from_center_size(sel_rect.right_bottom(), vec2(12.0, 12.0));
-        painter.rect_filled(handle, 2.0, theme::banana());
+        painter.rect_filled(handle, 2.0, theme::accent());
     }
 
     let resp = ui.interact(
@@ -775,7 +775,7 @@ fn program_canvas(ui: &mut egui::Ui, app: &mut BananaApp) {
     }
 }
 
-fn bottom_dock(ui: &mut egui::Ui, app: &mut BananaApp, height: f32) {
+fn bottom_dock(ui: &mut egui::Ui, app: &mut ConsLabApp, height: f32) {
     let col_w = ((ui.available_width() - 24.0) / 3.0).max(150.0);
     ui.horizontal_top(|ui| {
         ui.allocate_ui(vec2(col_w, height), |ui| scenes_panel(ui, app));
@@ -786,7 +786,7 @@ fn bottom_dock(ui: &mut egui::Ui, app: &mut BananaApp, height: f32) {
     });
 }
 
-fn scenes_panel(ui: &mut egui::Ui, app: &mut BananaApp) {
+fn scenes_panel(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     let mut changed = false;
     ui.horizontal(|ui| {
         ui.label(RichText::new(tr("Scenes")).strong());
@@ -843,7 +843,7 @@ fn scenes_panel(ui: &mut egui::Ui, app: &mut BananaApp) {
     }
 }
 
-fn sources_panel(ui: &mut egui::Ui, app: &mut BananaApp) {
+fn sources_panel(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     let mut changed = false;
     let scene_idx = app.live_studio.active_scene;
 
@@ -919,7 +919,7 @@ fn sources_panel(ui: &mut egui::Ui, app: &mut BananaApp) {
     }
 }
 
-fn audio_mixer_panel(ui: &mut egui::Ui, app: &mut BananaApp) {
+fn audio_mixer_panel(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     ui.label(RichText::new(tr("Audio Mixer")).strong());
     let scene_idx = app.live_studio.active_scene;
     let mut changed = false;
@@ -1017,7 +1017,7 @@ fn audio_mixer_panel(ui: &mut egui::Ui, app: &mut BananaApp) {
     }
 }
 
-fn open_add_modal(app: &mut BananaApp, tab: AddTab) {
+fn open_add_modal(app: &mut ConsLabApp, tab: AddTab) {
     let found = discover_sources(&app.settings.capture.defaults, tab);
     app.live_studio.add_dialog = Some(AddDialog {
         tab,
@@ -1037,7 +1037,7 @@ fn discover_sources(defaults: &CaptureDefaults, tab: AddTab) -> Vec<CaptureSourc
     }
 }
 
-fn add_source_modal(ctx: &egui::Context, app: &mut BananaApp) {
+fn add_source_modal(ctx: &egui::Context, app: &mut ConsLabApp) {
     let Some(current_tab) = app.live_studio.add_dialog.as_ref().map(|d| d.tab) else {
         return;
     };
@@ -1140,7 +1140,7 @@ fn add_source_modal(ctx: &egui::Context, app: &mut BananaApp) {
 }
 
 fn push_scene_source(
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     label: String,
     kind: LiveSourceKind,
     rect: [f32; 4],
@@ -1166,7 +1166,7 @@ fn push_scene_source(
 
 /// Drains live PCM from all unmuted audio sources routed to Stream (`to_stream`),
 /// mixes them, and sends the stereo 48 kHz block to `LiveStreamer`.
-fn push_live_audio(app: &mut BananaApp) {
+fn push_live_audio(app: &mut ConsLabApp) {
     let Some(streamer) = app.live_studio.streamer.as_ref() else {
         return;
     };
@@ -1215,7 +1215,7 @@ pub(crate) fn mix_audio_blocks(blocks: &[Vec<f32>]) -> Vec<f32> {
 }
 
 /// Composites the active scene's visible layers into RGBA8 and feeds `LiveStreamer`.
-fn push_composited_frame(app: &mut BananaApp) {
+fn push_composited_frame(app: &mut ConsLabApp) {
     let Some(streamer) = app.live_studio.streamer.as_ref() else {
         return;
     };

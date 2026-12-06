@@ -8,7 +8,7 @@ use bv_engine::Engine;
 use bv_timeline::interchange::{self, EdlEvent};
 use bv_timeline::{MediaId, MediaSource, Project, TrackId, TrackKind};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Format {
@@ -17,7 +17,7 @@ pub enum Format {
     Edl,
 }
 
-pub(crate) fn project_name(app: &BananaApp) -> String {
+pub(crate) fn project_name(app: &ConsLabApp) -> String {
     app.project_path
         .as_ref()
         .and_then(|p| p.file_stem())
@@ -27,7 +27,7 @@ pub(crate) fn project_name(app: &BananaApp) -> String {
 }
 
 /// File › Export › XML / FCPXML / EDL.
-pub fn export(app: &mut BananaApp, format: Format) {
+pub fn export(app: &mut ConsLabApp, format: Format) {
     let name = project_name(app);
     let (title, filter, ext) = match format {
         Format::Xmeml => (
@@ -72,7 +72,7 @@ pub fn export(app: &mut BananaApp, format: Format) {
 }
 
 /// Imports (or reuses) the media file at `path`.
-fn media_for(app: &mut BananaApp, path: &Path) -> Option<MediaId> {
+fn media_for(app: &mut ConsLabApp, path: &Path) -> Option<MediaId> {
     app.import_paths(&[path.to_path_buf()]).first().copied()
 }
 
@@ -108,7 +108,7 @@ fn resolve(e: &EdlEvent, dir: &Path) -> Option<PathBuf> {
 }
 
 /// File › Import › EDL text file.
-pub fn import_edl(app: &mut BananaApp) {
+pub fn import_edl(app: &mut ConsLabApp) {
     let Some(path) = rfd::FileDialog::new()
         .set_title(crate::i18n::os_text(tr("Import EDL")))
         .add_filter("EDL", &["edl", "txt"])
@@ -181,7 +181,7 @@ pub fn import_edl(app: &mut BananaApp) {
 
 /// File › Import › Project Media: brings the media list of another
 /// ConsLab project into this one.
-pub fn import_project_media(app: &mut BananaApp) {
+pub fn import_project_media(app: &mut ConsLabApp) {
     let Some(path) = rfd::FileDialog::new()
         .set_title(crate::i18n::os_text(tr(
             "Import Media from Another Project",
@@ -225,7 +225,7 @@ pub fn import_project_media(app: &mut BananaApp) {
 
 /// File › Import › Broadcast Wave: places each file at the time stored in
 /// it (or at the cursor when it has none).
-pub fn import_bwf(app: &mut BananaApp) {
+pub fn import_bwf(app: &mut ConsLabApp) {
     let Some(paths) = rfd::FileDialog::new()
         .set_title(crate::i18n::os_text(tr("Import Broadcast Wave")))
         .add_filter("Wave", &["wav", "bwf"])

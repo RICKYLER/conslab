@@ -6,7 +6,7 @@ use crate::i18n::tr;
 use bv_core::{Tick, TimeRange};
 use bv_timeline::MediaId;
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, vec2};
 
 /// The Create Subclip dialog.
@@ -20,7 +20,7 @@ pub struct SubclipDialog {
 
 impl SubclipDialog {
     /// A subclip of `parent` over `range` (its time).
-    pub fn new(app: &BananaApp, parent: MediaId, range: TimeRange) -> SubclipDialog {
+    pub fn new(app: &ConsLabApp, parent: MediaId, range: TimeRange) -> SubclipDialog {
         SubclipDialog {
             parent,
             range,
@@ -30,7 +30,7 @@ impl SubclipDialog {
     }
 
     /// Draws the dialog; `false` once it is closed.
-    pub fn show(&mut self, ctx: &egui::Context, app: &mut BananaApp) -> bool {
+    pub fn show(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) -> bool {
         let (mut open, mut ok, mut cancel) = (true, false, false);
         crate::floating::Window::new(tr("Create Subclip"))
             .collapsible(false)
@@ -72,7 +72,7 @@ impl SubclipDialog {
     }
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Create Subclip from the Trimmer's selection or an event's part.
     pub(crate) fn open_subclip_dialog(&mut self, parent: MediaId, range: TimeRange) {
         if range.duration <= Tick::ZERO {
@@ -89,7 +89,7 @@ impl BananaApp {
     }
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Project Media with a subclip of the first media (after it) and
     /// Create Subclip open on another part (screen tests).
     pub fn subclips_for_review(&mut self) {
@@ -111,7 +111,7 @@ mod tests {
     #[test]
     fn a_reversed_subclip_places_its_part_backward() {
         let s = Tick::from_seconds;
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.load_demo();
         let parent = app.project().media[0].id;
         let sub = app

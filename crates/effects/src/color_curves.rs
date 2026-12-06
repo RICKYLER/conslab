@@ -7,7 +7,7 @@
 //! its brightest), Contrast (the same for the picture's light) or
 //! Histogram Equalization (the light spread evenly).
 //!
-//! The curves work on the values the host hands over: in BananaV's 8-bit
+//! The curves work on the values the host hands over: in ConsLab's 8-bit
 //! projects, as VEGAS's, the encoded ones; colors are taken unpremultiplied
 //! and clamped from 0 to 1.
 #![allow(unsafe_code)]

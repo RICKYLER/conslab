@@ -7,7 +7,7 @@
 //! the target's means by the ratio of the spreads to the source's
 //! (Reinhard's transfer, as VEGAS works it out), Strength of the way;
 //! VEGAS's presets are source images' means and spreads. The images come
-//! from the host when one of their buttons is pushed — BananaV's
+//! from the host when one of their buttons is pushed — ConsLab's
 //! `kBananaVParamPropPicture`: the frame the Trimmer shows, a file, the
 //! Video Preview's frame (the target's: the picture at the cursor before
 //! this effect) — on the optional clips `SourceImage` and `TargetImage`,

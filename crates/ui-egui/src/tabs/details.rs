@@ -26,7 +26,7 @@ use bv_core::{Tick, TimeRange};
 use bv_timeline::{ClipId, MarkerId, MediaId, MediaSource, Project, TrackKind};
 use serde::{Deserialize, Serialize};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::cursors::Cursor;
 use crate::egui::{self, Align2, Color32, FontId, Rect, Sense, Stroke, pos2, vec2};
 use crate::icons::Icon;
@@ -349,7 +349,7 @@ impl DetailsView {
 
 /// The rows of `show`, sorted by `sort`.
 fn rows(
-    app: &BananaApp,
+    app: &ConsLabApp,
     view: &mut DetailsView,
     show: Show,
     sort: Option<(Col, bool)>,
@@ -393,7 +393,7 @@ fn rows(
 }
 
 /// A media's first frame's timecode: its Properties' own, or its file's.
-fn media_timecode(app: &BananaApp, view: &mut DetailsView, id: MediaId) -> Tick {
+fn media_timecode(app: &ConsLabApp, view: &mut DetailsView, id: MediaId) -> Tick {
     let Some(m) = app.project().media(id) else {
         return Tick::ZERO;
     };
@@ -420,7 +420,7 @@ fn media_path(m: &bv_timeline::MediaInfo) -> String {
 }
 
 /// The value of `item`'s `col`.
-fn value(app: &BananaApp, view: &mut DetailsView, item: Item, col: Col) -> Value {
+fn value(app: &ConsLabApp, view: &mut DetailsView, item: Item, col: Col) -> Value {
     let p = app.project();
     match item {
         Item::Event(id) => {
@@ -779,7 +779,7 @@ fn check_text(text: &str) -> Option<bool> {
 
 /// Switches a check box: those the project keeps through `apply_text`,
 /// Select through the selection and Normalize through its gain.
-fn toggle(app: &mut BananaApp, item: Item, col: Col, now: bool) {
+fn toggle(app: &mut ConsLabApp, item: Item, col: Col, now: bool) {
     match (item, col) {
         (Item::Event(id), Col::Select) => {
             if now {
@@ -914,13 +914,13 @@ impl Geometry {
     }
 }
 
-pub fn ui(ui: &mut egui::Ui, app: &mut BananaApp) {
+pub fn ui(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     let mut view = std::mem::take(&mut app.details);
     draw(ui, app, &mut view);
     app.details = view;
 }
 
-fn draw(ui: &mut egui::Ui, app: &mut BananaApp, view: &mut DetailsView) {
+fn draw(ui: &mut egui::Ui, app: &mut ConsLabApp, view: &mut DetailsView) {
     top_bar(ui, app, view);
     // The shortcut menu's Paste: the clipboard comes as a paste event.
     if app.details_paste_pending
@@ -969,7 +969,7 @@ fn draw(ui: &mut egui::Ui, app: &mut BananaApp, view: &mut DetailsView) {
 }
 
 /// Show, the Preset box with Save and Delete.
-fn top_bar(ui: &mut egui::Ui, app: &mut BananaApp, view: &mut DetailsView) {
+fn top_bar(ui: &mut egui::Ui, app: &mut ConsLabApp, view: &mut DetailsView) {
     ui.horizontal(|ui| {
         ui.label(tr("Show:"));
         let before = view.show;
@@ -1041,7 +1041,7 @@ fn top_bar(ui: &mut egui::Ui, app: &mut BananaApp, view: &mut DetailsView) {
 #[allow(clippy::too_many_arguments)]
 fn table(
     ui: &mut egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     view: &mut DetailsView,
     g: &Geometry,
     items: &[Item],
@@ -1423,7 +1423,7 @@ fn paint(
 /// keeps it, Escape leaves the cell as it was.
 fn edit_box(
     ui: &mut egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     view: &mut DetailsView,
     g: &Geometry,
     items: &[Item],
@@ -1460,7 +1460,7 @@ fn edit_box(
 }
 
 /// Starts typing in a cell (not a check box's).
-fn start_edit(app: &BananaApp, view: &mut DetailsView, item: Item, col: Col, v: &Value) {
+fn start_edit(app: &ConsLabApp, view: &mut DetailsView, item: Item, col: Col, v: &Value) {
     if col.is_check() || !editable(app.project(), item, col) {
         return;
     }
@@ -1473,7 +1473,7 @@ fn start_edit(app: &BananaApp, view: &mut DetailsView, item: Item, col: Col, v: 
 }
 
 /// What was typed goes to the project.
-fn commit_edit(app: &mut BananaApp, view: &mut DetailsView) {
+fn commit_edit(app: &mut ConsLabApp, view: &mut DetailsView) {
     let Some((item, col, text)) = view.editing.take() else {
         return;
     };
@@ -1484,7 +1484,7 @@ fn commit_edit(app: &mut BananaApp, view: &mut DetailsView) {
 }
 
 /// The first timecode of an event's media (Timecode In and Out).
-fn event_timecode(app: &BananaApp, view: &mut DetailsView, item: Item) -> Tick {
+fn event_timecode(app: &ConsLabApp, view: &mut DetailsView, item: Item) -> Tick {
     match item {
         Item::Event(id) => match app.project().clip(id).map(|c| c.media) {
             Some(m) => media_timecode(app, view, m),
@@ -1494,7 +1494,7 @@ fn event_timecode(app: &BananaApp, view: &mut DetailsView, item: Item) -> Tick {
     }
 }
 
-fn shortcut_menu(ui: &mut egui::Ui, app: &mut BananaApp, view: &mut DetailsView) {
+fn shortcut_menu(ui: &mut egui::Ui, app: &mut ConsLabApp, view: &mut DetailsView) {
     let any = !view.picked.is_empty();
     let events: Vec<ClipId> = picked_items(view)
         .into_iter()
@@ -1548,13 +1548,13 @@ fn picked_items(view: &DetailsView) -> Vec<Item> {
 
 /// A command of the window (its keyboard list's Details.*), on what is
 /// picked: `pasted` is the clipboard's text for Paste.
-pub(crate) fn run(app: &mut BananaApp, op: DetailsOp, pasted: Option<String>) {
+pub(crate) fn run(app: &mut ConsLabApp, op: DetailsOp, pasted: Option<String>) {
     let mut view = std::mem::take(&mut app.details);
     run_with(app, &mut view, op, pasted);
     app.details = view;
 }
 
-fn run_with(app: &mut BananaApp, view: &mut DetailsView, op: DetailsOp, pasted: Option<String>) {
+fn run_with(app: &mut ConsLabApp, view: &mut DetailsView, op: DetailsOp, pasted: Option<String>) {
     let layout = view.layout();
     let show = view.show;
     let items = rows(app, view, show, layout.sort);
@@ -1714,7 +1714,7 @@ fn run_with(app: &mut BananaApp, view: &mut DetailsView, op: DetailsOp, pasted: 
 /// The picked cells as tab-separated text: a line per row, whole rows
 /// headed by the columns' names.
 fn copy_text(
-    app: &BananaApp,
+    app: &ConsLabApp,
     view: &mut DetailsView,
     items: &[Item],
     cols: &[Col],
@@ -1756,7 +1756,7 @@ fn copy_text(
     lines.join("\n")
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Edit Details open on `show` ("events", "cd", "commands" or
     /// "markers") over a project with markers, a region, command markers
     /// and a CD layout, a few cells picked (screen tests; the settings in
@@ -1809,8 +1809,8 @@ impl BananaApp {
 mod tests {
     use super::*;
 
-    fn app_with_events() -> BananaApp {
-        let mut app = BananaApp::new(egui::Context::default());
+    fn app_with_events() -> ConsLabApp {
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.load_demo();
         app
     }
@@ -1923,7 +1923,7 @@ mod tests {
 
     #[test]
     fn copy_and_paste_go_through_tabs_and_lines() {
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         let a = app.modify(|p| p.add_marker(Tick::from_seconds(1)));
         let b = app.modify(|p| p.add_marker(Tick::from_seconds(2)));
         app.details.show = Show::Markers;

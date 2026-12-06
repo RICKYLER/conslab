@@ -17,7 +17,7 @@ use bv_core::Tick;
 use bv_timeline::caption_files::{self, EXTENSIONS};
 use bv_timeline::captions::{COLUMNS, Caption, CaptionColor, CaptionScreen, ROWS, pop_on};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, Color32, FontId, Rect, Stroke, pos2, vec2};
 use crate::i18n::tr;
 
@@ -55,7 +55,7 @@ impl CaptionFormat {
     }
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// File › Import › Closed Captioning: a captioning file's captions as
     /// command markers, placed by its timecodes less the ruler's offset.
     pub(crate) fn import_closed_captioning(&mut self) {
@@ -386,7 +386,7 @@ mod tests {
         let scc = caption_files::write_scc(&captions, Tick::ZERO);
         std::fs::write(dir.join("clip.mov.scc"), scc).unwrap();
         assert_eq!(media_captions(&media).len(), 2);
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         let mut info = bv_timeline::MediaInfo::generated(
             bv_timeline::Generator::ColorBars,
             &app.project().settings,
@@ -431,7 +431,7 @@ mod tests {
     #[test]
     fn caption_files_come_in_as_markers_and_go_out_by_channel() {
         crate::i18n::set_language(crate::i18n::Language::English);
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         let dir = temp_dir("io");
         let srt = dir.join("In.srt");
         std::fs::write(&srt, "1\n00:00:01,000 --> 00:00:02,500\nHello\nthere\n").unwrap();

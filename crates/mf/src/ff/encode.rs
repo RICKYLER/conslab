@@ -1,7 +1,7 @@
 //! Encoding through FFmpeg: the processor's encoders (x264, x265, SVT-AV1,
 //! libvpx; FFmpeg's own AAC, AC-3, FLAC and ALAC; LAME for MP3; Opus) and
 //! the graphics cards' (NVENC on NVIDIA cards, VA-API on AMD and Intel
-//! ones, VideoToolbox on a Mac), giving packets for BananaV's own MP4/MOV
+//! ones, VideoToolbox on a Mac), giving packets for ConsLab's own MP4/MOV
 //! writer.
 //!
 //! As on Windows, video frames come packed 4:2:0 (NV12, or P010 for 10
@@ -36,7 +36,7 @@ enum Family {
     VideoToolbox,
 }
 
-/// FFmpeg's video encoders BananaV uses, by format, the preferred first.
+/// FFmpeg's video encoders ConsLab uses, by format, the preferred first.
 const VIDEO: [(Codec, Family, &str); 15] = [
     (Codec::H264, Family::Software, "libx264"),
     (Codec::H264, Family::Software, "libopenh264"),
@@ -55,7 +55,7 @@ const VIDEO: [(Codec, Family, &str); 15] = [
     (Codec::Hevc, Family::VideoToolbox, "hevc_videotoolbox"),
 ];
 
-/// FFmpeg's audio encoders BananaV uses.
+/// FFmpeg's audio encoders ConsLab uses.
 const AUDIO: [(Codec, &str); 6] = [
     (Codec::Aac, "aac"),
     (Codec::Mp3, "libmp3lame"),

@@ -14,7 +14,7 @@ pub enum Error {
     Invalid(String),
     /// A name it does not have (a color space, display, view or look).
     Unknown(String),
-    /// A transform BananaV does not do (yet).
+    /// A transform ConsLab does not do (yet).
     Unsupported(String),
     /// A file a transform reads.
     File(String),

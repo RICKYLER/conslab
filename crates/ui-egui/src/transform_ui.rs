@@ -14,7 +14,7 @@ use bv_core::Tick;
 use bv_timeline::pancrop::{self, PlaceIn};
 use bv_timeline::{ClipId, TrackKind, Transform};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, Color32, CursorIcon, Pos2, Rect, Sense, Shape, Stroke, pos2, vec2};
 use crate::i18n::tr;
 use crate::theme;
@@ -47,7 +47,7 @@ pub(crate) struct Drag {
 
 /// The event the mode works on: the selected video event at the cursor
 /// (the top one), else the top video event there.
-pub(crate) fn target(app: &BananaApp) -> Option<ClipId> {
+pub(crate) fn target(app: &ConsLabApp) -> Option<ClipId> {
     let p = app.project();
     let t = app.display_time();
     let mut top = None;
@@ -73,7 +73,7 @@ pub(crate) fn target(app: &BananaApp) -> Option<ClipId> {
 /// `clip`'s framing at the cursor, its placement and the time a change
 /// goes to: the cursor when it has keyframes, its start (what it holds all
 /// along) when it has none.
-pub(crate) fn framing(app: &BananaApp, clip: ClipId) -> Option<(Transform, PlaceIn, Tick)> {
+pub(crate) fn framing(app: &ConsLabApp, clip: ClipId) -> Option<(Transform, PlaceIn, Tick)> {
     let p = app.project();
     let c = p.clip(clip)?;
     let place = p.clip_place_in(clip)?;
@@ -91,7 +91,7 @@ pub(crate) fn framing(app: &BananaApp, clip: ClipId) -> Option<(Transform, Place
 
 /// Writes `tf` as `clip`'s Pan/Crop at `at` (one undo step per `id`).
 pub(crate) fn write(
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     id: egui::Id,
     clip: ClipId,
     at: Tick,
@@ -249,7 +249,7 @@ fn pointer_for(grip: Grip) -> CursorIcon {
 }
 
 /// The button by Preview Quality.
-pub(crate) fn toolbar_button(ui: &mut egui::Ui, app: &mut BananaApp) {
+pub(crate) fn toolbar_button(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     // A mod's (Options › ConsLab Mods…).
     if !app.settings.mods.transform {
         return;
@@ -273,7 +273,7 @@ pub(crate) fn toolbar_button(ui: &mut egui::Ui, app: &mut BananaApp) {
 
 /// The box over the picture and its drags, in `frame_rect` (the frame on
 /// the screen), within `area` (the preview's room).
-pub(crate) fn overlay(ui: &mut egui::Ui, app: &mut BananaApp, frame_rect: Rect, area: Rect) {
+pub(crate) fn overlay(ui: &mut egui::Ui, app: &mut ConsLabApp, frame_rect: Rect, area: Rect) {
     let Some(clip) = target(app) else {
         app.preview.transform_drag = None;
         return;
@@ -395,7 +395,7 @@ pub(crate) fn overlay(ui: &mut egui::Ui, app: &mut BananaApp, frame_rect: Rect, 
     painter.line_segment([c - vec2(0.0, 6.0), c + vec2(0.0, 6.0)], cross);
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Transform mode on, its event at `scale` (×) and moved right a tenth
     /// of the frame (screen tests).
     pub fn transform_for_review(&mut self, scale: f64) {

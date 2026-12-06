@@ -2,7 +2,7 @@
 //! is 1), its saturation and its lightness scaled, in the HSL model.
 //!
 //! VEGAS's math, measured on its pictures: the HSL of the values the host
-//! hands over (in BananaV's 8-bit projects, as VEGAS's, the encoded ones),
+//! hands over (in ConsLab's 8-bit projects, as VEGAS's, the encoded ones),
 //! the lightness (max + min) ⁄ 2 — Desaturate's grays —; the saturation
 //! scaled with no ceiling (past 1 the colors leave the cube: 8-bit
 //! projects clip them there, Max Saturation's strong colors), the

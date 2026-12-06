@@ -13,7 +13,7 @@ layer = "tool"
 
 [dependencies]
 serde_json.workspace = true
-# Banana Split's kernels written as Rust (crates/banana/gen/gen.rs).
+# ConsLab Pack's kernels written as Rust (crates/conslab/gen/gen.rs).
 naga = { version = "30", features = ["wgsl-in"] }
 
 [lints]

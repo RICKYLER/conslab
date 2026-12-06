@@ -4,7 +4,7 @@
 //! Reset brings VEGAS's default back. Every change shows on the toolbar at
 //! once and is saved.
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, Align2, FontId, Sense, Stroke, pos2, vec2};
 use crate::i18n::tr;
 use crate::theme;
@@ -63,7 +63,7 @@ impl ToolbarDialog {
     }
 
     /// Draws the window; `false` once it is closed.
-    pub fn show(&mut self, ctx: &egui::Context, app: &mut BananaApp) -> bool {
+    pub fn show(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) -> bool {
         let mut open = true;
         let mut close = false;
         let mut current = crate::toolbar_buttons::current(app, self.kind);

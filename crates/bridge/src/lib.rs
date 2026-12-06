@@ -94,7 +94,7 @@ pub fn enabled() -> bool {
 /// The bridge's program: `BV_BRIDGE32` when set, else beside this program,
 /// else (a build of the sources) in the build folder's 32-bit Windows
 /// target — a 32-bit program only (a build of the whole sources leaves one
-/// for this processor beside BananaV, which could not run 32-bit plug-ins).
+/// for this processor beside ConsLab, which could not run 32-bit plug-ins).
 pub fn exe() -> Option<PathBuf> {
     if let Some(p) = std::env::var_os("BV_BRIDGE32").map(PathBuf::from)
         && is_x86(&p)
@@ -141,7 +141,7 @@ fn is_x86(path: &Path) -> bool {
 }
 
 /// The bridge's thread joins a single-threaded apartment with OLE, as
-/// BananaV's interface thread (plug-ins' editors may use drag and drop or
+/// ConsLab's interface thread (plug-ins' editors may use drag and drop or
 /// the clipboard). Called before a plug-in is loaded.
 #[allow(unsafe_code)]
 pub fn apartment() {

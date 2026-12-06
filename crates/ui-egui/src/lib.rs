@@ -127,7 +127,7 @@ mod vu_meters;
 mod welcome;
 mod widgets;
 
-pub use app::BananaApp;
+pub use app::ConsLabApp;
 pub use i18n::{Language, set_language, tr};
 
 /// The computer's fonts for the letters egui's lack (Chinese, Japanese,
@@ -279,7 +279,7 @@ pub fn run() -> eframe::Result {
             let ctx = cc.egui_ctx.clone();
             bv_platform::set_wake(move || ctx.request_repaint());
             bv_platform::ui_thread_started();
-            let mut app = BananaApp::new(cc.egui_ctx.clone());
+            let mut app = ConsLabApp::new(cc.egui_ctx.clone());
             // The computer's fonts behind egui's: Chinese, Japanese, Korean
             // and other scripts show their letters, not boxes.
             interface_fonts::install(&cc.egui_ctx, crate::i18n::language());

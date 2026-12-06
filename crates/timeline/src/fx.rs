@@ -334,7 +334,7 @@ pub enum EffectKind {
     /// VEGAS's Smooth/Enhance ([`crate::audio_fx::smooth_enhance`]).
     SmoothEnhance,
     /// VEGAS's Noise Gate ([`crate::audio_fx::noise_gate`]); `NoiseGate`
-    /// is BananaV's older one.
+    /// is ConsLab's older one.
     NoiseGateFx,
     /// VEGAS's Track Noise Gate ([`crate::audio_fx::track_noise_gate`]).
     TrackNoiseGate,
@@ -351,7 +351,7 @@ pub enum EffectKind {
     /// VEGAS's Flange/Wah-wah ([`crate::audio_fx::flange_wah_wah`]).
     FlangeWahWah,
     /// VEGAS's Reverb ([`crate::audio_fx::reverb`]); `Reverb` is
-    /// BananaV's older one.
+    /// ConsLab's older one.
     ReverbFx,
     /// VEGAS's Track Compressor ([`crate::audio_fx::track_compressor`]).
     TrackCompressor,
@@ -402,7 +402,7 @@ pub enum EffectKind {
     StudioGate,
     /// the studio set's DeEsser ([`crate::audio_fx::efx_deesser`]).
     DeEsser,
-    /// the studio set's Limiter; `Limiter` is BananaV's older one ([`crate::audio_fx::efx_limiter`]).
+    /// the studio set's Limiter; `Limiter` is ConsLab's older one ([`crate::audio_fx::efx_limiter`]).
     StudioLimiter,
     /// the studio set's Tremolo Pan ([`crate::audio_fx::efx_tremolo_pan`]).
     TremoloPan,
@@ -410,7 +410,7 @@ pub enum EffectKind {
     TubeStage,
     /// the studio set's Vocal Strip ([`crate::audio_fx::efx_vocal_strip`]).
     VocalStrip,
-    /// the studio set's Compressor; `Compressor` is BananaV's older one ([`crate::audio_fx::efx_compressor`]).
+    /// the studio set's Compressor; `Compressor` is ConsLab's older one ([`crate::audio_fx::efx_compressor`]).
     StudioCompressor,
     /// the studio set's Phaser ([`crate::audio_fx::efx_phaser`]).
     Phaser,
@@ -588,7 +588,7 @@ impl EffectKind {
     }
 
     /// The video effects offered: the Color Grading panel's. The others
-    /// are not offered any more: BananaV's own plug-ins, VEGAS's effects
+    /// are not offered any more: ConsLab's own plug-ins, VEGAS's effects
     /// with its controls, took their places (Pixelate, Unsharp Mask,
     /// Brightness and Contrast, Levels, Black and White, Sepia, Invert,
     /// Gaussian Blur, Vignette, Mirror, Chroma Keyer and Glow,
@@ -1295,7 +1295,7 @@ impl Transition {
 pub enum VstFormat {
     #[default]
     Vst3,
-    /// A VST 2 plug-in (BananaV's own compatibility: `bv-vst2`), its class
+    /// A VST 2 plug-in (ConsLab's own compatibility: `bv-vst2`), its class
     /// the number it is known by (eight hexadecimal digits; a shell's
     /// plug-in's own after a colon), its parameters by index.
     Vst2,
@@ -1346,7 +1346,7 @@ pub struct VstFx {
     #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub param_names: std::collections::BTreeMap<u32, String>,
     /// Read from another editor's project, its plug-in not found yet
-    /// among those installed: what that editor knows it by (BananaV looks
+    /// among those installed: what that editor knows it by (ConsLab looks
     /// for it among the plug-ins it finds, and fills its path and class).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub wanted: Option<crate::vst_id::VstWanted>,
@@ -1370,8 +1370,8 @@ pub struct PluginFx {
 }
 
 impl PluginFx {
-    /// Brings values an older BananaV saved up to date, on a project whose
-    /// frame is `frame` big: BananaV's own Crop counted its Location in
+    /// Brings values an older ConsLab saved up to date, on a project whose
+    /// frame is `frame` big: ConsLab's own Crop counted its Location in
     /// the frame's units before 2.0 (now 0–1 of the frame, VEGAS's way).
     pub fn upgrade(&mut self, frame: (u32, u32)) {
         if self.id == "org.bananav.Crop" && self.version < [2, 0] {

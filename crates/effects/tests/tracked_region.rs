@@ -1,4 +1,4 @@
-//! What Motion Tracking imports from BananaV's effects (VEGAS's import
+//! What Motion Tracking imports from ConsLab's effects (VEGAS's import
 //! menu): the corners of a Picture In Picture's picture and of a Bézier
 //! Masking's mask, 0–1 of the frame from its top left.
 

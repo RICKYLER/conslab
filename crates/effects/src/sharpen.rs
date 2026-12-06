@@ -25,7 +25,7 @@ use crate::{Preset, PresetValue};
 
 pub(crate) const ID: &CStr = c"org.bananav.SharpenFx";
 
-/// The parameter (BananaV's earlier Sharpen's name, so its projects open).
+/// The parameter (ConsLab's earlier Sharpen's name, so its projects open).
 const AMOUNT: &CStr = c"amount";
 
 /// Amount at first: VEGAS's.

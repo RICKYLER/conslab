@@ -4,7 +4,7 @@
 use crate::i18n::tr;
 use bv_core::{Tick, timecode};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, RichText};
 use crate::settings::UiSettings;
 use crate::theme;
@@ -87,7 +87,7 @@ impl MenuDialogs {
         self.save_layout = Some(crate::layouts::SaveAs::new(settings, current));
     }
 
-    pub fn show(&mut self, ctx: &egui::Context, app: &mut BananaApp) {
+    pub fn show(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) {
         self.go_to_window(ctx, app);
         self.paste_repeat_window(ctx, app);
         self.welcome.show(ctx, app);
@@ -105,7 +105,7 @@ impl MenuDialogs {
         self.more.show(ctx, app);
     }
 
-    fn go_to_window(&mut self, ctx: &egui::Context, app: &mut BananaApp) {
+    fn go_to_window(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) {
         let Some((mut text, mut error)) = self.go_to.take() else {
             return;
         };
@@ -175,7 +175,7 @@ impl MenuDialogs {
         }
     }
 
-    fn paste_repeat_window(&mut self, ctx: &egui::Context, app: &mut BananaApp) {
+    fn paste_repeat_window(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) {
         let Some(mut d) = self.paste_repeat.take() else {
             return;
         };
@@ -237,7 +237,7 @@ impl MenuDialogs {
         }
     }
 
-    fn clear_history_window(&mut self, ctx: &egui::Context, app: &mut BananaApp) {
+    fn clear_history_window(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) {
         if !self.clear_history {
             return;
         }
@@ -275,9 +275,9 @@ mod tests {
     /// opens another through the app, whose set is a stand-in meanwhile.
     #[test]
     fn a_window_opened_by_a_window_being_drawn_is_kept() {
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.menu_dialogs.open_go_to("00:00:01;00".into());
-        // As `BananaApp::frame` draws them.
+        // As `ConsLabApp::frame` draws them.
         let mut drawn = std::mem::take(&mut app.menu_dialogs);
         app.menu_dialogs.more.help = Some(0);
         app.menu_dialogs.clear_history = true;

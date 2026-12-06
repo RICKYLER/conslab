@@ -1,4 +1,4 @@
-//! ISO/IEC 13818-2's tables BananaV's encoder uses: the variable-length
+//! ISO/IEC 13818-2's tables ConsLab's encoder uses: the variable-length
 //! codes (Annex B) — those it writes; any DCT coefficient missing from
 //! `coefficient` goes out escaped — the default intra quantiser matrix
 //! and the zigzag scan.
@@ -167,7 +167,7 @@ pub(crate) const DC_SIZE_CHROMA: [&str; 12] = [
 ];
 
 /// Table B-14: the code of (run, level) — a sign bit follows — for the
-/// pairs BananaV writes so; others are escaped. (0, 1) is "11" here;
+/// pairs ConsLab writes so; others are escaped. (0, 1) is "11" here;
 /// a non-intra block's first coefficient writes it "1".
 pub(crate) fn coefficient(run: usize, level: u32) -> Option<&'static str> {
     Some(match (run, level) {

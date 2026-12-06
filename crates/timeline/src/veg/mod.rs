@@ -2,7 +2,7 @@
 //! project's settings, media, tracks and their events with their takes,
 //! fades, envelopes and effects, markers, regions, command markers, the
 //! audio CD layout, groups, busses, bins and summary — that [`build`]
-//! makes a BananaV project of once the caller found its media; and
+//! makes a ConsLab project of once the caller found its media; and
 //! written from a project ([`write`]) as VEGAS Pro 23 writes its own, so
 //! that it opens them.
 //!
@@ -10,7 +10,7 @@
 //! named by GUIDs, each structure in them starting with its own size, so
 //! a reader takes what it knows of a longer one and a shorter one leaves
 //! the rest at its defaults. Times are counted in 100 ns, text is UTF-16.
-//! What BananaV has no place for (generated media, say) is left out and
+//! What ConsLab has no place for (generated media, say) is left out and
 //! counted.
 //!
 //! Everything here is bytes in, bytes out; reading and writing files and
@@ -97,12 +97,12 @@ use riff::Guid;
 /// 100 ns steps in a second, the file's unit of time.
 const UNITS: i64 = 10_000_000;
 
-/// A time of the file as BananaV's ticks.
+/// A time of the file as ConsLab's ticks.
 fn ticks(units: i64) -> Tick {
     Tick((units as i128 * TICKS_PER_SECOND as i128 / UNITS as i128) as i64)
 }
 
-/// BananaV's ticks as the file's 100 ns, rounded.
+/// ConsLab's ticks as the file's 100 ns, rounded.
 fn units(t: Tick) -> i64 {
     let n = t.0 as i128 * UNITS as i128;
     let d = TICKS_PER_SECOND as i128;
@@ -195,7 +195,7 @@ const VELOCITY: i32 = 202;
 const AUDIO: u32 = 2;
 const VIDEO: u32 = 3;
 
-/// Command markers' commands as the file spells them (BananaV's list
+/// Command markers' commands as the file spells them (ConsLab's list
 /// has `Text` for `TEXT`, `Scott EOM` for `SCOTT EOM`…).
 const COMMAND_NAMES: [&str; 14] = [
     "TEXT",
@@ -214,7 +214,7 @@ const COMMAND_NAMES: [&str; 14] = [
     "608CC4",
 ];
 
-/// A command as BananaV's list spells it (one not in it as it is).
+/// A command as ConsLab's list spells it (one not in it as it is).
 fn command_in(name: &str) -> String {
     crate::commands::COMMANDS
         .iter()

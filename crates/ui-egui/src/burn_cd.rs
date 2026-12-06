@@ -19,7 +19,7 @@ use bv_engine::{AudioParams, FileFormat, RenderOptions, RenderSettings};
 use bv_platform::{Burner, CdOptions};
 use serde::{Deserialize, Serialize};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::burn_dvd::speed_name;
 use crate::burn_job::{BurnJob, CdPart, Drives, Step, Task, drive_box, no_drive_note};
 use crate::egui::{self, RichText, vec2};
@@ -193,7 +193,7 @@ pub(crate) struct BurnTaoDialog {
 }
 
 impl BurnTaoDialog {
-    fn new(app: &BananaApp, drives: Drives) -> BurnTaoDialog {
+    fn new(app: &ConsLabApp, drives: Drives) -> BurnTaoDialog {
         BurnTaoDialog {
             action: Action::Burn,
             s: app.settings.burn_cd.clone(),
@@ -205,7 +205,7 @@ impl BurnTaoDialog {
 
     /// What is burned: the loop region with Burn selection only, else the
     /// whole project.
-    fn range(&self, app: &BananaApp) -> TimeRange {
+    fn range(&self, app: &ConsLabApp) -> TimeRange {
         let p = app.project();
         match (self.selection_only, p.loop_region) {
             (true, Some(r)) => r,
@@ -214,7 +214,7 @@ impl BurnTaoDialog {
     }
 
     /// Draws the dialog; `false` once it is closed.
-    pub(crate) fn show(&mut self, ctx: &egui::Context, app: &mut BananaApp) -> bool {
+    pub(crate) fn show(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) -> bool {
         let drives = self.drives.found();
         let mut picked = None;
         let free = self.free.of(&self.s.drive);
@@ -305,7 +305,7 @@ pub(crate) struct BurnDaoDialog {
 }
 
 impl BurnDaoDialog {
-    fn new(app: &BananaApp, drives: Drives) -> BurnDaoDialog {
+    fn new(app: &ConsLabApp, drives: Drives) -> BurnDaoDialog {
         BurnDaoDialog {
             s: app.settings.burn_cd.clone(),
             drives,
@@ -313,7 +313,7 @@ impl BurnDaoDialog {
     }
 
     /// Draws the dialog; `false` once it is closed.
-    pub(crate) fn show(&mut self, ctx: &egui::Context, app: &mut BananaApp) -> bool {
+    pub(crate) fn show(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) -> bool {
         let drives = self.drives.found();
         if drives.is_none() {
             ctx.request_repaint_after(Duration::from_millis(200));
@@ -422,7 +422,7 @@ fn cd_layout(p: &bv_timeline::Project) -> (TimeRange, Vec<CdPart>) {
     (TimeRange::new(begin, end - begin), parts)
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Tools › Burn Disc › Track-at-Once Audio CD….
     pub(crate) fn open_burn_tao(&mut self) {
         self.menu_dialogs.more.burn_tao = Some(BurnTaoDialog::new(self, Drives::look()));

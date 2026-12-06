@@ -12,7 +12,7 @@ use bv_timeline::{
     Transform,
 };
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::cursors::{self, Cursor};
 use crate::egui::{
     self, Align, Align2, Color32, FontId, Layout, Mesh, Painter, PointerButton, Pos2, Rect,
@@ -713,7 +713,7 @@ impl FxWindow {
     pub fn show(
         &mut self,
         ctx: &egui::Context,
-        app: &mut BananaApp,
+        app: &mut ConsLabApp,
         presets: &mut Presets,
         chooser: &mut Option<Chooser>,
     ) -> bool {
@@ -880,7 +880,7 @@ impl FxWindow {
     fn chain_row(
         &mut self,
         ui: &mut egui::Ui,
-        app: &mut BananaApp,
+        app: &mut ConsLabApp,
         chain: &[Effect],
         chooser: &mut Option<Chooser>,
     ) -> f32 {
@@ -1061,7 +1061,7 @@ impl FxWindow {
                         ui.painter().vline(
                             x,
                             r.y_range().expand(3.0),
-                            Stroke::new(2.0, theme::banana()),
+                            Stroke::new(2.0, theme::accent()),
                         );
                     }
                 }
@@ -1170,7 +1170,7 @@ impl FxWindow {
     fn preset_row(
         &mut self,
         ui: &mut egui::Ui,
-        app: &mut BananaApp,
+        app: &mut ConsLabApp,
         project: &Project,
         chain: &[Effect],
         presets: &mut Presets,
@@ -1500,7 +1500,7 @@ impl FxWindow {
 
     fn apply_preset(
         &mut self,
-        app: &mut BananaApp,
+        app: &mut ConsLabApp,
         project: &Project,
         chain: &[Effect],
         value: &PresetValue,
@@ -1579,7 +1579,7 @@ impl FxWindow {
     fn effect_editor(
         &mut self,
         ui: &mut egui::Ui,
-        app: &mut BananaApp,
+        app: &mut ConsLabApp,
         chain: &[Effect],
         i: usize,
         chooser: &mut Option<Chooser>,
@@ -1875,7 +1875,7 @@ impl FxWindow {
 
     // ---- Pan/Crop -------------------------------------------------------------
 
-    fn pan_crop(&mut self, ui: &mut egui::Ui, app: &mut BananaApp, project: &Project) {
+    fn pan_crop(&mut self, ui: &mut egui::Ui, app: &mut ConsLabApp, project: &Project) {
         let FxTarget::Clip(id) = self.target else {
             return;
         };
@@ -2081,7 +2081,7 @@ impl FxWindow {
     fn properties(
         &mut self,
         ui: &mut egui::Ui,
-        app: &mut BananaApp,
+        app: &mut ConsLabApp,
         pc: &PanCtx<'_>,
     ) -> (Option<PanCropKey>, Option<(bool, bool)>) {
         let mut vp = pc.vp;
@@ -2264,7 +2264,7 @@ impl FxWindow {
     fn workspace(
         &mut self,
         ui: &mut egui::Ui,
-        app: &mut BananaApp,
+        app: &mut ConsLabApp,
         pc: &PanCtx<'_>,
         size: Vec2,
         new_mask: &mut Option<Option<bv_timeline::mask::PanCropMask>>,
@@ -2652,7 +2652,7 @@ impl FxWindow {
     /// The keyframe controller under the workspace (`pancrop_keys`), and
     /// what it asked for: the needle, the row, Sync Cursor, the masks on
     /// or off, the rows' new keyframes.
-    fn key_strip(&mut self, ui: &mut egui::Ui, app: &mut BananaApp, clip: &Clip, rate: FrameRate) {
+    fn key_strip(&mut self, ui: &mut egui::Ui, app: &mut ConsLabApp, clip: &Clip, rate: FrameRate) {
         let place = app.project().clip_place_in(clip.id);
         let cx = crate::pancrop_keys::StripCtx {
             clip,
@@ -2738,7 +2738,7 @@ impl FxWindow {
 
     /// The Keyframe interpolation's Smoothness of the keyframe at `at`
     /// (the first one made, at the start, when there are none).
-    fn set_smoothness(&self, app: &mut BananaApp, clip: &Clip, at: Tick, s: f32) {
+    fn set_smoothness(&self, app: &mut ConsLabApp, clip: &Clip, at: Tick, s: f32) {
         let id = clip.id;
         let key = egui::Id::new(("qc-suavidade", id, at.0));
         let (curve, _) = app.settings.prefs.new_motion_keys();
@@ -2906,7 +2906,7 @@ impl Chooser {
     }
 
     /// Save LUT: the chain's enabled effects as a `.cube` file.
-    fn save_lut(&self, app: &mut BananaApp) {
+    fn save_lut(&self, app: &mut ConsLabApp) {
         let Some(path) = rfd::FileDialog::new()
             .set_title(crate::i18n::os_text(tr("Save LUT")))
             .add_filter(crate::i18n::os_text(tr("Cube LUT")), &["cube"])
@@ -2941,7 +2941,7 @@ impl Chooser {
     pub fn show(
         &mut self,
         ctx: &egui::Context,
-        app: &mut BananaApp,
+        app: &mut ConsLabApp,
         vst: &[crate::vst::VstPlugin],
     ) -> Choice {
         let project = app.project().clone();
@@ -3810,7 +3810,7 @@ pub(crate) fn glyph_button(
     let (rect, resp) = ui.allocate_exact_size(vec2(24.0, 24.0), sense);
     let painter = ui.painter();
     let fill = if on {
-        theme::banana_dim()
+        theme::accent_dim()
     } else if enabled && resp.hovered() {
         theme::hover()
     } else {
@@ -3820,7 +3820,7 @@ pub(crate) fn glyph_button(
     let color = if !enabled {
         theme::text_disabled()
     } else if on {
-        theme::banana()
+        theme::accent()
     } else {
         theme::text()
     };
@@ -3977,7 +3977,7 @@ fn chain_node(
     let (rect, resp) = ui.allocate_exact_size(size, Sense::click_and_drag());
     let painter = ui.painter();
     let fill = if selected {
-        theme::banana_dim()
+        theme::accent_dim()
     } else if resp.hovered() {
         theme::hover()
     } else {
@@ -3986,7 +3986,7 @@ fn chain_node(
     let stroke = Stroke::new(
         1.0,
         if selected {
-            theme::banana()
+            theme::accent()
         } else {
             theme::separator()
         },
@@ -4008,7 +4008,7 @@ fn chain_node(
                     b.center_bottom() + vec2(-1.0, -2.5),
                     b.right_top() + vec2(-2.0, 2.0),
                 ],
-                Stroke::new(1.5, theme::banana()),
+                Stroke::new(1.5, theme::accent()),
             ));
         }
         if resp.clicked()
@@ -4080,7 +4080,7 @@ fn folder_row(ui: &mut egui::Ui, label: &str, indent: f32, selected: bool) -> eg
     let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 20.0), Sense::click());
     let painter = ui.painter();
     if selected {
-        painter.rect_filled(rect, 2.0, theme::banana_dim());
+        painter.rect_filled(rect, 2.0, theme::accent_dim());
     } else if resp.hovered() {
         painter.rect_filled(rect, 2.0, theme::hover());
     }
@@ -4099,7 +4099,7 @@ fn folder_row(ui: &mut egui::Ui, label: &str, indent: f32, selected: bool) -> eg
         ));
     }
     let icon = Rect::from_min_size(pos2(x + 10.0, rect.center().y - 7.0), vec2(14.0, 14.0));
-    icons::paint(painter, icon, Icon::Folder, theme::banana());
+    icons::paint(painter, icon, Icon::Folder, theme::accent());
     crate::widgets::fit_text(
         painter,
         pos2(icon.right() + 6.0, rect.center().y),
@@ -4137,7 +4137,7 @@ fn plugin_item(
     let (rect, resp) = ui.allocate_exact_size(vec2(200.0, 22.0), Sense::click());
     let painter = ui.painter();
     if selected {
-        painter.rect_filled(rect, 2.0, theme::banana_dim());
+        painter.rect_filled(rect, 2.0, theme::accent_dim());
     } else if resp.hovered() {
         painter.rect_filled(rect, 2.0, theme::hover());
     }
@@ -4318,7 +4318,7 @@ pub(crate) fn splitter(ui: &mut egui::Ui, tray: f32, most: f32) -> Option<f32> {
         Stroke::new(
             if hot { 2.0 } else { 1.0 },
             if hot {
-                theme::banana_dim()
+                theme::accent_dim()
             } else {
                 theme::separator()
             },
@@ -4824,7 +4824,7 @@ mod tests {
     /// settings kept), Remove takes it out (and the window closes).
     #[test]
     fn a_transition_is_switched_off_and_removed_in_the_fx_window() {
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.load_demo();
         assert!(app.transition_for_review(false));
         let p = app.project().clone();
@@ -4856,7 +4856,7 @@ mod tests {
     /// the box was; not the frame's shape a framing would keep.
     #[test]
     fn a_shape_preset_gives_its_box() {
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.load_demo();
         let p = app.project().clone();
         let id = p
@@ -4915,7 +4915,7 @@ mod tests {
         use egui_kittest::Harness;
         use egui_kittest::kittest::Queryable;
         crate::i18n::set_language(crate::i18n::Language::English);
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.welcome_for_review("closed");
         app.load_demo();
         let clip = app.primary_clip().expect("the demo's selected event");
@@ -4923,7 +4923,7 @@ mod tests {
             .with_size(vec2(1600.0, 960.0))
             .with_step_dt(1.0 / 60.0)
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     crate::apply_theme(ui.ctx());
                     app.frame(ui);
                 },
@@ -4969,7 +4969,7 @@ mod tests {
         use egui_kittest::Harness;
         use egui_kittest::kittest::Queryable;
         crate::i18n::set_language(crate::i18n::Language::English);
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.welcome_for_review("closed");
         app.load_demo();
         let track = app
@@ -4990,7 +4990,7 @@ mod tests {
             .with_size(vec2(1600.0, 960.0))
             .with_step_dt(1.0 / 60.0)
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     crate::apply_theme(ui.ctx());
                     app.frame(ui);
                 },
@@ -4998,7 +4998,7 @@ mod tests {
             );
         h.run_steps(6);
         let at =
-            |h: &Harness<'_, BananaApp>| h.state().project().track(track).unwrap().composite_at;
+            |h: &Harness<'_, ConsLabApp>| h.state().project().track(track).unwrap().composite_at;
         assert_eq!(at(&h), None, "last, VEGAS's default");
         for (item, want) in [("Move Left", Some(1)), ("Move Right", None)] {
             h.get_by_label("Composite").click_secondary();
@@ -5060,7 +5060,7 @@ mod tests {
         use egui_kittest::Harness;
         use egui_kittest::kittest::{NodeT, Queryable};
         crate::i18n::set_language(crate::i18n::Language::English);
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.welcome_for_review("closed");
         // The window keeps the size it is given, whatever button is picked.
         app.settings.prefs.fx_window_resize = false;
@@ -5083,7 +5083,7 @@ mod tests {
             .with_size(vec2(1600.0, 960.0))
             .with_step_dt(1.0 / 60.0)
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     crate::apply_theme(ui.ctx());
                     app.frame(ui);
                 },
@@ -5097,7 +5097,7 @@ mod tests {
         let back = h.get_by_label("Scroll Left").rect();
         let ahead = h.get_by_label("Scroll Right").rect();
         // A button on the chain's row (the page may show the same name).
-        let rect = |h: &Harness<'_, BananaApp>, label: &str| {
+        let rect = |h: &Harness<'_, ConsLabApp>, label: &str| {
             h.get_all_by_label(label)
                 .map(|n| n.rect())
                 .find(|r| (r.center().y - ahead.center().y).abs() < 4.0)
@@ -5222,7 +5222,7 @@ mod tests {
         );
     }
 
-    fn frame(ctx: &egui::Context, app: &mut BananaApp, events: Vec<egui::Event>) {
+    fn frame(ctx: &egui::Context, app: &mut ConsLabApp, events: Vec<egui::Event>) {
         let raw = egui::RawInput {
             screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1600.0, 960.0))),
             events,
@@ -5245,7 +5245,7 @@ mod tests {
     #[test]
     fn arrastar_a_alca_do_f_anima_o_enquadramento_no_cursor() {
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx.clone());
+        let mut app = ConsLabApp::new(ctx.clone());
         app.load_demo();
         let id = app.primary_clip().expect("clipe selecionado");
         app.open_clip_window("pancrop");
@@ -5296,7 +5296,7 @@ mod tests {
     #[test]
     fn a_rectangle_dragged_in_the_mask_row_masks_the_event() {
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx.clone());
+        let mut app = ConsLabApp::new(ctx.clone());
         app.load_demo();
         let id = app.primary_clip().expect("an event picked");
         app.open_clip_window("pancrop");
@@ -5346,7 +5346,7 @@ mod tests {
     /// with nothing picked and `tool` picked: the event and the workspace.
     fn masked(
         ctx: &egui::Context,
-        app: &mut BananaApp,
+        app: &mut ConsLabApp,
         tool: crate::pancrop_mask::MaskTool,
     ) -> (ClipId, Space) {
         app.load_demo();
@@ -5369,13 +5369,13 @@ mod tests {
         (id, sp)
     }
 
-    fn shapes(app: &BananaApp, id: ClipId) -> Vec<Vec<bv_timeline::mask::MaskAnchor>> {
+    fn shapes(app: &ConsLabApp, id: ClipId) -> Vec<Vec<bv_timeline::mask::MaskAnchor>> {
         let c = app.project().clip(id).expect("the event");
         c.mask.as_ref().expect("masks").shapes_at(Tick::ZERO)
     }
 
     /// One frame at `t` seconds (the time egui tells clicks from drags by).
-    fn frame_at(ctx: &egui::Context, app: &mut BananaApp, t: &mut f64, events: Vec<egui::Event>) {
+    fn frame_at(ctx: &egui::Context, app: &mut ConsLabApp, t: &mut f64, events: Vec<egui::Event>) {
         *t += 1.0 / 60.0;
         let raw = egui::RawInput {
             screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1600.0, 960.0))),
@@ -5394,7 +5394,7 @@ mod tests {
     /// let go of, the needle following the cursor.
     fn held_while_the_needle_moves(
         ctx: &egui::Context,
-        app: &mut BananaApp,
+        app: &mut ConsLabApp,
         id: ClipId,
         from: Pos2,
         to: Tick,
@@ -5430,7 +5430,7 @@ mod tests {
         use crate::pancrop_mask::MaskTool;
         // The masks: an anchor of the oval dragged, between two keyframes.
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx.clone());
+        let mut app = ConsLabApp::new(ctx.clone());
         let (id, sp) = masked(&ctx, &mut app, MaskTool::Normal);
         let duration = app.project().clip(id).expect("the event").duration;
         let rate = app.project().settings.frame_rate;
@@ -5442,7 +5442,7 @@ mod tests {
         });
         app.cursor = app.project().clip(id).expect("the event").start;
         let anchor = shapes(&app, id)[0][0].at;
-        let mask_keys = |app: &BananaApp| {
+        let mask_keys = |app: &ConsLabApp| {
             let c = app.project().clip(id).expect("the event");
             c.mask.as_ref().map_or(0, |m| m.keys.len())
         };
@@ -5466,7 +5466,7 @@ mod tests {
 
         // The box: moved from inside it, on the Position row.
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx.clone());
+        let mut app = ConsLabApp::new(ctx.clone());
         app.load_demo();
         let id = app.primary_clip().expect("an event picked");
         app.cursor = app.project().clip(id).expect("the event").start;
@@ -5496,7 +5496,7 @@ mod tests {
     fn the_needle_between_mask_keyframes_with_the_properties_makes_none() {
         use crate::pancrop_mask::MaskTool;
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx.clone());
+        let mut app = ConsLabApp::new(ctx.clone());
         app.pan_crop_properties_for_review(true);
         let (id, _) = masked(&ctx, &mut app, MaskTool::Normal);
         let clip = app.project().clip(id).expect("the event").clone();
@@ -5517,7 +5517,7 @@ mod tests {
         for _ in 0..4 {
             frame_at(&ctx, &mut app, &mut t, Vec::new());
         }
-        let keys = |app: &BananaApp| {
+        let keys = |app: &ConsLabApp| {
             let c = app.project().clip(id).expect("the event");
             c.mask.as_ref().map_or(0, |m| m.keys.len())
         };
@@ -5538,7 +5538,7 @@ mod tests {
         use egui_kittest::Harness;
         use egui_kittest::kittest::Queryable;
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx.clone());
+        let mut app = ConsLabApp::new(ctx.clone());
         app.welcome_for_review("closed");
         app.load_demo();
         let id = app.primary_clip().expect("an event picked");
@@ -5546,7 +5546,7 @@ mod tests {
             .with_size(vec2(1600.0, 960.0))
             .with_step_dt(1.0 / 60.0)
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     crate::apply_theme(ui.ctx());
                     app.frame(ui);
                 },
@@ -5555,7 +5555,7 @@ mod tests {
         h.state_mut().pan_crop_properties_for_review(true);
         assert!(h.state_mut().pan_crop_masks_for_review());
         h.run_steps(8);
-        let opacity = |h: &Harness<'_, BananaApp>| {
+        let opacity = |h: &Harness<'_, ConsLabApp>| {
             let c = h.state().project().clip(id).expect("the event").clone();
             c.mask.expect("masks").paths[0].opacity
         };
@@ -5591,7 +5591,7 @@ mod tests {
         use egui_kittest::Harness;
         use egui_kittest::kittest::Queryable;
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx.clone());
+        let mut app = ConsLabApp::new(ctx.clone());
         app.welcome_for_review("closed");
         app.load_demo();
         let id = app.primary_clip().expect("an event picked");
@@ -5599,7 +5599,7 @@ mod tests {
             .with_size(vec2(1600.0, 960.0))
             .with_step_dt(1.0 / 60.0)
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     crate::apply_theme(ui.ctx());
                     app.frame(ui);
                 },
@@ -5610,12 +5610,12 @@ mod tests {
         // The second path, the rectangle: no feather.
         h.state_mut().clip_windows.mask_row = Some((Some(1), Some(0), true));
         h.run_steps(8);
-        let path = |h: &Harness<'_, BananaApp>| -> MaskPath {
+        let path = |h: &Harness<'_, ConsLabApp>| -> MaskPath {
             let c = h.state().project().clip(id).expect("the event").clone();
             c.mask.expect("masks").paths[1].clone()
         };
         assert_eq!(path(&h).feather, MaskFeather::None);
-        let click = |h: &mut Harness<'_, BananaApp>, at: Pos2| {
+        let click = |h: &mut Harness<'_, ConsLabApp>, at: Pos2| {
             h.event(egui::Event::PointerMoved(at));
             h.step();
             h.event(button(at, true));
@@ -5623,7 +5623,7 @@ mod tests {
             h.event(button(at, false));
             h.run_steps(3);
         };
-        let row = |h: &Harness<'_, BananaApp>, name: &str| h.get_by_label(name).rect();
+        let row = |h: &Harness<'_, ConsLabApp>, name: &str| h.get_by_label(name).rect();
         let label = row(&h, "Feather type:");
         let combo = h
             .query_all_by_role(egui::accesskit::Role::ComboBox)
@@ -5665,7 +5665,7 @@ mod tests {
     }
 
     /// Waits for playback to start (the preview's first frame in).
-    fn until_playing(ctx: &egui::Context, app: &mut BananaApp, to: Option<egui::ViewportId>) {
+    fn until_playing(ctx: &egui::Context, app: &mut ConsLabApp, to: Option<egui::ViewportId>) {
         let start = std::time::Instant::now();
         while !app.engine.is_playing() {
             assert!(
@@ -5680,13 +5680,13 @@ mod tests {
         }
     }
 
-    fn pan_pos(app: &BananaApp) -> Tick {
+    fn pan_pos(app: &ConsLabApp) -> Tick {
         app.clip_windows.fx_window().expect("the window").pan.pos
     }
 
     /// The demo's event picked, the edit cursor at its start, its Pan/Crop
     /// window open.
-    fn pan_crop_open(ctx: &egui::Context, app: &mut BananaApp) -> Clip {
+    fn pan_crop_open(ctx: &egui::Context, app: &mut ConsLabApp) -> Clip {
         app.load_demo();
         let id = app.primary_clip().expect("an event picked");
         let clip = app.project().clip(id).expect("the event").clone();
@@ -5705,7 +5705,7 @@ mod tests {
     #[test]
     fn the_pan_crop_needle_follows_playback() {
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx.clone());
+        let mut app = ConsLabApp::new(ctx.clone());
         let clip = pan_crop_open(&ctx, &mut app);
         let rate = app.project().settings.frame_rate;
         assert_eq!(pan_pos(&app), Tick::ZERO);
@@ -5742,7 +5742,7 @@ mod tests {
     #[test]
     fn the_pan_crop_controller_moves_playback() {
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx.clone());
+        let mut app = ConsLabApp::new(ctx.clone());
         let clip = pan_crop_open(&ctx, &mut app);
         let rate = app.project().settings.frame_rate;
         app.start_playback(app.cursor);
@@ -5800,7 +5800,7 @@ mod tests {
     /// `events` go to window `to`, which has the keyboard.
     fn frame_in_windows(
         ctx: &egui::Context,
-        app: &mut BananaApp,
+        app: &mut ConsLabApp,
         to: egui::ViewportId,
         events: Vec<egui::Event>,
     ) {
@@ -5865,7 +5865,7 @@ mod tests {
     fn the_transport_keys_work_in_the_fx_window() {
         use egui::{Key, Modifiers};
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx.clone());
+        let mut app = ConsLabApp::new(ctx.clone());
         let clip = pan_crop_open(&ctx, &mut app);
         let rate = app.project().settings.frame_rate;
         let fx = egui::ViewportId::from_hash_of(egui::Id::new("janela-fx"));
@@ -5900,18 +5900,18 @@ mod tests {
         assert!(!app.is_playing(), "Enter stops");
     }
 
-    fn mask_editor(app: &BananaApp) -> &crate::pancrop_mask::MaskEditor {
+    fn mask_editor(app: &ConsLabApp) -> &crate::pancrop_mask::MaskEditor {
         &app.clip_windows.fx_window().expect("the window").pan.mask
     }
 
-    fn click_at(ctx: &egui::Context, app: &mut BananaApp, p: Pos2) {
+    fn click_at(ctx: &egui::Context, app: &mut ConsLabApp, p: Pos2) {
         frame(ctx, app, vec![egui::Event::PointerMoved(p)]);
         frame(ctx, app, vec![button(p, true)]);
         frame(ctx, app, vec![button(p, false)]);
         frame(ctx, app, Vec::new());
     }
 
-    fn drag_from(ctx: &egui::Context, app: &mut BananaApp, from: Pos2, to: Pos2) {
+    fn drag_from(ctx: &egui::Context, app: &mut ConsLabApp, from: Pos2, to: Pos2) {
         frame(ctx, app, vec![egui::Event::PointerMoved(from)]);
         frame(ctx, app, vec![button(from, true)]);
         for i in 1..=6 {
@@ -5930,7 +5930,7 @@ mod tests {
         use crate::pancrop_mask::MaskTool;
         use bv_timeline::mask::segment_point;
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx.clone());
+        let mut app = ConsLabApp::new(ctx.clone());
         let (id, sp) = masked(&ctx, &mut app, MaskTool::SplitTangent);
         let was = shapes(&app, id);
         let on = segment_point(&was[0], 1, 0.37);
@@ -5984,7 +5984,7 @@ mod tests {
         use crate::pancrop_mask::MaskTool;
         for tool in [MaskTool::SplitTangent, MaskTool::AddAnchor] {
             let ctx = egui::Context::default();
-            let mut app = BananaApp::new(ctx.clone());
+            let mut app = ConsLabApp::new(ctx.clone());
             let (id, sp) = masked(&ctx, &mut app, tool);
             let was = shapes(&app, id)[0][1];
             assert!(was.after != [0.0; 2], "curved");
@@ -6011,7 +6011,7 @@ mod tests {
     fn the_pen_s_clicks_draw_straight_lines() {
         use crate::pancrop_mask::MaskTool;
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx.clone());
+        let mut app = ConsLabApp::new(ctx.clone());
         let (id, sp) = masked(&ctx, &mut app, MaskTool::AddAnchor);
         let (w, h) = (f64::from(sp.src.0), f64::from(sp.src.1));
         let spots = [(0.85, 0.1), (0.95, 0.1), (0.9, 0.3)];
@@ -6048,7 +6048,7 @@ mod tests {
     fn picked_anchors_move_together() {
         use crate::pancrop_mask::MaskTool;
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx.clone());
+        let mut app = ConsLabApp::new(ctx.clone());
         let (id, sp) = masked(&ctx, &mut app, MaskTool::Normal);
         let was = shapes(&app, id);
         let (w, h) = (f64::from(sp.src.0), f64::from(sp.src.1));
@@ -6105,7 +6105,7 @@ mod tests {
     fn a_double_click_shows_the_box_and_a_bend_its_tangents() {
         use crate::pancrop_mask::MaskTool;
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx.clone());
+        let mut app = ConsLabApp::new(ctx.clone());
         let (id, sp) = masked(&ctx, &mut app, MaskTool::Normal);
         let was = shapes(&app, id);
         let q = bv_timeline::mask::segment_point(&was[0], 0, 0.5);
@@ -6320,7 +6320,7 @@ mod tests {
     /// The pointer a frame of `events` leaves: ConsLab's own, if one.
     fn pointer_after(
         ctx: &egui::Context,
-        app: &mut BananaApp,
+        app: &mut ConsLabApp,
         events: Vec<egui::Event>,
     ) -> Option<Cursor> {
         let raw = egui::RawInput {
@@ -6341,7 +6341,7 @@ mod tests {
     #[test]
     fn the_pointer_over_the_pan_crop_box_is_its_zone_s() {
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx.clone());
+        let mut app = ConsLabApp::new(ctx.clone());
         app.load_demo();
         app.open_clip_window("pancrop");
         for _ in 0..4 {
@@ -6399,7 +6399,7 @@ mod tests {
             ),
         ] {
             let ctx = egui::Context::default();
-            let mut app = BananaApp::new(ctx.clone());
+            let mut app = ConsLabApp::new(ctx.clone());
             let (id, sp) = masked(&ctx, &mut app, tool);
             let s = shapes(&app, id);
             let anchor = sp.screen64((s[0][1].at[0], s[0][1].at[1]));

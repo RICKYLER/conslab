@@ -15,7 +15,7 @@ use super::bars::{self, BarDrag, BarSpot};
 use super::lanes::ContextTarget;
 use super::marker_tool::{self, MarkerBar};
 use super::{Layout, TimelineView};
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, Align2, Color32, FontId, Rect, Sense, Shape, Stroke, pos2};
 use crate::theme;
 
@@ -131,7 +131,7 @@ pub(crate) fn command_label(c: &bv_timeline::CommandMarker) -> String {
 pub(crate) fn interact(
     view: &mut TimelineView,
     ui: &mut egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     l: &Layout,
 ) {
     if l.cd_bar.height() > 0.0 {
@@ -142,7 +142,7 @@ pub(crate) fn interact(
     }
 }
 
-fn cd_interact(view: &mut TimelineView, ui: &mut egui::Ui, app: &mut BananaApp, l: &Layout) {
+fn cd_interact(view: &mut TimelineView, ui: &mut egui::Ui, app: &mut ConsLabApp, l: &Layout) {
     let project = app.project().clone();
     let pointer = ui.input(|i| i.pointer.latest_pos());
     let bar = ui.interact(l.cd_bar, ui.id().with("barra-cd"), Sense::click_and_drag());
@@ -309,7 +309,7 @@ fn cd_interact(view: &mut TimelineView, ui: &mut egui::Ui, app: &mut BananaApp, 
     });
 }
 
-fn command_interact(view: &mut TimelineView, ui: &mut egui::Ui, app: &mut BananaApp, l: &Layout) {
+fn command_interact(view: &mut TimelineView, ui: &mut egui::Ui, app: &mut ConsLabApp, l: &Layout) {
     let project = app.project().clone();
     let pointer = ui.input(|i| i.pointer.latest_pos());
     let bar = ui.interact(
@@ -513,7 +513,7 @@ pub(crate) fn pick(
 pub(crate) fn paint(
     view: &TimelineView,
     ui: &egui::Ui,
-    app: &BananaApp,
+    app: &ConsLabApp,
     l: &Layout,
     project: &Project,
 ) {

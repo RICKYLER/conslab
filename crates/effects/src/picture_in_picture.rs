@@ -658,7 +658,7 @@ fn describe_in_context(fx: Fx) {
         p.set_dbl(kOfxParamPropDisplayMax, SCALE_SLIDER[1]);
         p.set_dbl(kOfxParamPropIncrement, 0.01);
         p.set_int(kOfxParamPropDigits, 3);
-        // VEGAS's sliders: 1 in the middle (BananaV's extension).
+        // VEGAS's sliders: 1 in the middle (ConsLab's extension).
         p.set_int(bv_ofx_sys::extensions::kBananaVParamPropLogarithmic, 1);
         p.set_str(kOfxParamPropHint, hint);
     };

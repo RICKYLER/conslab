@@ -11,7 +11,7 @@ use super::{
     Args, Kind, Tool, arg, choice, clip_of, event_json, media_of, secs, track_at, track_json,
 };
 use crate::agents::{Outcome, Output};
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::i18n::tr;
 
 fn done(v: Value) -> Outcome {
@@ -41,7 +41,7 @@ fn find_event(p: &Project, id: u64) -> Result<(usize, &bv_timeline::Clip), Strin
     Ok((t, c))
 }
 
-fn event_out(app: &BananaApp, id: ClipId) -> Value {
+fn event_out(app: &ConsLabApp, id: ClipId) -> Value {
     let p = app.project();
     match find_event(p, id.0) {
         Ok((t, c)) => event_json(p, t, c),
@@ -139,14 +139,14 @@ fn envelopes_json(list: &[bv_timeline::Envelope], from: Tick) -> Value {
     )
 }
 
-fn list_tracks(app: &mut BananaApp, _: &Args<'_>) -> Outcome {
+fn list_tracks(app: &mut ConsLabApp, _: &Args<'_>) -> Outcome {
     let p = app.project();
     done(json!({
         "tracks": p.tracks.iter().enumerate().map(|(i, t)| track_json(i, t)).collect::<Vec<_>>(),
     }))
 }
 
-fn add_track(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
+fn add_track(app: &mut ConsLabApp, a: &Args<'_>) -> Outcome {
     let kind = track_kind(a.opt_str("kind")?.unwrap_or("video"));
     let index = a.opt_u64("index")?;
     let name = a.opt_str("name")?.map(str::to_string);
@@ -174,14 +174,14 @@ fn add_track(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
     done(track_json(i, &p.tracks[i]))
 }
 
-fn delete_track(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
+fn delete_track(app: &mut ConsLabApp, a: &Args<'_>) -> Outcome {
     let id = track_at(app.project(), a.u64("track")?)?.id;
     app.agent_edit(|p| p.remove_track(id))?;
     app.prune_selection();
     done(json!({"deleted": true, "tracks": app.project().tracks.len()}))
 }
 
-fn set_track(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
+fn set_track(app: &mut ConsLabApp, a: &Args<'_>) -> Outcome {
     let id = track_at(app.project(), a.u64("track")?)?.id;
     let name = a.opt_str("name")?.map(str::to_string);
     let muted = a.opt_bool("muted")?;
@@ -231,7 +231,7 @@ fn set_track(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
     done(track_json(i, &p.tracks[i]))
 }
 
-fn list_events(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
+fn list_events(app: &mut ConsLabApp, a: &Args<'_>) -> Outcome {
     let p = app.project();
     let only = a.opt_u64("track")?;
     if let Some(t) = only {
@@ -254,7 +254,7 @@ fn list_events(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
     done(json!({"events": out}))
 }
 
-fn add_event(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
+fn add_event(app: &mut ConsLabApp, a: &Args<'_>) -> Outcome {
     let media = media_of(app.project(), a.u64("media")?)?.id;
     let track = match a.opt_u64("track")? {
         Some(t) => Some(track_at(app.project(), t)?.id),
@@ -290,7 +290,7 @@ fn add_event(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
     done(json!({"events": ids.iter().map(|&id| event_out(app, id)).collect::<Vec<_>>()}))
 }
 
-fn move_event(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
+fn move_event(app: &mut ConsLabApp, a: &Args<'_>) -> Outcome {
     let (_, c) = find_event(app.project(), a.u64("event")?)?;
     let (id, start) = (c.id, c.start);
     let to = match a.opt_time("start")? {
@@ -305,7 +305,7 @@ fn move_event(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
     done(event_out(app, id))
 }
 
-fn trim_event(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
+fn trim_event(app: &mut ConsLabApp, a: &Args<'_>) -> Outcome {
     let (_, c) = find_event(app.project(), a.u64("event")?)?;
     let id = c.id;
     let start = a.opt_time("start")?.map(|t| on_frames(app.project(), t));
@@ -330,7 +330,7 @@ fn trim_event(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
     done(event_out(app, id))
 }
 
-fn split_event(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
+fn split_event(app: &mut ConsLabApp, a: &Args<'_>) -> Outcome {
     let at = on_frames(app.project(), a.time("at")?);
     let made = match a.opt_u64("event")? {
         Some(e) => {
@@ -345,7 +345,7 @@ fn split_event(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
     done(json!({"new_events": made.iter().map(|&id| event_out(app, id)).collect::<Vec<_>>()}))
 }
 
-fn delete_events(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
+fn delete_events(app: &mut ConsLabApp, a: &Args<'_>) -> Outcome {
     let mut ids = Vec::new();
     for e in a.ids("events")? {
         ids.push(clip_of(app.project(), e)?.id);
@@ -357,7 +357,7 @@ fn delete_events(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
     done(json!({"deleted": ids.len()}))
 }
 
-fn set_event(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
+fn set_event(app: &mut ConsLabApp, a: &Args<'_>) -> Outcome {
     let (_, c) = find_event(app.project(), a.u64("event")?)?;
     let id = c.id;
     let take = c.active_take();
@@ -413,7 +413,7 @@ fn set_event(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
     done(event_out(app, id))
 }
 
-fn group_events(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
+fn group_events(app: &mut ConsLabApp, a: &Args<'_>) -> Outcome {
     let mut ids = Vec::new();
     for e in a.ids("events")? {
         ids.push(clip_of(app.project(), e)?.id);
@@ -432,7 +432,7 @@ fn group_events(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
     done(json!({"events": ids.iter().map(|&id| event_out(app, id)).collect::<Vec<_>>()}))
 }
 
-fn list_markers(app: &mut BananaApp, _: &Args<'_>) -> Outcome {
+fn list_markers(app: &mut ConsLabApp, _: &Args<'_>) -> Outcome {
     let p = app.project();
     done(json!({
         "markers": p.markers.iter().map(|m| json!({"id": m.id.0, "at": secs(m.time), "name": m.name})).collect::<Vec<_>>(),
@@ -445,7 +445,7 @@ fn list_markers(app: &mut BananaApp, _: &Args<'_>) -> Outcome {
     }))
 }
 
-fn add_marker(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
+fn add_marker(app: &mut ConsLabApp, a: &Args<'_>) -> Outcome {
     let at = on_frames(app.project(), a.time("at")?);
     let name = a.opt_str("name")?.map(str::to_string);
     let id = app.agent_modify(|p| {
@@ -458,7 +458,7 @@ fn add_marker(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
     done(json!({"id": id.0, "at": secs(at)}))
 }
 
-fn add_region(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
+fn add_region(app: &mut ConsLabApp, a: &Args<'_>) -> Outcome {
     let start = on_frames(app.project(), a.time("start")?);
     let end = on_frames(app.project(), a.time("end")?);
     if end <= start {
@@ -475,7 +475,7 @@ fn add_region(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
     done(json!({"id": id.0, "start": secs(start), "end": secs(end)}))
 }
 
-fn delete_marker(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
+fn delete_marker(app: &mut ConsLabApp, a: &Args<'_>) -> Outcome {
     let id = MarkerId(a.u64("marker")?);
     let p = app.project();
     if !p.markers.iter().any(|m| m.id == id) && !p.regions.iter().any(|r| r.id == id) {
@@ -486,7 +486,7 @@ fn delete_marker(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
 }
 
 /// The owner a tool's `track` or `event` argument names.
-fn owner(app: &BananaApp, a: &Args<'_>) -> Result<(EnvelopeOwner, Tick), String> {
+fn owner(app: &ConsLabApp, a: &Args<'_>) -> Result<(EnvelopeOwner, Tick), String> {
     let p = app.project();
     match (a.opt_u64("track")?, a.opt_u64("event")?) {
         (Some(t), None) => Ok((EnvelopeOwner::Track(track_at(p, t)?.id), Tick::ZERO)),
@@ -498,7 +498,7 @@ fn owner(app: &BananaApp, a: &Args<'_>) -> Result<(EnvelopeOwner, Tick), String>
     }
 }
 
-fn list_envelopes(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
+fn list_envelopes(app: &mut ConsLabApp, a: &Args<'_>) -> Outcome {
     let (owner, from) = owner(app, a)?;
     let p = app.project();
     let list = match owner {
@@ -509,7 +509,7 @@ fn list_envelopes(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
     done(json!({"envelopes": envelopes_json(list.unwrap_or_default(), from)}))
 }
 
-fn set_envelope(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
+fn set_envelope(app: &mut ConsLabApp, a: &Args<'_>) -> Outcome {
     let (owner, from) = owner(app, a)?;
     let name = a.str("kind")?;
     let kind = envelope_kind(name).ok_or_else(|| trf!("Unknown envelope: {}", name))?;
@@ -569,13 +569,13 @@ fn set_envelope(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
     list_envelopes(app, a)
 }
 
-fn set_cursor(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
+fn set_cursor(app: &mut ConsLabApp, a: &Args<'_>) -> Outcome {
     let at = a.time("at")?;
     app.seek(at);
     done(json!({"cursor": secs(app.cursor)}))
 }
 
-fn select_events(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
+fn select_events(app: &mut ConsLabApp, a: &Args<'_>) -> Outcome {
     let add = a.bool_or("add", false)?;
     let mut ids = Vec::new();
     for e in a.ids("events")? {
@@ -590,7 +590,7 @@ fn select_events(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
     done(json!({"selection": app.selection.iter().map(|c| c.0).collect::<Vec<_>>()}))
 }
 
-fn set_loop_region(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
+fn set_loop_region(app: &mut ConsLabApp, a: &Args<'_>) -> Outcome {
     if a.bool_or("clear", false)? {
         app.set_loop_region(None);
         return done(json!({"loop_region": null}));
@@ -604,13 +604,13 @@ fn set_loop_region(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
     done(json!({"loop_region": {"start": secs(start), "end": secs(end)}}))
 }
 
-fn play(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
+fn play(app: &mut ConsLabApp, a: &Args<'_>) -> Outcome {
     let from = a.opt_time("from")?.unwrap_or(app.cursor);
     app.start_playback(from);
     done(json!({"playing": true, "from": secs(from)}))
 }
 
-fn stop(app: &mut BananaApp, _: &Args<'_>) -> Outcome {
+fn stop(app: &mut ConsLabApp, _: &Args<'_>) -> Outcome {
     app.stop();
     done(json!({"playing": false, "cursor": secs(app.cursor)}))
 }

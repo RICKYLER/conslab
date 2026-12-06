@@ -12,13 +12,13 @@
 //! transition to or from a gap, a speed a `LinearTimeWarp`, a frozen frame
 //! a `FreezeFrame`. Overlaps a transition cannot say (an event inside
 //! another, three at once, overlaps without crossfades) go to tracks of
-//! their own over their track ("lanes"). BananaV keeps everything else in
+//! their own over their track ("lanes"). ConsLab keeps everything else in
 //! the objects' `metadata["bananav"]`, so a project comes back as it went.
 //!
 //! [`read`] parses a document into a [`Document`]: its tracks' events
 //! placed in time and the media they use; the caller finds each media file
 //! ([`MediaRef`]) and [`build`] makes the project. Other programs' files
-//! get what the schema says; where they kept BananaV's metadata, the
+//! get what the schema says; where they kept ConsLab's metadata, the
 //! timing in the file still wins (another program may have edited it).
 //!
 //! Everything here is text in, text out; the files, bundles (`.otioz`,
@@ -39,9 +39,9 @@ pub use read::{Document, MediaRef, MediaRefSource, read, url_path};
 use bv_core::{FrameRate, TICKS_PER_SECOND, Tick};
 use serde_json::{Value, json};
 
-/// The key of BananaV's metadata in each object's `metadata`.
+/// The key of ConsLab's metadata in each object's `metadata`.
 const KEY: &str = "bananav";
-/// The version of what BananaV keeps there.
+/// The version of what ConsLab keeps there.
 const METADATA_VERSION: u32 = 1;
 /// A clip's media reference's key, OpenTimelineIO's default.
 const DEFAULT_MEDIA: &str = "DEFAULT_MEDIA";
@@ -146,7 +146,7 @@ fn schema(v: &Value) -> Option<(&str, u32)> {
     Some((name, version.parse().ok()?))
 }
 
-/// What BananaV kept in an object's metadata.
+/// What ConsLab kept in an object's metadata.
 fn ours(v: &Value) -> Option<&Value> {
     v.get("metadata")?.get(KEY)
 }

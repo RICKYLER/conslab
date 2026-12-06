@@ -1,4 +1,4 @@
-//! Border through BananaV's OpenFX host, as any host runs it: described as
+//! Border through ConsLab's OpenFX host, as any host runs it: described as
 //! VEGAS's (its types, settings and presets, the angle and the colors
 //! shown only for the types that use them) and the frame through it.
 
@@ -22,7 +22,7 @@ fn plugin() -> &'static Arc<Plugin> {
                 bv_effects::get_plugin,
                 None,
             );
-            let (plugins, failures) = bin.plugins().expect("BananaV's effects load");
+            let (plugins, failures) = bin.plugins().expect("ConsLab's effects load");
             assert!(failures.is_empty(), "{failures:?}");
             plugins
         })

@@ -1,5 +1,5 @@
-//! The other editor's audio plug-ins that BananaV has as its own effects:
-//! each one's class and BananaV's effect, and how its settings read into
+//! The other editor's audio plug-ins that ConsLab has as its own effects:
+//! each one's class and ConsLab's effect, and how its settings read into
 //! the effect's parameters. Three families of settings:
 //!
 //! - DirectX: a record of 4-byte numbers after their format's GUID, the
@@ -9,8 +9,8 @@
 //!   ([`STUDIO`]);
 //! - the Modern Equalizer: its state, as text ([`modern_eq`]).
 //!
-//! Any other VST 3 plug-in comes as BananaV's VST 3 effect with its states
-//! ([`vst3`]), any other VST 2 plug-in as BananaV's VST 2 effect with its
+//! Any other VST 3 plug-in comes as ConsLab's VST 3 effect with its states
+//! ([`vst3`]), any other VST 2 plug-in as ConsLab's VST 2 effect with its
 //! program ([`vst2`]): its class's family and its kind byte tell one; the
 //! settings are the plug-in's own, as it wrote them.
 
@@ -28,7 +28,7 @@ enum Number {
     Double,
 }
 
-/// Where a record keeps one of BananaV's parameters.
+/// Where a record keeps one of ConsLab's parameters.
 #[derive(Clone, Copy, Debug)]
 struct Field {
     param: u8,
@@ -75,7 +75,7 @@ const fn d(param: u8, at: u16, div: f32, mul: f32, add: f32) -> Field {
     }
 }
 
-/// A plug-in BananaV has: its class, BananaV's effect, its bypass
+/// A plug-in ConsLab has: its class, ConsLab's effect, its bypass
 /// switch's byte (on when not 0) and its fields. A graph's plug-in has
 /// none: [`graphs`] reads its record.
 struct Plugin {
@@ -698,7 +698,7 @@ const PLUGINS: &[Plugin] = &[
     },
 ];
 
-/// A studio effect: its class, BananaV's effect, and for each parameter
+/// A studio effect: its class, ConsLab's effect, and for each parameter
 /// the place of its value in the program and where its range's middle
 /// falls (0.5 being a straight line).
 struct Studio {
@@ -808,7 +808,7 @@ fn studio(s: &Studio, program: &[u8]) -> Effect {
         let (Some(n), Some(spec)) = (value(place as usize), specs.get(param as usize)) else {
             continue;
         };
-        // The drive goes down as far as up in the plug-in, BananaV's from
+        // The drive goes down as far as up in the plug-in, ConsLab's from
         // nothing.
         let (min, max) = match (s.kind, param) {
             (EffectKind::TubeStage, 3) => (-spec.max, spec.max),
@@ -1011,7 +1011,7 @@ fn state_value<'a>(text: &'a str, name: &str) -> Option<&'a str> {
     rest.get(..rest.find('"')?)
 }
 
-/// The file's band type as BananaV's type and slope.
+/// The file's band type as ConsLab's type and slope.
 fn eq_band_type(t: i32) -> Option<(f32, f32)> {
     Some(match t {
         0 => (1.0, 6.0),
@@ -1120,7 +1120,7 @@ fn tagged_state(text: &str, tag: &str) -> Option<Vec<u8>> {
     Some(state_bytes(size, &rest.as_bytes()[dot + 1..]))
 }
 
-/// A VST 3 plug-in of a chain: BananaV's VST 3 effect with its states —
+/// A VST 3 plug-in of a chain: ConsLab's VST 3 effect with its states —
 /// the component's and the controller's, kept as text of 6-bit letters
 /// in the settings (`VC2!`, the text's size, the text) — its
 /// plug-in to be found among those installed by what its class says
@@ -1175,8 +1175,8 @@ fn wanted(class: Guid) -> crate::VstWanted {
     }
 }
 
-/// A VST 2 plug-in of a chain that BananaV has no effect of its own for:
-/// BananaV's VST 2 effect with its program — the preset file the settings
+/// A VST 2 plug-in of a chain that ConsLab has no effect of its own for:
+/// ConsLab's VST 2 effect with its program — the preset file the settings
 /// keep ("CcnK"…) —, its plug-in to be found among those installed by its
 /// own number ([`crate::VstWanted`]). `None` for a class of no VST 2
 /// plug-in.
@@ -1206,9 +1206,9 @@ pub(super) fn vst2(class: Guid, name: &str, settings: &[u8]) -> Option<Effect> {
     }))
 }
 
-/// BananaV's effect for an audio plug-in of a chain, its settings (from
+/// ConsLab's effect for an audio plug-in of a chain, its settings (from
 /// their format's GUID or their program's mark) read into its parameters;
-/// `None` for a plug-in BananaV does not have.
+/// `None` for a plug-in ConsLab does not have.
 pub(super) fn effect(class: Guid, settings: &[u8]) -> Option<Effect> {
     if let Some(s) = STUDIO.iter().find(|s| s.class == class) {
         return Some(studio(s, settings));

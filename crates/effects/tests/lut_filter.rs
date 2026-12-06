@@ -1,4 +1,4 @@
-//! LUT Filter through BananaV's OpenFX host, as any host runs it:
+//! LUT Filter through ConsLab's OpenFX host, as any host runs it:
 //! described as VEGAS's, a picked file naming the table, its colors through
 //! the table (either way of working out what lies between its points),
 //! mixed by Strength, and a file that is not a table changing nothing.
@@ -24,7 +24,7 @@ fn plugin() -> &'static Arc<Plugin> {
                 bv_effects::get_plugin,
                 None,
             );
-            let (plugins, failures) = bin.plugins().expect("BananaV's effects load");
+            let (plugins, failures) = bin.plugins().expect("ConsLab's effects load");
             assert!(failures.is_empty(), "{failures:?}");
             plugins
         })

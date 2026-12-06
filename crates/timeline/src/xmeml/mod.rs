@@ -15,13 +15,13 @@
 //!   transition its `start` or `end` is −1 and the transition places it:
 //!   the clip reaches over the whole transition, its `in` being its media's
 //!   frame at the transition's start (a handle), so two clips around a
-//!   transition overlap — BananaV's crossfade — and a clip with nothing on
+//!   transition overlap — ConsLab's crossfade — and a clip with nothing on
 //!   the transition's other side fades from or to black (`start-black`,
 //!   `end-black`);
 //! - sound is mono clip items: a stereo pair is two of them on two tracks,
 //!   their `sourcetrack`'s `trackindex` the file's channels (counted across
 //!   its audio streams), linked and panned left and right — one event
-//!   playing its stream in BananaV;
+//!   playing its stream in ConsLab;
 //! - VEGAS lists its audio tracks from the bottom up, and names its first
 //!   stream's channels whichever stream an event plays (the build gives
 //!   each further track playing the same channels at once the next

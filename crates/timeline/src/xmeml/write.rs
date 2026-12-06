@@ -153,7 +153,7 @@ fn frames(t: Tick, rate: FrameRate) -> i64 {
     rate.frame_at(rate.snap_nearest(t))
 }
 
-/// A track's name as its user gave it: none for BananaV's own ("Video 2").
+/// A track's name as its user gave it: none for ConsLab's own ("Video 2").
 fn given_name(t: &Track) -> &str {
     let own = match t.kind {
         TrackKind::Video => "Video ",
@@ -224,7 +224,7 @@ enum Piece {
     Trans(Trans),
 }
 
-/// A track to write: a lane of a BananaV track, a side of its sound.
+/// A track to write: a lane of a ConsLab track, a side of its sound.
 struct XTrack {
     kind: TrackKind,
     name: String,

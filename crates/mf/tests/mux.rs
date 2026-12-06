@@ -1,4 +1,4 @@
-//! The system's encoders through BananaV's MP4 writer, checked by ffprobe
+//! The system's encoders through ConsLab's MP4 writer, checked by ffprobe
 //! and ffmpeg: video of every encoder decodes to the frames that went in,
 //! AAC audio lands on its sample (the encoder delay is skipped by the edit
 //! list) and the movie header sits before the media.
@@ -186,8 +186,8 @@ fn mux(codec: Codec, vendor: Vendor) -> Result<PathBuf, String> {
     }
     w.set_audio_length(2 * RATE as u64);
     w.set_metadata(bv_mp4::Metadata {
-        title: "BananaV test".into(),
-        encoder: "BananaV".into(),
+        title: "ConsLab test".into(),
+        encoder: "ConsLab".into(),
         ..Default::default()
     });
     w.finish().map_err(|e| e.to_string())?;
@@ -224,7 +224,7 @@ fn encoded_files_play_in_ffmpeg() {
             "height=360",
             "nb_read_frames=60",
             "codec_name=aac",
-            "TAG:title=BananaV test",
+            "TAG:title=ConsLab test",
         ];
         for w in want {
             if !info.contains(w) {

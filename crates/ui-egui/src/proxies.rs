@@ -8,10 +8,10 @@ use std::path::PathBuf;
 use bv_engine::Engine;
 use bv_timeline::{MediaId, MediaInfo};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::settings::AutoProxies;
 
-impl BananaApp {
+impl ConsLabApp {
     /// Where proxies go when a media file's own folder takes no files.
     fn proxy_folder(&self) -> PathBuf {
         self.settings.prefs.temp_dir().join("Proxies")
@@ -82,7 +82,7 @@ impl BananaApp {
             }
         }
         let (going, done) = self.engine.proxies();
-        let name = |app: &BananaApp, original: &str| {
+        let name = |app: &ConsLabApp, original: &str| {
             app.project()
                 .media
                 .iter()

@@ -11,7 +11,7 @@ use std::sync::RwLock;
 
 use serde::{Deserialize, Serialize};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, Color32, Pos2, Rect, RichText, Sense, Shape, Stroke, pos2, vec2};
 use crate::i18n::tr;
 use crate::theme;
@@ -236,7 +236,7 @@ pub struct EnvelopeLookDialog {
 }
 
 impl EnvelopeLookDialog {
-    pub fn new(app: &BananaApp) -> EnvelopeLookDialog {
+    pub fn new(app: &ConsLabApp) -> EnvelopeLookDialog {
         EnvelopeLookDialog {
             before: app.settings.prefs.envelope_look,
         }
@@ -245,7 +245,7 @@ impl EnvelopeLookDialog {
     /// Draws the window; `false` once it is closed. Every change shows on
     /// the timeline at once; OK keeps it, Cancel puts back the look it
     /// began with.
-    pub fn show(&mut self, ctx: &egui::Context, app: &mut BananaApp) -> bool {
+    pub fn show(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) -> bool {
         let (mut open, mut ok, mut cancel) = (true, false, false);
         let mut look = app.settings.prefs.envelope_look;
         crate::floating::Window::new(tr("Envelope Appearance"))
@@ -328,7 +328,7 @@ impl EnvelopeLookDialog {
     }
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Options › Envelope Appearance….
     pub(crate) fn open_envelope_look(&mut self) {
         if self.menu_dialogs.more.envelope_look.is_none() {

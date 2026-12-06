@@ -12,7 +12,7 @@ use bv_core::Tick;
 use bv_timeline::{KeyCurve, Project};
 
 use super::{Layout, TimelineView};
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, Align2, Color32, FontId, Sense, Stroke, pos2, vec2};
 use crate::fx_window::FxTarget;
 use crate::i18n::tr;
@@ -99,7 +99,7 @@ pub(crate) fn delete_keys(p: &mut Project, i: usize, at: Tick) {
 pub(super) fn ui(
     view: &mut TimelineView,
     ui: &mut egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     l: &Layout,
     project: &Project,
 ) {

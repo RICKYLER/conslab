@@ -12,7 +12,7 @@
 //! luminance: mid gray is 5999 K and 10, VEGAS's defaults (the ACES white,
 //! D60). The picture moves in Y′UV, as VEGAS's Color Corrector works
 //! (BT.601's luma, analog TV's U and V; the values the host hands over: in
-//! BananaV's 8-bit projects, as VEGAS's, the encoded ones): every color's
+//! ConsLab's 8-bit projects, as VEGAS's, the encoded ones): every color's
 //! U and V shift against the light's — its temperature and tint's, so a
 //! color picked past the Tint slider's end counts as that end — by
 //! Amount² ⁄ 2, and Y scales by Brightness; negatives are clipped. The
@@ -526,7 +526,7 @@ fn describe_in_context(fx: Fx) {
 
 // Presets.
 
-/// The factory presets: VEGAS's has none; BananaV's lights to take away
+/// The factory presets: VEGAS's has none; ConsLab's lights to take away
 /// (a cool one's taken away warms the picture), at the amount that takes
 /// the light's color to gray unless one is given.
 pub(crate) fn presets() -> Vec<Preset> {

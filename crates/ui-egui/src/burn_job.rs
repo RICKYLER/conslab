@@ -14,7 +14,7 @@ use std::time::{Duration, Instant};
 
 use bv_platform::{BurnError, Burner, CdOptions, CdTrackData};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, RichText, vec2};
 use crate::i18n::tr;
 use crate::theme;
@@ -233,7 +233,7 @@ impl BurnJob {
     }
 
     /// Follows the render; once it is done, the rest goes on a thread.
-    pub(crate) fn follow(&mut self, app: &mut BananaApp) {
+    pub(crate) fn follow(&mut self, app: &mut ConsLabApp) {
         if self.step().0 != Step::Rendering {
             return;
         }
@@ -282,7 +282,7 @@ impl BurnJob {
         });
     }
 
-    pub(crate) fn cancel(&self, app: &BananaApp) {
+    pub(crate) fn cancel(&self, app: &ConsLabApp) {
         self.cancel.store(true, Ordering::Relaxed);
         if self.step().0 == Step::Rendering {
             app.engine.cancel_render();
@@ -290,7 +290,7 @@ impl BurnJob {
     }
 
     /// Draws the job's window; `false` once it is closed.
-    pub(crate) fn show(&mut self, ctx: &egui::Context, app: &mut BananaApp) -> bool {
+    pub(crate) fn show(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) -> bool {
         self.follow(app);
         let (step, fraction) = self.step();
         let running = matches!(step, Step::Rendering | Step::Imaging | Step::Burning);

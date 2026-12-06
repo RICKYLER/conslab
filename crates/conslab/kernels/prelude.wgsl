@@ -1,4 +1,4 @@
-// Banana Split: what every kernel shares. Pictures are RGBA pixels,
+// ConsLab Pack: what every kernel shares. Pictures are RGBA pixels,
 // premultiplied, row after row from the top. Each kernel is a function
 // k_… from a pixel to its color: the card runs it as it is, the processor
 // as the Rust gen/gen.rs writes from it (but for at… and bil…,

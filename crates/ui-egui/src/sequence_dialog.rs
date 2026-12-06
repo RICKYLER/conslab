@@ -9,7 +9,7 @@ use bv_core::FrameRate;
 use bv_engine::{Engine, IMAGE_EXTENSIONS};
 use bv_timeline::ImageSequence;
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, Align, Layout, RichText, vec2};
 use crate::i18n::tr;
 
@@ -40,7 +40,7 @@ pub struct ImageSequenceDialog {
 
 /// Asks for the first picture and opens the dialog (nothing when the name
 /// has no number).
-pub fn open(app: &mut BananaApp) {
+pub fn open(app: &mut ConsLabApp) {
     let Some(first) = rfd::FileDialog::new()
         .set_title(crate::i18n::os_text(tr("Import Image Sequence")))
         .add_filter(
@@ -56,7 +56,7 @@ pub fn open(app: &mut BananaApp) {
 }
 
 /// Opens the dialog for the run that starts at `first`.
-pub fn open_with(app: &mut BananaApp, first: PathBuf) {
+pub fn open_with(app: &mut ConsLabApp, first: PathBuf) {
     let path = first.to_string_lossy().to_string();
     let Some((_, _, from)) = ImageSequence::number_of(&path) else {
         app.report_error(tr(
@@ -76,7 +76,7 @@ pub fn open_with(app: &mut BananaApp, first: PathBuf) {
 
 impl ImageSequenceDialog {
     /// Shows the dialog; false once it closes.
-    pub fn show(&mut self, ctx: &egui::Context, app: &mut BananaApp) -> bool {
+    pub fn show(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) -> bool {
         let mut open = true;
         let mut ok = false;
         let mut cancel = false;

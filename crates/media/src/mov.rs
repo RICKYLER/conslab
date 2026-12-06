@@ -1,4 +1,4 @@
-//! MPEG-4 family files (`.mov`, `.mp4`, `.m4v`…): what BananaV reads of
+//! MPEG-4 family files (`.mov`, `.mp4`, `.m4v`…): what ConsLab reads of
 //! them itself, beside the system's readers. The turn a track's matrix
 //! shows its picture with (a phone's portrait video, stored lying), and
 //! the formats the system reads but has no decoder for on Windows —
@@ -49,7 +49,7 @@ pub(crate) fn rotation(tracks: &[TrackFacts]) -> MediaRotation {
     }
 }
 
-/// A video track BananaV decodes itself.
+/// A video track ConsLab decodes itself.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) enum OwnVideo {
     QuickTime(TrackFacts),
@@ -57,7 +57,7 @@ pub(crate) enum OwnVideo {
     Tiff,
 }
 
-/// How BananaV decodes `tracks`' video itself, when it does.
+/// How ConsLab decodes `tracks`' video itself, when it does.
 pub(crate) fn own_video(tracks: &[TrackFacts]) -> Option<OwnVideo> {
     let t = video_track(tracks)?;
     if bv_quicktime::supported(t.codec, t.depth) {
@@ -85,7 +85,7 @@ impl Decoded {
     }
 }
 
-/// A video track BananaV decodes from the system's packets: every packet
+/// A video track ConsLab decodes from the system's packets: every packet
 /// from the keyframe before the time asked for (Animation's frames build
 /// on the one before), going on from where it is when it can.
 pub(crate) struct MovVideo {
@@ -322,7 +322,7 @@ impl VideoReader for MovVideo {
     }
 }
 
-/// Sound BananaV decodes itself from the system's packets.
+/// Sound ConsLab decodes itself from the system's packets.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum OwnAudio {
     MuLaw,
@@ -330,7 +330,7 @@ pub(crate) enum OwnAudio {
     Ima4,
 }
 
-/// How BananaV decodes a sound track itself, when it does.
+/// How ConsLab decodes a sound track itself, when it does.
 pub(crate) fn own_audio(t: &TrackFacts) -> Option<OwnAudio> {
     match &t.codec {
         b"ulaw" | b"ULAW" => Some(OwnAudio::MuLaw),

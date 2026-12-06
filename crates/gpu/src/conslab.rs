@@ -1,14 +1,14 @@
-//! Banana Split's kernels (`bv-banana`'s `kernels/*.wgsl`) on the card: a
+//! ConsLab Pack's kernels (`bv-conslab`'s `kernels/*.wgsl`) on the card: a
 //! shader module per family, a pipeline per kernel, all bound alike — the
 //! parameters, three pictures read and one written.
 
 use std::sync::OnceLock;
 
-use bv_banana::graph::{Kernel, Params};
+use bv_conslab::graph::{Kernel, Params};
 use wgpu::util::DeviceExt;
 
 /// The pack's kernels, each compiled as it is first used (or by
-/// [`crate::Gpu::warm_up`], after BananaV's own).
+/// [`crate::Gpu::warm_up`], after ConsLab's own).
 pub(crate) struct Kernels {
     group: wgpu::BindGroupLayout,
     layout: wgpu::PipelineLayout,
@@ -56,17 +56,17 @@ impl Kernels {
         Kernels {
             group,
             layout,
-            modules: bv_banana::families().map(|_| OnceLock::new()).collect(),
-            pipelines: bv_banana::kernels().map(|_| OnceLock::new()).collect(),
+            modules: bv_conslab::families().map(|_| OnceLock::new()).collect(),
+            pipelines: bv_conslab::kernels().map(|_| OnceLock::new()).collect(),
         }
     }
 
     /// A kernel, compiled.
     pub fn pipeline(&self, device: &wgpu::Device, k: Kernel) -> Option<&wgpu::ComputePipeline> {
         let cell = self.pipelines.get(k.0 as usize)?;
-        let (family, entry) = bv_banana::kernel(k)?;
+        let (family, entry) = bv_conslab::kernel(k)?;
         let module = self.modules.get(family)?.get_or_init(|| {
-            let (name, source) = bv_banana::family(family).unwrap_or(("", String::new()));
+            let (name, source) = bv_conslab::family(family).unwrap_or(("", String::new()));
             device.create_shader_module(wgpu::ShaderModuleDescriptor {
                 label: Some(&format!("banana split {name}")),
                 source: wgpu::ShaderSource::Wgsl(source.into()),
@@ -117,7 +117,7 @@ impl Kernels {
             entries: &entries,
         });
         let mut pass = enc.begin_compute_pass(&wgpu::ComputePassDescriptor {
-            label: Some(bv_banana::kernel_name(k)),
+            label: Some(bv_conslab::kernel_name(k)),
             timestamp_writes: None,
         });
         pass.set_pipeline(pipeline);
@@ -133,7 +133,7 @@ mod tests {
     #[test]
     fn the_kernels_are_valid_and_translate_to_metal() {
         use naga::back::msl;
-        for (name, source) in bv_banana::families() {
+        for (name, source) in bv_conslab::families() {
             let module = naga::front::wgsl::parse_str(&source)
                 .unwrap_or_else(|e| panic!("{name}: {}", e.emit_to_string(&source)));
             let info = naga::valid::Validator::new(
@@ -152,9 +152,9 @@ mod tests {
                     .unwrap_or_else(|e| panic!("{name} in Metal: {e:?}"));
             assert!(text.contains("kernel void"), "{name}");
         }
-        for k in bv_banana::kernels() {
-            let (family, entry) = bv_banana::kernel(k).expect("a kernel");
-            let (_, source) = bv_banana::family(family).expect("its family");
+        for k in bv_conslab::kernels() {
+            let (family, entry) = bv_conslab::kernel(k).expect("a kernel");
+            let (_, source) = bv_conslab::family(family).expect("its family");
             assert!(source.contains(&format!("fn {entry}(")), "{entry}");
         }
     }

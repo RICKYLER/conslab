@@ -1,6 +1,6 @@
 //! Video through FFmpeg: frames decoded on the processor or a graphics card
 //! (copied to memory only when they matter), and the compressed frames of
-//! the formats BananaV decodes itself (ProRes).
+//! the formats ConsLab decodes itself (ProRes).
 
 use std::collections::VecDeque;
 use std::ffi::{c_int, c_void};
@@ -85,7 +85,7 @@ fn open_video_decoder(input: &Input, index: usize, device: Option<&hw::Device>) 
     })
 }
 
-/// How a picture's layout is copied into BananaV's planes.
+/// How a picture's layout is copied into ConsLab's planes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Copy {
     /// Planes of 8 bits.
@@ -299,9 +299,9 @@ impl VideoDecoder {
         // SAFETY: as above.
         let id = unsafe { num(&raw const (*par).codec_id) } as u32;
         if id == ff::AVCodecID::AV_CODEC_ID_PRORES as u32 {
-            // BananaV decodes ProRes itself (`PacketReader`), as on Windows:
+            // ConsLab decodes ProRes itself (`PacketReader`), as on Windows:
             // the same pictures on both systems, alpha included.
-            return Err(Error::Ffmpeg("ProRes is decoded by BananaV".into()));
+            return Err(Error::Ffmpeg("ProRes is decoded by ConsLab".into()));
         }
         // MPEG-1 and 2 are cheap on the processor.
         let cheap = [
@@ -503,7 +503,7 @@ impl VideoDecoder {
         self.recent.clear();
     }
 
-    /// A picture in the processor's memory as BananaV's planes.
+    /// A picture in the processor's memory as ConsLab's planes.
     fn copy_out(&mut self, picture: &AvFrame, pts: Tick) -> Result<Option<VideoFrame>> {
         let f = picture.0;
         let (w, h) = (self.width as usize, self.height as usize);
@@ -769,7 +769,7 @@ fn download(f: &AvFrame) -> Result<AvFrame> {
     Ok(sw)
 }
 
-/// The compressed frames of a file's video, for formats BananaV decodes
+/// The compressed frames of a file's video, for formats ConsLab decodes
 /// itself (ProRes).
 pub struct PacketReader {
     input: Input,

@@ -1,6 +1,6 @@
 //! Every reader against ffmpeg's: files made by ffmpeg (and by Pillow for
 //! what ffmpeg does not write: progressive and CMYK JPEG, EXIF orientation,
-//! animated GIF with disposal, RLE TGA…) are read by BananaV and by ffmpeg,
+//! animated GIF with disposal, RLE TGA…) are read by ConsLab and by ffmpeg,
 //! and the pictures compared.
 //! Run with `cargo test -p bv-image --test leitura -- --ignored --nocapture`
 //! (needs `ffmpeg` and Python with Pillow on the PATH).
@@ -549,7 +549,7 @@ fn psd() {
 }
 
 /// OpenEXR files of every codec Blender writes (in `testdata`): each one
-/// BananaV reads matches ffmpeg; the others say so.
+/// ConsLab reads matches ffmpeg; the others say so.
 #[test]
 #[ignore = "needs ffmpeg"]
 fn exr_codecs() {

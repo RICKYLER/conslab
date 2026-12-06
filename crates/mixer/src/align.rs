@@ -19,7 +19,7 @@ pub const FINE_RATE: u32 = 8000;
 /// of them) and either beat the next best one — a fifth of a second or
 /// more away — by `MIN_MARGIN` times, or match almost exactly
 /// (`SURE_SCORE`: a steady beat fits every beat nearly as well, but only
-/// its own exactly). Measured on BananaV's test sounds: one sound heard by
+/// its own exactly). Measured on ConsLab's test sounds: one sound heard by
 /// two microphones through noise beats the next offset by 2 to 9 times,
 /// a steady beat matches its own place to 0.97; sounds that are not the
 /// same beat it by at most 1.6 and match to at most 0.6 (two seconds of

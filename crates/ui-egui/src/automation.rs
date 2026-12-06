@@ -15,7 +15,7 @@ use bv_timeline::{
     TrackAutomation, TrackId,
 };
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui;
 
 /// A track control: what its header's sliders (and a control surface's
@@ -275,7 +275,7 @@ fn set_held(p: &mut Project, owner: AutoOwner, control: TrackControl, value: f32
     }
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// What `control` of `track` shows: its trim, or, as an automation
     /// control, the automation at the time shown (the value held with
     /// automation off).
@@ -677,7 +677,7 @@ fn set_point(
     p.set_envelope_point(EnvelopeOwner::from(owner), kind, at, value)
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// The bus tracks of [`Self::bus_tracks_for_review`] with bus A's, the
     /// audio track's and the video bus's controls automation controls
     /// (Touch; the audio track's Mute button and multipurpose slider
@@ -744,7 +744,7 @@ mod selection_tests {
     /// Fade control is an automation control only.
     #[test]
     fn selected_tracks_are_adjusted_together() {
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         let (a, b, c) = app.modify(|p| {
             (
                 p.add_track(TrackKind::Audio),
@@ -795,8 +795,8 @@ mod tests {
     use super::*;
     use bv_timeline::TrackKind;
 
-    fn app_with_audio() -> (BananaApp, TrackId) {
-        let mut app = BananaApp::new(crate::egui::Context::default());
+    fn app_with_audio() -> (ConsLabApp, TrackId) {
+        let mut app = ConsLabApp::new(crate::egui::Context::default());
         app.load_demo();
         let t = app
             .project()

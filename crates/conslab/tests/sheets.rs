@@ -1,6 +1,6 @@
 //! Contact sheets of every effect, to look at (left out by default):
 //! `BV_BANANA_PICTURE=a.png BV_BANANA_SECOND=b.png cargo test --release -p
-//! bv-banana --test sheets -- --ignored --nocapture`. `BV_BANANA_PRESETS=1`
+//! bv-conslab --test sheets -- --ignored --nocapture`. `BV_BANANA_PRESETS=1`
 //! draws every preset too, `BV_BANANA_ONLY=Glow,Halation` only those
 //! effects (with their presets; transitions at five moments),
 //! `BV_BANANA_CELL=240x135` sets the pictures' size (400x225) and
@@ -9,8 +9,8 @@
 
 use std::path::PathBuf;
 
-use bv_banana::cpu::{Picture, run};
-use bv_banana::fx::{Frame, Fx, Kind, Param, V};
+use bv_conslab::cpu::{Picture, run};
+use bv_conslab::fx::{Frame, Fx, Kind, Param, V};
 
 /// A sheet's width, as near as whole pictures come.
 const SHEET: u32 = 1620;
@@ -166,7 +166,7 @@ fn sheets() {
     let cols = (SHEET / (size.0 + 4)).max(1);
     if let Ok(only) = std::env::var("BV_BANANA_ONLY") {
         for name in only.split(',') {
-            let (_, fx) = bv_banana::find(name).unwrap_or_else(|| panic!("{name}"));
+            let (_, fx) = bv_conslab::find(name).unwrap_or_else(|| panic!("{name}"));
             let mut cells = Vec::new();
             if fx.kind == Kind::Transition {
                 for t in [0.15, 0.35, 0.5, 0.65, 0.85] {
@@ -189,7 +189,7 @@ fn sheets() {
     }
     let presets = std::env::var_os("BV_BANANA_PRESETS").is_some();
     let mut groups: Vec<(&str, Vec<(String, Picture)>)> = Vec::new();
-    for fx in bv_banana::all() {
+    for fx in bv_conslab::all() {
         let g = fx.group.name();
         let mut cells = vec![(fx.name.to_string(), draw(fx, None, 0.4, &a, &b))];
         if presets {
@@ -215,11 +215,11 @@ fn sheets() {
 }
 
 /// Lightning at many sizes, curves and shapes of frame, alone on black:
-/// `cargo test --release -p bv-banana --test sheets bolts -- --ignored`.
+/// `cargo test --release -p bv-conslab --test sheets bolts -- --ignored`.
 #[test]
 #[ignore = "for looking at"]
 fn bolts() {
-    let (_, fx) = bv_banana::find("Lightning").expect("the bolt");
+    let (_, fx) = bv_conslab::find("Lightning").expect("the bolt");
     let (w, h) = cell();
     type Change = (&'static str, [f64; 3]);
     let case = |name: &str, changes: &[Change], (cw, ch): (u32, u32)| {
@@ -260,7 +260,7 @@ fn bolts() {
         let mut v = ends(x0, y0, x1, y1);
         v.push(("points", [between.len() as f64, 0.0, 0.0]));
         for (n, (x, y)) in between.iter().enumerate() {
-            v.push((bv_banana::fx::POINTS[n], [*x, *y, 0.0]));
+            v.push((bv_conslab::fx::POINTS[n], [*x, *y, 0.0]));
         }
         v
     };

@@ -1,4 +1,4 @@
-//! Tipos fundamentais do BananaV.
+//! Tipos fundamentais do ConsLab.
 //!
 //! Esta crate não depende de nenhuma outra crate do workspace: tudo aqui pode
 //! ser usado por codecs, containers, timeline, render e interface.

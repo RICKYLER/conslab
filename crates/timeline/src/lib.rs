@@ -1,4 +1,4 @@
-//! Modelo de projeto do BananaV.
+//! Modelo de projeto do ConsLab.
 //!
 //! Um [`Project`] tem uma lista de mídias importadas e uma lista de trilhas.
 //! Cada trilha guarda clipes ordenados pelo início. Clipes de vídeo e áudio

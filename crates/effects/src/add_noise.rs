@@ -4,7 +4,7 @@
 //! VEGAS's math, measured on its pictures: every pixel gets a noise of its
 //! own, the same in red, green and blue when Monochromatic (one for each
 //! channel otherwise), added to its color (of the values the host hands
-//! over: in BananaV's 8-bit projects, as VEGAS's, the encoded ones); spread
+//! over: in ConsLab's 8-bit projects, as VEGAS's, the encoded ones); spread
 //! evenly over a range 2⁄3 × Noise level wide, or with Gaussian noise as a
 //! bell curve whose standard deviation is 2⁄3 × Noise level × (1 − Noise
 //! level ⁄ 4) — VEGAS's strong bell curves spread less than the weak ones

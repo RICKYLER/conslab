@@ -1,4 +1,4 @@
-// Banana Split's stylized pictures: drawings, prints, damage and film.
+// ConsLab Pack's stylized pictures: drawings, prints, damage and film.
 
 fn unmul(c: vec4<f32>) -> vec3<f32> {
     return straight(c);

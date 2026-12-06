@@ -3,7 +3,7 @@
 //! the part an event plays (Create Subclip: a name, by default the file's
 //! with a number, and Reverse; an event reversed makes one too) — whose
 //! events play that part of its parent media, backward when reversed.
-//! BananaV keeps them apart from the
+//! ConsLab keeps them apart from the
 //! media (`Project::subclips`) and makes their events of the parent media
 //! itself, so everything that reads media reads the parent's file.
 

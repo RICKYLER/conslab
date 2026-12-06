@@ -31,7 +31,7 @@ use bv_timeline::{
     BusId, Effect, EffectKind, Output, Project, Send, SendTo, Strip, TrackId, TrackKind,
 };
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::automation::{AutoOwner, TrackControl};
 use crate::commands::Cmd;
 use crate::cursors::Cursor;
@@ -177,7 +177,7 @@ pub struct ConsoleView {
     pub selected: Option<Strip>,
     /// The busses and chains picked with Ctrl and Shift (the selected one
     /// among them): ganged edits move them together, as the tracks picked
-    /// do (`BananaApp::track_selection`).
+    /// do (`ConsLabApp::track_selection`).
     pub picks: Vec<Strip>,
     /// The Sends region's rows, its bottom divider dragged (none: as many
     /// as there are sends), and the first one shown.
@@ -287,7 +287,7 @@ impl ConsoleView {
 }
 
 /// Runs a Mixing Console keyboard command.
-pub(crate) fn run(app: &mut BananaApp, op: ConsoleOp) {
+pub(crate) fn run(app: &mut ConsLabApp, op: ConsoleOp) {
     let selected = app.selected_track.filter(|&id| {
         app.project()
             .track(id)
@@ -359,7 +359,7 @@ fn strip_selection(v: &ConsoleView) -> Vec<Strip> {
 
 /// A click on bus or chain `s`: with Shift the channels from the selected
 /// one to it, with Ctrl it added or taken away, else it alone.
-fn pick_strip(app: &mut BananaApp, s: Strip, shift: bool, ctrl: bool) {
+fn pick_strip(app: &mut ConsLabApp, s: Strip, shift: bool, ctrl: bool) {
     let all = app.project().strips();
     let v = &mut app.console;
     v.master_picked = false;
@@ -392,13 +392,13 @@ fn pick_strip(app: &mut BananaApp, s: Strip, shift: bool, ctrl: bool) {
 
 /// The tracks a change to track `id`'s strip goes to: the tracks picked
 /// when it is among them, else it alone.
-fn ganged_tracks(app: &BananaApp, id: TrackId) -> Vec<TrackId> {
+fn ganged_tracks(app: &ConsLabApp, id: TrackId) -> Vec<TrackId> {
     let sel = app.track_selection();
     if sel.contains(&id) { sel } else { vec![id] }
 }
 
 /// [`ganged_tracks`] of a bus or chain.
-fn ganged_strips(app: &BananaApp, s: Strip) -> Vec<Strip> {
+fn ganged_strips(app: &ConsLabApp, s: Strip) -> Vec<Strip> {
     let sel = strip_selection(&app.console);
     if sel.contains(&s) { sel } else { vec![s] }
 }
@@ -412,7 +412,7 @@ fn place(from: usize, to: usize, after: bool) -> usize {
 
 /// Channel `from` dropped before or after channel `to`: a track moves in
 /// the project, a bus or chain among its kind.
-fn move_channel(app: &mut BananaApp, from: Of, to: Of, after: bool) {
+fn move_channel(app: &mut ConsLabApp, from: Of, to: Of, after: bool) {
     match (from, to) {
         (Of::Track(a), Of::Track(b)) => {
             let p = app.project();
@@ -452,7 +452,7 @@ fn same_kind(a: Of, b: Of) -> bool {
 
 /// A channel dragged by its name: a line where it would go; let go over
 /// another channel of its kind, it moves there.
-fn drag_channels(ui: &mut egui::Ui, app: &mut BananaApp) {
+fn drag_channels(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     let Some(from) = app.console.dragging else {
         return;
     };
@@ -482,7 +482,7 @@ fn drag_channels(ui: &mut egui::Ui, app: &mut BananaApp) {
                 r.left() - 1.5
             };
             ui.painter()
-                .vline(x, r.y_range(), Stroke::new(3.0, theme::banana()));
+                .vline(x, r.y_range(), Stroke::new(3.0, theme::accent()));
             if released {
                 move_channel(app, from, to, after);
             }
@@ -692,7 +692,7 @@ fn paint_badge(painter: &egui::Painter, rect: Rect, badge: Badge, size: f32, pic
     }
 }
 
-pub fn ui(ui: &mut egui::Ui, app: &mut BananaApp) {
+pub fn ui(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     app.console_drawn = true;
     toolbar(ui, app);
     let view = app.console.clone();
@@ -855,7 +855,7 @@ pub fn ui(ui: &mut egui::Ui, app: &mut BananaApp) {
 /// dark gap between it and the strips. The gap dragged makes the pane
 /// wider or narrower, the band between the list and the controls the list
 /// taller or shorter.
-fn left_pane(ui: &mut egui::Ui, app: &mut BananaApp, view: &ConsoleView, height: f32) {
+fn left_pane(ui: &mut egui::Ui, app: &mut ConsLabApp, view: &ConsoleView, height: f32) {
     let (rect, _) = ui.allocate_exact_size(vec2(view.pane_w + PANE_GAP, height), Sense::hover());
     let body = Rect::from_min_size(rect.min, vec2(view.pane_w, height));
     let gap = Rect::from_min_max(pos2(body.right(), rect.top()), rect.max);
@@ -907,7 +907,7 @@ fn left_pane(ui: &mut egui::Ui, app: &mut BananaApp, view: &ConsoleView, height:
 /// A splitter's color: dark, lit under the pointer and while dragged.
 fn splitter_color(r: &egui::Response) -> Color32 {
     if r.hovered() || r.dragged() {
-        theme::banana_dim()
+        theme::accent_dim()
     } else {
         theme::panel_dark()
     }
@@ -917,7 +917,7 @@ fn splitter_color(r: &egui::Response) -> Color32 {
 /// format on the left; on the right Views, Properties and Layout, Downmix
 /// and Dim, and inserting a track, a chain, a bus or an input bus — with
 /// their texts when they fit, their icons alone otherwise.
-fn toolbar(ui: &mut egui::Ui, app: &mut BananaApp) {
+fn toolbar(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 0.0;
         ui.add_space(4.0);
@@ -990,7 +990,7 @@ fn toolbar(ui: &mut egui::Ui, app: &mut BananaApp) {
 }
 
 /// Views: the Channel List and the View Controls shown or hidden.
-fn views_menu(ui: &mut egui::Ui, app: &mut BananaApp) {
+fn views_menu(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     let v = &mut app.console;
     crate::widgets::checkbox(ui, &mut v.channel_list, tr("Channel List"));
     crate::widgets::checkbox(ui, &mut v.view_controls, tr("View Controls"));
@@ -1066,7 +1066,7 @@ fn arrow_button(ui: &mut egui::Ui, tip: &str) -> egui::Response {
 /// Properties and Layout's menu (and the console's right-click): Audio
 /// Properties, the channels and control regions shown, their labels, the
 /// fader ticks, the channel width and the meters' layout.
-fn layout_menu(ui: &mut egui::Ui, app: &mut BananaApp) {
+fn layout_menu(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     if ui.button(tr("Audio Properties…")).clicked() {
         app.open_project_audio_settings();
         ui.close();
@@ -1132,7 +1132,7 @@ fn layout_menu(ui: &mut egui::Ui, app: &mut BananaApp) {
 /// The VU/PPM meters' menu (a meter's right-click, Meter Layout): show or
 /// hide the channel's meter, Reset Clip, the kinds, labels, peaks, held
 /// peaks and valleys, Vintage Mode.
-fn vu_menu(ui: &mut egui::Ui, app: &mut BananaApp, of: Option<MeterOf>) {
+fn vu_menu(ui: &mut egui::Ui, app: &mut ConsLabApp, of: Option<MeterOf>) {
     if let Some(of) = of {
         let mut shown = !app.console.vu_hidden.contains(&of);
         if crate::widgets::checkbox(ui, &mut shown, tr("Show VU/PPM")).clicked() {
@@ -1167,7 +1167,7 @@ fn vu_menu(ui: &mut egui::Ui, app: &mut BananaApp, of: Option<MeterOf>) {
 /// The Channel List: a checkbox per channel (shown or hidden), its badge
 /// and its name — blue while picked, as VEGAS's —, `height` tall; a click
 /// on a name picks the channel.
-fn channel_list(ui: &mut egui::Ui, app: &mut BananaApp, height: f32) {
+fn channel_list(ui: &mut egui::Ui, app: &mut ConsLabApp, height: f32) {
     ui.spacing_mut().item_spacing = vec2(4.0, 1.0);
     egui::ScrollArea::vertical()
         .id_salt("console-channel-list")
@@ -1293,7 +1293,7 @@ fn list_row(
 /// shown, the Meters and Faders regions (every region in Properties and
 /// Layout › Show Control Regions and on the console's right-click), the
 /// channel width.
-fn view_controls(ui: &mut egui::Ui, app: &mut BananaApp) {
+fn view_controls(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     ui.vertical_centered(|ui| {
         ui.spacing_mut().item_spacing.y = 2.0;
         // As wide as the longest text (other languages' are longer).
@@ -1363,7 +1363,7 @@ fn all_shown(v: &ConsoleView) -> bool {
 
 /// The View Controls' Show All: every channel, the I/O, the Meters and the
 /// Faders.
-pub(crate) fn show_all(app: &mut BananaApp) {
+pub(crate) fn show_all(app: &mut ConsLabApp) {
     run(app, ConsoleOp::ShowAllChannels);
     for r in [Region::Io, Region::Meters, Region::Faders] {
         if !app.console.shows(r) {
@@ -1404,7 +1404,7 @@ fn view_button(ui: &mut egui::Ui, width: f32, text: &str, on: Option<bool>) -> e
 
 /// The channel width, as VEGAS's zoom: narrower, a mark on a line where the
 /// width is (a click on the line picks one), wider.
-fn width_control(ui: &mut egui::Ui, app: &mut BananaApp) {
+fn width_control(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     let at = ChannelWidth::ALL
         .iter()
         .position(|w| *w == app.console.width)
@@ -1628,7 +1628,7 @@ fn name_row(ui: &mut egui::Ui, name: &str, tip: &str, dark: bool) -> egui::Respo
 
 /// A click on a strip's header, name or ground picks its channel (Ctrl and
 /// Shift: several), a drag moves it.
-fn pick_or_drag(ui: &egui::Ui, app: &mut BananaApp, of: Of, r: &egui::Response) {
+fn pick_or_drag(ui: &egui::Ui, app: &mut ConsLabApp, of: Of, r: &egui::Response) {
     if r.clicked() {
         let m = ui.input(|i| i.modifiers);
         match of {
@@ -1646,7 +1646,7 @@ fn pick_or_drag(ui: &egui::Ui, app: &mut BananaApp, of: Of, r: &egui::Response) 
 }
 
 /// The Master picked (its strip and its line in the Channel List blue).
-fn pick_master(app: &mut BananaApp) {
+fn pick_master(app: &mut ConsLabApp) {
     app.console.master_picked = true;
     app.console.selected = None;
     app.console.picks.clear();
@@ -1932,7 +1932,7 @@ fn pan_row(ui: &mut egui::Ui, pan: f32, automated: bool) -> (Option<f32>, egui::
 }
 
 /// A 5.1 project: a strip's small surround panner in its pan's place.
-fn surround_row(ui: &mut egui::Ui, app: &mut BananaApp, owner: bv_timeline::SurroundOwner) {
+fn surround_row(ui: &mut egui::Ui, app: &mut ConsLabApp, owner: bv_timeline::SurroundOwner) {
     let w = ui.max_rect().width();
     let (rect, _) = ui.allocate_exact_size(vec2(w, PAN_H), Sense::hover());
     let pad = Rect::from_center_size(rect.center(), vec2(PAN_H - 4.0, PAN_H - 4.0));
@@ -2050,7 +2050,7 @@ fn fx_cell(
         painter.rect_filled(rect.shrink(1.0), 2.0, theme::hover());
     }
     let color = if has_fx {
-        theme::banana()
+        theme::accent()
     } else {
         theme::text()
     };
@@ -2244,7 +2244,7 @@ fn peaks_at(
 
 /// The mouse wheel over a console meter: wider scales toward the user,
 /// closer ones away from them.
-fn roll_scale(ui: &egui::Ui, app: &mut BananaApp, resp: &egui::Response) {
+fn roll_scale(ui: &egui::Ui, app: &mut ConsLabApp, resp: &egui::Response) {
     if !resp.hovered() {
         return;
     }
@@ -2271,7 +2271,7 @@ fn value_text(db: f32) -> String {
 
 /// A track's, a chain's or a bus's strip, as VEGAS 23's: its header, the
 /// regions shown, its name at the foot; a click anywhere picks it.
-fn strip_ui(ui: &mut egui::Ui, app: &mut BananaApp, of: Of, sizes: &Sizes, view: &ConsoleView) {
+fn strip_ui(ui: &mut egui::Ui, app: &mut ConsLabApp, of: Of, sizes: &Sizes, view: &ConsoleView) {
     let selected = match of {
         Of::Track(id) => {
             app.console.selected.is_none()
@@ -2350,7 +2350,7 @@ fn fx_rows_of_input(p: &Project, id: bv_timeline::InputBusId, rows: usize) -> us
 /// name (a double-click renames it; the right-click deletes it).
 fn input_bus_strip(
     ui: &mut egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     id: bv_timeline::InputBusId,
     sizes: &Sizes,
     view: &ConsoleView,
@@ -2566,7 +2566,7 @@ fn input_bus_strip(
 /// chain (after the bus's volume, or before it from the right-click).
 fn input_sends(
     ui: &mut egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     id: bv_timeline::InputBusId,
     rect: Rect,
     sizes: &Sizes,
@@ -2647,7 +2647,7 @@ fn input_sends(
 /// its pair of faders with their values and its meter (in 5.1 the
 /// Surround Master's channel faders over them); "Master" at its foot. A
 /// click picks it.
-fn master_strip(ui: &mut egui::Ui, app: &mut BananaApp, sizes: &Sizes, view: &ConsoleView) {
+fn master_strip(ui: &mut egui::Ui, app: &mut ConsLabApp, sizes: &Sizes, view: &ConsoleView) {
     let surround = app.project().settings.channels == bv_core::ChannelLayout::Surround51;
     let w = if surround {
         sizes.width.max(112.0)
@@ -2738,7 +2738,7 @@ fn master_strip(ui: &mut egui::Ui, app: &mut BananaApp, sizes: &Sizes, view: &Co
                 base.with("solo"),
                 "S",
                 false,
-                theme::banana(),
+                theme::accent(),
                 false,
                 tr("Coming soon to ConsLab"),
             );
@@ -2859,7 +2859,7 @@ fn master_strip(ui: &mut egui::Ui, app: &mut BananaApp, sizes: &Sizes, view: &Co
 /// VEGAS 23's: its name, the device previews play on, its meters, its
 /// fader (the level media previews play at) and its value, its name again
 /// at the foot on a dark ground.
-fn preview_strip(ui: &mut egui::Ui, app: &mut BananaApp, sizes: &Sizes, view: &ConsoleView) {
+fn preview_strip(ui: &mut egui::Ui, app: &mut ConsLabApp, sizes: &Sizes, view: &ConsoleView) {
     let base = egui::Id::new("console-preview");
     column(ui, base, sizes.width, sizes.height, false, |ui| {
         header(ui, Badge::None, tr("Preview"), false);
@@ -2929,7 +2929,7 @@ fn preview_strip(ui: &mut egui::Ui, app: &mut BananaApp, sizes: &Sizes, view: &C
 /// The Insert FX region: each effect a button (red when bypassed: a click
 /// shows it, the right-click shows, bypasses, removes or replaces it or
 /// loads a preset), and + to add one.
-fn insert_fx(ui: &mut egui::Ui, app: &mut BananaApp, target: FxTarget, width: f32) {
+fn insert_fx(ui: &mut egui::Ui, app: &mut ConsLabApp, target: FxTarget, width: f32) {
     let Some(chain) = target.chain(app.project()) else {
         return;
     };
@@ -2990,7 +2990,7 @@ fn add_menu(ui: &mut egui::Ui, mut pick: impl FnMut(EffectKind)) {
 /// the user's — their names and parameters (the Mixing Console's menu, a
 /// Mackie Control's V-Pot 6).
 pub(crate) fn effect_presets(
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     kind: bv_timeline::EffectKind,
 ) -> Vec<(String, Vec<f32>)> {
     let mut presets: Vec<(String, Vec<f32>)> = vec![(
@@ -3012,7 +3012,7 @@ pub(crate) fn effect_presets(
 /// plug-ins to replace it with.
 fn effect_menu(
     ui: &mut egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     target: FxTarget,
     chain: &[Effect],
     i: usize,
@@ -3067,7 +3067,7 @@ fn effect_menu(
 
 /// A strip's sends: a track's to each bus and chain, a bus's to each
 /// chain; a chain's input level.
-fn sends_region(ui: &mut egui::Ui, app: &mut BananaApp, of: Of, rect: Rect, sizes: &Sizes) {
+fn sends_region(ui: &mut egui::Ui, app: &mut ConsLabApp, of: Of, rect: Rect, sizes: &Sizes) {
     let p = app.project();
     let row = |i: usize| {
         Rect::from_min_size(
@@ -3203,7 +3203,7 @@ fn sends_region(ui: &mut egui::Ui, app: &mut BananaApp, of: Of, rect: Rect, size
 
 /// The Sends region's bottom divider: dragged, more or fewer sends show;
 /// the mouse wheel over the region scrolls them.
-fn send_divider(ui: &mut egui::Ui, app: &mut BananaApp, of: Of, rect: Rect, sizes: &Sizes) {
+fn send_divider(ui: &mut egui::Ui, app: &mut ConsLabApp, of: Of, rect: Rect, sizes: &Sizes) {
     if sizes.send_total == 0 {
         return;
     }
@@ -3276,7 +3276,7 @@ fn mini_fader(
         pos2(rect.left() + rect.width() * pos, rect.bottom()),
     );
     let color = if pre {
-        theme::banana_dim()
+        theme::accent_dim()
     } else {
         theme::selection()
     };
@@ -3324,7 +3324,7 @@ fn mini_fader(
 /// The I/O region, as VEGAS's: a track's recording input over where the
 /// strip plays (a bus's or chain's output in the lower row too, so the
 /// outputs line up).
-fn io_region(ui: &mut egui::Ui, app: &mut BananaApp, of: Of, sizes: &Sizes) {
+fn io_region(ui: &mut egui::Ui, app: &mut ConsLabApp, of: Of, sizes: &Sizes) {
     if sizes.io_rows > 1 {
         match of {
             Of::Track(id) => {
@@ -3368,7 +3368,7 @@ fn bus_send_targets(p: &Project, id: BusId) -> Vec<SendTo> {
 /// Where a strip plays: a row naming it, its menu the Master and the
 /// busses (those that would play back into a bus or a chain greyed), and
 /// for a bus the output device's pairs of channels.
-fn output_row(ui: &mut egui::Ui, app: &mut BananaApp, of: Of, output: Output) {
+fn output_row(ui: &mut egui::Ui, app: &mut ConsLabApp, of: Of, output: Output) {
     let pairs = match of {
         Of::Strip(Strip::Bus(_)) => app.engine.hardware_outputs(),
         _ => 0,
@@ -3408,7 +3408,7 @@ fn output_row(ui: &mut egui::Ui, app: &mut BananaApp, of: Of, output: Output) {
 /// The VU Meters region: the strip's VU/PPM meter (hidden for that
 /// channel from its menu); the right-click is the meters' menu, the wheel
 /// goes through the kinds.
-fn vu_region(ui: &mut egui::Ui, app: &mut BananaApp, of: MeterOf, rect: Rect, view: &ConsoleView) {
+fn vu_region(ui: &mut egui::Ui, app: &mut ConsLabApp, of: MeterOf, rect: Rect, view: &ConsoleView) {
     let resp = ui.interact(
         rect,
         ui.id().with(("vu", format!("{of:?}"))),
@@ -3439,7 +3439,7 @@ fn vu_region(ui: &mut egui::Ui, app: &mut BananaApp, of: MeterOf, rect: Rect, vi
 
 /// The Meters region: the strip's meters at the console's scale (the
 /// wheel changes it).
-fn peak_meter(ui: &mut egui::Ui, app: &mut BananaApp, of: Of, rect: Rect) {
+fn peak_meter(ui: &mut egui::Ui, app: &mut ConsLabApp, of: Of, rect: Rect) {
     let meter = match of {
         Of::Track(id) => app.track_meters.get(&id),
         Of::Strip(s) => app.strip_meters.get(&s),
@@ -3463,7 +3463,7 @@ fn peak_meter(ui: &mut egui::Ui, app: &mut BananaApp, of: Of, rect: Rect) {
 /// the mute and the fader's knob show they are automation controls.
 fn faders_region(
     ui: &mut egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     of: Of,
     sizes: &Sizes,
     view: &ConsoleView,
@@ -3553,7 +3553,7 @@ fn faders_region(
                 base.with("solo"),
                 "S",
                 solo,
-                theme::banana(),
+                theme::accent(),
                 true,
                 "Solo",
             )
@@ -3743,7 +3743,7 @@ fn faders_region(
                 base.with("solo"),
                 "S",
                 solo,
-                theme::banana(),
+                theme::accent(),
                 true,
                 tips.1,
             )
@@ -3882,7 +3882,7 @@ fn fader_at(
 
 /// The fader's value under it at `x` ("0,0"; with `pair` twice, the
 /// Master's pair): a double-click types it ("-6", "-inf").
-fn value_row(ui: &mut egui::Ui, app: &mut BananaApp, of: MeterOf, db: f32, x: f32, pair: bool) {
+fn value_row(ui: &mut egui::Ui, app: &mut ConsLabApp, of: MeterOf, db: f32, x: f32, pair: bool) {
     let w = ui.max_rect().width();
     let (row, _) = ui.allocate_exact_size(vec2(w, VALUE_H), Sense::hover());
     let width = if pair { 62.0 } else { 44.0 };
@@ -3979,7 +3979,7 @@ fn value_label(ui: &mut egui::Ui, db: f32, x: f32) {
 /// A track's name at the foot of its strip — none while it has the name
 /// ConsLab gave it, as VEGAS's unnamed tracks —: a click picks the track,
 /// a drag moves it.
-fn track_name_ui(ui: &mut egui::Ui, app: &mut BananaApp, id: TrackId) {
+fn track_name_ui(ui: &mut egui::Ui, app: &mut ConsLabApp, id: TrackId) {
     let Some(t) = app.project().track(id) else {
         return;
     };
@@ -4007,7 +4007,7 @@ fn given_name(t: &bv_timeline::Track) -> bool {
 
 /// A bus's or chain's name at the foot of its strip: a click picks it, a
 /// double-click (or F2) types a new one, its menu renames or deletes it.
-fn strip_name_ui(ui: &mut egui::Ui, app: &mut BananaApp, s: Strip) {
+fn strip_name_ui(ui: &mut egui::Ui, app: &mut ConsLabApp, s: Strip) {
     let name = strip_name(app.project(), s);
     if let Some((r, text)) = app.console.renaming.as_mut()
         && *r == s
@@ -4080,7 +4080,7 @@ mod tests {
 
     #[test]
     fn console_commands_change_the_view() {
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.load_demo();
         let audio = app
             .project()
@@ -4125,7 +4125,7 @@ mod tests {
     /// track going to the bus before it.
     #[test]
     fn the_picked_bus_is_renamed_and_deleted() {
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.load_demo();
         Cmd::InsertAudioBus.run(&mut app);
         Cmd::InsertAudioBus.run(&mut app);
@@ -4156,7 +4156,7 @@ mod tests {
     /// send from after their volume at first), never itself.
     #[test]
     fn busses_send_to_a_bus_on_a_hardware_output() {
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.load_demo();
         Cmd::InsertAudioBus.run(&mut app);
         Cmd::InsertAudioBus.run(&mut app);
@@ -4173,7 +4173,7 @@ mod tests {
     /// bus among the busses; faders of picked channels move together.
     #[test]
     fn channels_move_and_picked_ones_move_together() {
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.load_demo();
         Cmd::InsertAudioBus.run(&mut app);
         Cmd::InsertAudioBus.run(&mut app);
@@ -4187,7 +4187,7 @@ mod tests {
             .collect();
         assert!(audio.len() >= 2, "two audio tracks");
         let (a, b) = (audio[0], audio[1]);
-        let index = |app: &BananaApp, t| app.project().track_index(t).unwrap();
+        let index = |app: &ConsLabApp, t| app.project().track_index(t).unwrap();
         move_channel(&mut app, Of::Track(a), Of::Track(b), true);
         assert_eq!(index(&app, a), index(&app, b) + 1);
         move_channel(&mut app, Of::Track(a), Of::Track(b), false);

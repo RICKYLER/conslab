@@ -1,12 +1,12 @@
 //! How another editor's project files name a VST 3 plug-in, so that
-//! BananaV finds the plug-in installed here when it reads one: a number
+//! ConsLab finds the plug-in installed here when it reads one: a number
 //! made from the plug-in's class, and checks of the plug-in's name and of
 //! its file's name. They are measured: the four fields agree with the
 //! files' for the plug-ins tried.
 
 use serde::{Deserialize, Serialize};
 
-/// A VST 3 effect read from another editor's project whose plug-in BananaV
+/// A VST 3 effect read from another editor's project whose plug-in ConsLab
 /// has not found yet: what that editor knows it by.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct VstWanted {

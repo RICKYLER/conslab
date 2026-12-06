@@ -47,13 +47,13 @@ pub fn register_own() {
             eprintln!("ConsLab's own effects did not load: {e}");
         }
         let pack = bv_ofx::Binary::built_in(
-            bv_banana::BINARY,
-            bv_banana::number_of_plugins,
-            bv_banana::get_plugin,
+            bv_conslab::BINARY,
+            bv_conslab::number_of_plugins,
+            bv_conslab::get_plugin,
             None,
         );
         if let Err(e) = bv_ofx::registry().add_built_in(pack) {
-            eprintln!("Banana Split did not load: {e}");
+            eprintln!("ConsLab Pack did not load: {e}");
         }
     });
 }
@@ -66,18 +66,18 @@ pub use bv_effects::{
 /// The factory presets of ConsLab's own effect `id` (OpenFX has none:
 /// ConsLab lists these with the user's).
 pub fn own_presets(id: &str) -> Vec<Preset> {
-    if bv_banana::is_own(id) {
-        return bv_banana::presets(id);
+    if bv_conslab::is_own(id) {
+        return bv_conslab::presets(id);
     }
     bv_effects::presets(id)
 }
 
-/// The identifiers of Banana Split's plug-ins start with it.
-pub const PACK_PREFIX: &str = bv_banana::ID_PREFIX;
+/// The identifiers of ConsLab Pack's plug-ins start with it.
+pub const PACK_PREFIX: &str = bv_conslab::ID_PREFIX;
 
-/// Whether `info` is one of Banana Split's, ConsLab's own pack.
-pub fn is_banana_split(info: &bv_ofx::PluginInfo) -> bool {
-    bv_banana::is_own(&info.identifier) && info.file == std::path::Path::new(bv_banana::BINARY)
+/// Whether `info` is one of ConsLab Pack's, ConsLab's own pack.
+pub fn is_conslab_pack(info: &bv_ofx::PluginInfo) -> bool {
+    bv_conslab::is_own(&info.identifier) && info.file == std::path::Path::new(bv_conslab::BINARY)
 }
 
 /// The font face Titles & Text draws `family` with for `bold` and
@@ -100,7 +100,7 @@ pub fn interface_fallbacks(first: Cjk) -> Vec<(std::path::PathBuf, u32)> {
 /// found in a folder).
 pub fn is_own(info: &bv_ofx::PluginInfo) -> bool {
     info.identifier.starts_with(OWN_PREFIX)
-        && [bv_effects::BINARY, bv_banana::BINARY]
+        && [bv_effects::BINARY, bv_conslab::BINARY]
             .iter()
             .any(|b| info.file == std::path::Path::new(b))
 }

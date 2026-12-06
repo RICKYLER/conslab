@@ -4,12 +4,12 @@
 
 use std::time::{Duration, Instant};
 
-use super::BananaApp;
+use super::ConsLabApp;
 use crate::egui;
 use crate::i18n::tr;
 use crate::theme;
 
-impl BananaApp {
+impl ConsLabApp {
     /// Options › Preferences › Display set as `look` says, on settings that
     /// are never saved (for screen tests): an interface type ("Dark",
     /// "Medium", "Light", "White"), and any of "tabs at top", "statistics"
@@ -88,7 +88,7 @@ impl BananaApp {
                 let rect = ui.max_rect();
                 let resp = ui.interact(rect, egui::Id::new("dock-strip"), egui::Sense::click());
                 if resp.hovered() {
-                    ui.painter().rect_filled(rect, 0.0, theme::banana_dim());
+                    ui.painter().rect_filled(rect, 0.0, theme::accent_dim());
                 }
                 let show = if above {
                     resp.double_clicked()
@@ -221,12 +221,12 @@ mod tests {
     use egui_kittest::Harness;
     use egui_kittest::kittest::Queryable;
 
-    fn harness(app: BananaApp) -> Harness<'static, BananaApp> {
+    fn harness(app: ConsLabApp) -> Harness<'static, ConsLabApp> {
         Harness::builder()
             .with_size(egui::vec2(1280.0, 800.0))
             .with_step_dt(1.0 / 60.0)
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     crate::apply_theme(ui.ctx());
                     app.frame(ui);
                 },
@@ -246,7 +246,7 @@ mod tests {
     #[test]
     fn the_hidden_docking_area_shows_on_a_double_click_and_hides_when_left() {
         crate::i18n::set_language(crate::i18n::Language::English);
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.settings.prefs.auto_hide_dock = true;
         let mut h = harness(app);
         h.run_steps(4);
@@ -278,13 +278,13 @@ mod tests {
 
     #[test]
     fn the_interface_type_and_the_scale_reach_egui() {
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.settings.prefs.interface = theme::Interface::White;
         app.settings.prefs.high_dpi = false;
         let mut h = Harness::builder()
             .with_size(egui::vec2(1280.0, 800.0))
             .with_pixels_per_point(1.5)
-            .build_ui_state(|ui, app: &mut BananaApp| app.frame(ui), app);
+            .build_ui_state(|ui, app: &mut ConsLabApp| app.frame(ui), app);
         h.run_steps(2);
         let ctx = h.ctx.clone();
         let fill = ctx.global_style().visuals.panel_fill;

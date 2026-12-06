@@ -1,4 +1,4 @@
-//! Unsharp Mask through BananaV's OpenFX host, as any host runs it:
+//! Unsharp Mask through ConsLab's OpenFX host, as any host runs it:
 //! described as VEGAS's (its settings, their sliders over 0–1 with Amount
 //! going past them, its presets) and pictures through it.
 
@@ -21,7 +21,7 @@ fn plugin() -> &'static Arc<Plugin> {
                 bv_effects::get_plugin,
                 None,
             );
-            let (plugins, failures) = bin.plugins().expect("BananaV's effects load");
+            let (plugins, failures) = bin.plugins().expect("ConsLab's effects load");
             assert!(failures.is_empty(), "{failures:?}");
             plugins
         })

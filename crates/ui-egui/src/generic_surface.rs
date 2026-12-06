@@ -15,7 +15,7 @@ use bv_core::Tick;
 use bv_timeline::{TrackId, TrackKind};
 use serde::{Deserialize, Serialize};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::automation::TrackControl;
 use crate::egui::{self, RichText, vec2};
 use crate::i18n::tr;
@@ -350,7 +350,7 @@ impl GenericState {
     }
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// The track channel strip `n` of surface `index` controls now: the
     /// `n`th track of `kind` from its bank.
     pub(crate) fn generic_track(&self, index: usize, n: u8, kind: TrackKind) -> Option<TrackId> {
@@ -378,8 +378,8 @@ impl BananaApp {
         }
         let key = egui::Id::new(("generico", index, c));
         let channels = device.generic.channels.clamp(1, MAX_CHANNELS) as i64;
-        let audio = |app: &BananaApp, n| app.generic_track(index, n, TrackKind::Audio);
-        let video_track = |app: &BananaApp, n| app.generic_track(index, n, TrackKind::Video);
+        let audio = |app: &ConsLabApp, n| app.generic_track(index, n, TrackKind::Audio);
+        let video_track = |app: &ConsLabApp, n| app.generic_track(index, n, TrackKind::Video);
         match c {
             Play => {
                 if !self.is_playing() {
@@ -520,7 +520,7 @@ pub(crate) struct GenericUi {
 /// input sends binds the host command picked.
 pub(crate) fn window(
     ctx: &egui::Context,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     d: &mut ControlDevice,
     inputs: &[String],
     s: &mut GenericUi,
@@ -755,7 +755,7 @@ pub(crate) fn window(
     open
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Options › Preferences › External Control & Automation with a Generic
     /// Control whose first channel's fader and pan and Channel Bank Down
     /// are mapped, its Configure Generic Control open on Audio Channels
@@ -879,7 +879,7 @@ mod tests {
 
     #[test]
     fn a_generic_controller_moves_tracks_and_banks() {
-        let mut app = BananaApp::new(crate::egui::Context::default());
+        let mut app = ConsLabApp::new(crate::egui::Context::default());
         app.load_demo();
         let mut map = GenericMap {
             channels: 1,

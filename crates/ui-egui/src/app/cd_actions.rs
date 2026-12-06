@@ -7,9 +7,9 @@ use bv_core::{Tick, TimeRange};
 use bv_timeline::cd::CD_PAUSE;
 use bv_timeline::{MarkerId, MediaId, TrackKind};
 
-use super::BananaApp;
+use super::ConsLabApp;
 
-impl BananaApp {
+impl ConsLabApp {
     /// Insert › Audio CD Track Region (N): a track over the time selection.
     pub(crate) fn insert_cd_track(&mut self) {
         let Some(r) = self
@@ -401,8 +401,8 @@ mod tests {
 
     #[test]
     fn media_added_as_cd_tracks_leave_two_seconds_between_them() {
-        let mut app = BananaApp::new(egui::Context::default());
-        let tone = |app: &mut BananaApp| {
+        let mut app = ConsLabApp::new(egui::Context::default());
+        let tone = |app: &mut ConsLabApp| {
             let s = app.project().settings;
             app.modify(|p| {
                 p.add_media(bv_timeline::MediaInfo::generated(
@@ -438,13 +438,13 @@ mod tests {
     fn dropped_media_lay_out_as_the_menu_says() {
         use crate::timeline::Arrange;
         let s = Tick::from_seconds;
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.load_demo();
         // Two pictures (color bars, gradient: video only) and a tone.
         let media: Vec<MediaId> = app.project().media.iter().map(|m| m.id).collect();
         let (bars, gradient, tone) = (media[0], media[1], media[3]);
         let at = s(60);
-        let count = |app: &BananaApp| app.project().clips().count();
+        let count = |app: &ConsLabApp| app.project().clips().count();
         let before = count(&app);
         app.add_dropped(
             vec![bars, gradient],
@@ -582,7 +582,7 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("Poster.psd");
         std::fs::write(&path, layered_psd()).unwrap();
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         let ids = app.import_paths(std::slice::from_ref(&path));
         let doc = ids[0];
         let at = Tick::from_seconds(5);

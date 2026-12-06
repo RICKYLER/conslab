@@ -254,7 +254,7 @@ pub enum MediaSource {
     File {
         path: String,
     },
-    /// Mídia gerada pelo próprio BananaV (o "Media Generator" do VEGAS).
+    /// Mídia gerada pelo próprio ConsLab (o "Media Generator" do VEGAS).
     Generated(Generator),
 }
 
@@ -306,7 +306,7 @@ impl Generator {
         }
     }
 
-    /// BananaV's OFX generator drawing what this older built-in one drew,
+    /// ConsLab's OFX generator drawing what this older built-in one drew,
     /// for media `width` pixels wide: Solid Color's color, Color Bars as
     /// Test Pattern's SMPTE bars, Checkerboard's tiles and colors, and
     /// Gradient's two colors across the frame at its angle. `None` for the
@@ -631,7 +631,7 @@ impl NewEvents {
     }
 }
 
-/// The transition an event goes out with, over its fade-out: BananaV's
+/// The transition an event goes out with, over its fade-out: ConsLab's
 /// own `kind`, or a plug-in's drawing it.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct OutTransition {
@@ -682,7 +682,7 @@ pub struct Clip {
     #[serde(default)]
     pub transition: Transition,
     /// The entrance transition drawn by an OFX plug-in instead of
-    /// `transition` (`None`: BananaV's own).
+    /// `transition` (`None`: ConsLab's own).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub transition_fx: Option<Box<PluginFx>>,
     /// The transition's plug-in switched off (its button's check box in the
@@ -1362,7 +1362,7 @@ impl CompositeMode {
 
     /// The mode nearest a Photoshop layer's blend mode (its key in the
     /// document: `mul `, `scrn`…): Source Alpha for Normal and for those
-    /// BananaV has no mode like.
+    /// ConsLab has no mode like.
     pub fn from_photoshop(key: [u8; 4]) -> CompositeMode {
         match &key {
             b"mul " => CompositeMode::MultiplyMask,
@@ -2250,7 +2250,7 @@ pub enum DeinterlaceMethod {
     /// the lines around them make (the comb motion leaves), they are made
     /// from those — a blend of Interpolate and keeping both fields, line
     /// by line (`SMART_THRESHOLDS`). VEGAS's runs on the graphics card;
-    /// BananaV's on both.
+    /// ConsLab's on both.
     SmartAdaptive,
 }
 
@@ -2880,7 +2880,7 @@ impl Project {
     }
 
     /// Projects saved before format 2 named a fade-out by its fade-in
-    /// turned around in time; VEGAS, and BananaV since, by how it begins:
+    /// turned around in time; VEGAS, and ConsLab since, by how it begins:
     /// their Fast and Slow swap, so each keeps its shape.
     fn upgrade_fade_outs(&mut self) {
         if self.format_version >= 2 {
@@ -2894,7 +2894,7 @@ impl Project {
         self.format_version = Self::FORMAT_VERSION;
     }
 
-    /// Media an older built-in generator made are drawn by BananaV's OFX
+    /// Media an older built-in generator made are drawn by ConsLab's OFX
     /// generator that does the same ([`Generator::as_plugin`]): its panel,
     /// its presets and its place in a `.veg`. A media named after its
     /// generator takes the new one's name.
@@ -2915,7 +2915,7 @@ impl Project {
         }
     }
 
-    /// Brings the plug-in effects' values an older BananaV saved up to
+    /// Brings the plug-in effects' values an older ConsLab saved up to
     /// date ([`PluginFx::upgrade`]).
     fn upgrade_plugin_fx(&mut self) {
         let frame = (self.settings.width, self.settings.height);

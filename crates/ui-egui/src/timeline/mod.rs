@@ -26,7 +26,7 @@ pub(crate) mod toolbar;
 use bv_core::{TICKS_PER_SECOND, Tick};
 use bv_timeline::{Gesture, Project, TrackId, TrackKind};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::cursors::{self, Cursor};
 use crate::egui::{self, Pos2, Rect, pos2};
 use crate::i18n::tr;
@@ -209,7 +209,7 @@ pub(crate) struct EdgeTrim {
     pub pivot: Tick,
 }
 
-/// The events picked and the events selected (`BananaApp::picked`,
+/// The events picked and the events selected (`ConsLabApp::picked`,
 /// `selection`) when the selection rectangle was first dragged.
 pub(crate) type BoxBase = (
     std::collections::BTreeSet<bv_timeline::ClipId>,
@@ -675,7 +675,7 @@ impl Default for TimelineView {
 impl TimelineView {
     /// The needle whose line is within reach of `x` in the tracks (the
     /// playback position's first, while playing).
-    pub(crate) fn needle_line(&self, app: &BananaApp, l: &Layout, x: f32) -> Option<Needle> {
+    pub(crate) fn needle_line(&self, app: &ConsLabApp, l: &Layout, x: f32) -> Option<Needle> {
         const REACH: f32 = 4.0;
         if let Some(play) = app.playhead
             && (x - self.x_of(l, play)).abs() <= REACH
@@ -688,7 +688,7 @@ impl TimelineView {
     /// The needle whose head on the ruler is under `x`, while playing (two
     /// needles): the playback position's triangle or the edit cursor's
     /// flag.
-    pub(crate) fn needle_head(&self, app: &BananaApp, l: &Layout, x: f32) -> Option<Needle> {
+    pub(crate) fn needle_head(&self, app: &ConsLabApp, l: &Layout, x: f32) -> Option<Needle> {
         let play = app.playhead?;
         if (x - self.x_of(l, play)).abs() <= 7.0 {
             return Some(Needle::Playhead);
@@ -781,7 +781,7 @@ impl TimelineView {
     /// what moves, relative to `t`.
     pub(crate) fn snap(
         &mut self,
-        app: &BananaApp,
+        app: &ConsLabApp,
         project: &Project,
         t: Tick,
         offsets: &[Tick],
@@ -794,7 +794,7 @@ impl TimelineView {
     /// the ruler or in the timeline): with snapping, onto the nearest event
     /// edge, marker, region, time selection edge or the project's end; on a
     /// frame otherwise.
-    pub(crate) fn snap_cursor(&mut self, app: &BananaApp, project: &Project, t: Tick) -> Tick {
+    pub(crate) fn snap_cursor(&mut self, app: &ConsLabApp, project: &Project, t: Tick) -> Tick {
         let end = [(project.duration(), SnapKind::Event)];
         let snapped = self.snap_points(app, project, t, &[Tick::ZERO], &[], &end, false);
         if self.snap_line.is_some() {
@@ -809,7 +809,7 @@ impl TimelineView {
     /// edges while its edge is dragged, where a dragged event was).
     pub(crate) fn snap_with(
         &mut self,
-        app: &BananaApp,
+        app: &ConsLabApp,
         project: &Project,
         t: Tick,
         offsets: &[Tick],
@@ -826,7 +826,7 @@ impl TimelineView {
     #[allow(clippy::too_many_arguments)]
     fn snap_points(
         &mut self,
-        app: &BananaApp,
+        app: &ConsLabApp,
         project: &Project,
         t: Tick,
         offsets: &[Tick],
@@ -1126,7 +1126,7 @@ impl TimelineView {
     /// (VEGAS's TrackList context) and selects that track; a press in the
     /// timeline gives them back to the track view and selects the track
     /// under the pointer.
-    fn track_focus(&mut self, ui: &egui::Ui, app: &mut BananaApp, l: &Layout) {
+    fn track_focus(&mut self, ui: &egui::Ui, app: &mut ConsLabApp, l: &Layout) {
         let Some(p) = ui.input(|i| {
             i.pointer
                 .any_pressed()
@@ -1407,7 +1407,7 @@ impl TimelineView {
     /// The edit cursor a key took out of sight (or to the view's very
     /// edge) comes back into it: the view goes with the cursor, which
     /// stays a little inside the edge it reached, as VEGAS's.
-    fn follow_cursor(&mut self, app: &BananaApp, l: &Layout) {
+    fn follow_cursor(&mut self, app: &ConsLabApp, l: &Layout) {
         if !std::mem::take(&mut self.reveal_cursor) || app.is_playing() || self.drag.is_some() {
             return;
         }
@@ -1421,7 +1421,7 @@ impl TimelineView {
         }
     }
 
-    fn follow_playhead(&mut self, app: &BananaApp, l: &Layout) {
+    fn follow_playhead(&mut self, app: &ConsLabApp, l: &Layout) {
         if !app.is_playing() || self.drag.is_some() {
             return;
         }
@@ -1433,7 +1433,7 @@ impl TimelineView {
         }
     }
 
-    pub(crate) fn ui(&mut self, ui: &mut egui::Ui, app: &mut BananaApp) {
+    pub(crate) fn ui(&mut self, ui: &mut egui::Ui, app: &mut ConsLabApp) {
         let rect = ui.available_rect_before_wrap();
         self.last_rect = rect;
         let w = app.settings.track_list_width;
@@ -1512,7 +1512,7 @@ impl TimelineView {
     /// timeline's top to its bottom as VEGAS's: dragged, the list's width
     /// (its buttons give way as it narrows); double-clicked, the full width
     /// or only the color bars, in turn. Its pointer is the splitter's ↔.
-    fn list_border(&mut self, ui: &egui::Ui, app: &mut BananaApp, l: &Layout) {
+    fn list_border(&mut self, ui: &egui::Ui, app: &mut ConsLabApp, l: &Layout) {
         let edge = Rect::from_min_max(
             pos2(l.headers.right(), l.tc_box.top()),
             pos2(l.lanes.left(), l.rate.bottom()),
@@ -1548,7 +1548,7 @@ impl TimelineView {
     }
 
     /// Mostra o menu "⋯" do clipe, se estiver aberto.
-    fn more_menu_ui(&mut self, ui: &egui::Ui, app: &mut BananaApp) {
+    fn more_menu_ui(&mut self, ui: &egui::Ui, app: &mut ConsLabApp) {
         let Some(menu) = self.more_menu else { return };
         // O menu edita o estado da timeline (cabeçalhos, informações): usa a
         // cópia de `self` que está fora do app durante este quadro.
@@ -1578,7 +1578,7 @@ impl TimelineView {
 
     /// The edit cursor and, while playing, the playback position: two
     /// needles, like VEGAS. The edit cursor stays where it was clicked.
-    fn paint_cursor(&self, ui: &egui::Ui, app: &BananaApp, l: &Layout) {
+    fn paint_cursor(&self, ui: &egui::Ui, app: &ConsLabApp, l: &Layout) {
         let painter = ui.painter();
         let top = l.ruler.top();
         let visible = |x: f32| x >= l.lanes.left() && x <= l.lanes.right();
@@ -1588,11 +1588,11 @@ impl TimelineView {
             if visible(x) {
                 painter.line_segment(
                     [pos2(x, top), pos2(x, l.lanes.bottom())],
-                    egui::Stroke::new(1.5, theme::banana()),
+                    egui::Stroke::new(1.5, theme::accent()),
                 );
                 painter.add(egui::Shape::convex_polygon(
                     vec![pos2(x, top), pos2(x + 9.0, top + 4.0), pos2(x, top + 8.0)],
-                    theme::banana(),
+                    theme::accent(),
                     egui::Stroke::NONE,
                 ));
             }
@@ -1643,7 +1643,7 @@ fn paint_needle_head(painter: &egui::Painter, l: &Layout, x: f32, color: egui::C
     ));
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Where `seconds` is, in the middle of the row of the project's track
     /// `track` (the timeline as last drawn), for screen tests.
     pub fn timeline_spot_for_review(&self, track: usize, seconds: f64) -> Option<Pos2> {
@@ -1796,7 +1796,7 @@ mod tests {
     use egui_kittest::Harness;
 
     /// ConsLab's pointer the last frame asked for (`None`: the system's).
-    fn shown(h: &Harness<'_, BananaApp>) -> Option<Cursor> {
+    fn shown(h: &Harness<'_, ConsLabApp>) -> Option<Cursor> {
         let img = h.output().platform_output.cursor_image.clone()?;
         Cursor::ALL
             .into_iter()
@@ -1804,13 +1804,13 @@ mod tests {
     }
 
     /// The pointer over `at`.
-    fn over(h: &mut Harness<'_, BananaApp>, at: Pos2) -> Option<Cursor> {
+    fn over(h: &mut Harness<'_, ConsLabApp>, at: Pos2) -> Option<Cursor> {
         h.event(Event::PointerMoved(at));
         h.run_steps(2);
         shown(h)
     }
 
-    fn button(h: &mut Harness<'_, BananaApp>, at: Pos2, pressed: bool) {
+    fn button(h: &mut Harness<'_, ConsLabApp>, at: Pos2, pressed: bool) {
         h.event(Event::PointerButton {
             pos: at,
             button: PointerButton::Primary,
@@ -1822,7 +1822,7 @@ mod tests {
 
     /// A drag from `from` by `by`, a few steps at a time: the pointer on
     /// the way, at its end.
-    fn drag(h: &mut Harness<'_, BananaApp>, from: Pos2, by: egui::Vec2) -> Option<Cursor> {
+    fn drag(h: &mut Harness<'_, ConsLabApp>, from: Pos2, by: egui::Vec2) -> Option<Cursor> {
         over(h, from);
         button(h, from, true);
         let mut at = from;
@@ -1869,7 +1869,7 @@ mod tests {
     #[test]
     fn the_zones_point_as_vegas_does() {
         crate::i18n::set_language(crate::i18n::Language::English);
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.welcome_for_review("closed");
         app.load_demo();
         let s = Tick::from_seconds;
@@ -1882,14 +1882,14 @@ mod tests {
             .with_size(vec2(1600.0, 960.0))
             .with_step_dt(1.0 / 60.0)
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     crate::apply_theme(ui.ctx());
                     app.frame(ui);
                 },
                 app,
             );
         h.run_steps(4);
-        let layout = |h: &Harness<'_, BananaApp>| {
+        let layout = |h: &Harness<'_, ConsLabApp>| {
             let view = &h.state().timeline;
             view.layout(view.last_rect, h.state().project())
         };
@@ -1966,10 +1966,10 @@ mod zoom_cost_tests {
     #[test]
     fn zoomed_in_waveforms_cost_a_shape_an_event() {
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx.clone());
+        let mut app = ConsLabApp::new(ctx.clone());
         app.welcome_for_review("closed");
         app.load_demo();
-        let shapes = |app: &mut BananaApp| {
+        let shapes = |app: &mut ConsLabApp| {
             let mut n = 0;
             for _ in 0..4 {
                 let raw = egui::RawInput {

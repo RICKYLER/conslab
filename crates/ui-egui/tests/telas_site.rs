@@ -8,11 +8,11 @@
 use std::path::PathBuf;
 use std::time::Duration;
 
-use bv_ui_egui::{BananaApp, Language, apply_theme, egui, set_language};
+use bv_ui_egui::{ConsLabApp, Language, apply_theme, egui, set_language};
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;
 
-fn settle(h: &mut Harness<'_, BananaApp>) {
+fn settle(h: &mut Harness<'_, ConsLabApp>) {
     // The preview, thumbnails and waveforms arrive from other threads.
     for _ in 0..40 {
         h.step();
@@ -20,7 +20,7 @@ fn settle(h: &mut Harness<'_, BananaApp>) {
     }
 }
 
-fn snap(h: &mut Harness<'_, BananaApp>, name: &str) {
+fn snap(h: &mut Harness<'_, ConsLabApp>, name: &str) {
     settle(h);
     let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../target/telas");
     std::fs::create_dir_all(&dir).expect("output folder");
@@ -31,8 +31,8 @@ fn snap(h: &mut Harness<'_, BananaApp>, name: &str) {
 
 /// The demo project in English, the welcome screen closed, never the
 /// user's filter packages.
-fn demo() -> BananaApp {
-    let mut app = BananaApp::new(egui::Context::default());
+fn demo() -> ConsLabApp {
+    let mut app = ConsLabApp::new(egui::Context::default());
     set_language(Language::English);
     app.welcome_for_review("closed");
     app.fx_packages_for_review();
@@ -40,13 +40,13 @@ fn demo() -> BananaApp {
     app
 }
 
-fn harness(app: BananaApp) -> Harness<'static, BananaApp> {
+fn harness(app: ConsLabApp) -> Harness<'static, ConsLabApp> {
     Harness::builder()
         .with_size(egui::vec2(1920.0, 1080.0))
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -55,14 +55,14 @@ fn harness(app: BananaApp) -> Harness<'static, BananaApp> {
 }
 
 /// The pointer on the widget named `label` (a preset: only it plays).
-fn hover(h: &mut Harness<'_, BananaApp>, label: &str) {
+fn hover(h: &mut Harness<'_, ConsLabApp>, label: &str) {
     let at = h.get_by_label(label).rect().center();
     h.event(egui::Event::PointerMoved(at));
     h.step();
 }
 
 /// A chooser's plug-in picked, the pointer on one of its presets.
-fn chooser(h: &mut Harness<'_, BananaApp>, window: &str, plugin: &str, preset: &str) {
+fn chooser(h: &mut Harness<'_, ConsLabApp>, window: &str, plugin: &str, preset: &str) {
     h.state_mut().show_tab_named(window);
     settle(h);
     h.get_by_label(plugin).click();

@@ -20,7 +20,7 @@ use crate::model::Project;
 /// What of an effect is automated: its bypass (`None`) or a parameter.
 pub type Automated = Option<u32>;
 
-/// Whether the FX Automation Chooser offers `e`: BananaV's own audio
+/// Whether the FX Automation Chooser offers `e`: ConsLab's own audio
 /// effects and VST 3 effects.
 pub fn automatable(e: &Effect) -> bool {
     e.kind.is_audio() && e.plugin.is_none() && (e.vst.is_some() || !e.kind.params().is_empty())

@@ -28,7 +28,7 @@ use crate::{Preset, PresetValue};
 
 pub(crate) const ID: &CStr = c"org.bananav.Mirror";
 
-/// The parameters (BananaV's earlier Mirror's names, so its projects
+/// The parameters (ConsLab's earlier Mirror's names, so its projects
 /// open).
 const ANGLE: &CStr = c"angle";
 const CENTER: &CStr = c"center";

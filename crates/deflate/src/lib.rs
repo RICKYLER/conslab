@@ -77,7 +77,7 @@ mod tests {
             (seed >> 16) as u8
         };
         let random: Vec<u8> = (0..70_000).map(|_| rnd()).collect();
-        let text = "O BananaV comprime e descomprime este texto repetido. "
+        let text = "O ConsLab comprime e descomprime este texto repetido. "
             .repeat(500)
             .into_bytes();
         let runs: Vec<u8> = (0..100_000).map(|i| (i / 1000) as u8).collect();
@@ -155,7 +155,7 @@ mod tests {
             0x72, 0x52, 0x74, 0x14, 0x4a, 0x32, 0x32, 0x8b, 0x15, 0x80, 0xc8, 0x29, 0x31, 0x0f,
             0x08, 0xc3, 0x14, 0x33, 0x68, 0xaa, 0x1c, 0x00, 0x22, 0x60, 0x32, 0x71,
         ];
-        let expected = b"hello hello hello hello world, this is BananaV!".repeat(3);
+        let expected = b"hello hello hello hello world, this is ConsLab!".repeat(3);
         assert_eq!(zlib_decompress(&fixed).unwrap(), expected);
         let words = include_bytes!("../testdata/palavras.zz");
         assert_eq!(

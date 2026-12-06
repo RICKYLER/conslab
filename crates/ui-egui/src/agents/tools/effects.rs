@@ -16,7 +16,7 @@ use serde_json::{Map, Value, json};
 use super::timeline::{KEYFRAME_CURVES, key_curve, key_curve_name};
 use super::{Args, Kind, Tool, arg, choice, clip_of, event_json, media_of, secs, track_at};
 use crate::agents::{Outcome, Output};
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::fx_window::FxTarget;
 use crate::i18n::tr;
 use crate::ofx::FxPlace;
@@ -53,7 +53,7 @@ fn kind_of_effect(e: &Effect) -> &'static str {
 }
 
 /// The chain a tool's arguments name, and whether it is a sound's.
-fn target(app: &BananaApp, a: &Args<'_>) -> Result<FxTarget, String> {
+fn target(app: &ConsLabApp, a: &Args<'_>) -> Result<FxTarget, String> {
     let p = app.project();
     let output = a.bool_or("output", false)?;
     let master = a.bool_or("master", false)?;
@@ -133,7 +133,7 @@ fn target_args(index: bool) -> Map<String, Value> {
     m
 }
 
-fn chain_of(app: &BananaApp, t: FxTarget) -> Result<Vec<Effect>, String> {
+fn chain_of(app: &ConsLabApp, t: FxTarget) -> Result<Vec<Effect>, String> {
     t.chain(app.project())
         .ok_or_else(|| tr("That has no effects chain.").to_string())
 }
@@ -569,7 +569,7 @@ fn effect_json(p: &Project, t: FxTarget, index: usize, e: &Effect, at: Tick) -> 
 /// What effects there are: video (OFX filters and ConsLab's built-in
 /// one), audio (ConsLab's own and the VST plug-ins found), transitions and
 /// generators.
-fn available(app: &BananaApp, kind: Option<&str>, search: Option<&str>) -> Vec<Value> {
+fn available(app: &ConsLabApp, kind: Option<&str>, search: Option<&str>) -> Vec<Value> {
     let wanted = |k: &str| kind.is_none_or(|w| w == k);
     let fits = |s: &[&str]| {
         search.is_none_or(|q| {
@@ -623,7 +623,7 @@ fn available(app: &BananaApp, kind: Option<&str>, search: Option<&str>) -> Vec<V
 
 /// The VST effects found (the search goes on in the background the first
 /// time), less those left out or turned off in the preferences.
-fn vst_found(app: &BananaApp) -> Vec<crate::vst::VstPlugin> {
+fn vst_found(app: &ConsLabApp) -> Vec<crate::vst::VstPlugin> {
     let prefs = &app.settings.prefs;
     crate::vst::plugins(&prefs.vst_folders, false, None)
         .plugins
@@ -638,7 +638,7 @@ fn vst_found(app: &BananaApp) -> Vec<crate::vst::VstPlugin> {
 }
 
 /// A new effect of `id` for a chain of sound (`audio`) or picture.
-fn new_effect(app: &BananaApp, id: &str, audio: bool) -> Result<Effect, String> {
+fn new_effect(app: &ConsLabApp, id: &str, audio: bool) -> Result<Effect, String> {
     let wrong = || {
         if audio {
             trf!(
@@ -698,13 +698,13 @@ fn new_effect(app: &BananaApp, id: &str, audio: bool) -> Result<Effect, String> 
     Ok(crate::ofx::new_effect(&info))
 }
 
-fn list_available_effects(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
+fn list_available_effects(app: &mut ConsLabApp, a: &Args<'_>) -> Outcome {
     let kind = a.opt_str("kind")?;
     let search = a.opt_str("search")?;
     done(json!({"effects": available(app, kind, search)}))
 }
 
-fn list_effects(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
+fn list_effects(app: &mut ConsLabApp, a: &Args<'_>) -> Outcome {
     let t = target(app, a)?;
     let chain = chain_of(app, t)?;
     let p = app.project();
@@ -739,7 +739,7 @@ fn index_in(chain: &[Effect], a: &Args<'_>) -> Result<usize, String> {
     Ok(i)
 }
 
-fn add_effect(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
+fn add_effect(app: &mut ConsLabApp, a: &Args<'_>) -> Outcome {
     let t = target(app, a)?;
     if matches!(t, FxTarget::Transition(..)) {
         return Err(tr("A transition's effect is set with set_transition.").into());
@@ -778,7 +778,7 @@ fn add_effect(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
     done(effect_json(p, t, at, &chain[at], app.cursor))
 }
 
-fn remove_effect(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
+fn remove_effect(app: &mut ConsLabApp, a: &Args<'_>) -> Outcome {
     let t = target(app, a)?;
     if matches!(t, FxTarget::Transition(..)) {
         return Err(tr("A transition is taken away with set_transition and \"remove\".").into());
@@ -810,7 +810,7 @@ fn remove_effect(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
     done(json!({"removed": true, "effects": chain_of(app, t)?.len()}))
 }
 
-fn get_effect(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
+fn get_effect(app: &mut ConsLabApp, a: &Args<'_>) -> Outcome {
     let t = target(app, a)?;
     let chain = chain_of(app, t)?;
     let i = index_in(&chain, a)?;
@@ -894,7 +894,7 @@ fn set_plugin_values(
     Ok(())
 }
 
-fn set_effect(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
+fn set_effect(app: &mut ConsLabApp, a: &Args<'_>) -> Outcome {
     let t = target(app, a)?;
     let mut chain = chain_of(app, t)?;
     let i = index_in(&chain, a)?;
@@ -947,7 +947,7 @@ fn set_effect(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
     done(effect_json(app.project(), t, i, &chain[i], when))
 }
 
-fn set_transition(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
+fn set_transition(app: &mut ConsLabApp, a: &Args<'_>) -> Outcome {
     let c = clip_of(app.project(), a.u64("event")?)?;
     let id = c.id;
     let out = match a.opt_str("side")?.unwrap_or("in") {
@@ -1003,7 +1003,7 @@ fn set_transition(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
     done(event_json_of(app, id))
 }
 
-fn event_json_of(app: &BananaApp, id: ClipId) -> Value {
+fn event_json_of(app: &ConsLabApp, id: ClipId) -> Value {
     let p = app.project();
     match p.find_clip(id) {
         Some((t, _)) => {
@@ -1038,7 +1038,7 @@ fn generator_of(p: &Project, id: ClipId) -> Result<(bv_timeline::MediaId, Plugin
     }
 }
 
-fn add_generated_media(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
+fn add_generated_media(app: &mut ConsLabApp, a: &Args<'_>) -> Outcome {
     let id = a.str("generator")?;
     let info = bv_ofx::registry()
         .info(id)
@@ -1098,7 +1098,7 @@ fn add_generated_media(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
     done(json!({"events": ids.iter().map(|&id| event_json_of(app, id)).collect::<Vec<_>>()}))
 }
 
-fn get_generated_media(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
+fn get_generated_media(app: &mut ConsLabApp, a: &Args<'_>) -> Outcome {
     let c = clip_of(app.project(), a.u64("event")?)?.id;
     let (media, fx) = generator_of(app.project(), c)?;
     let at = a.opt_time("at")?.unwrap_or(app.cursor);
@@ -1117,7 +1117,7 @@ fn get_generated_media(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
     done(json!({"media": media.0, "generator": fx.id, "name": fx.name, "parameters": params}))
 }
 
-fn set_generated_media(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
+fn set_generated_media(app: &mut ConsLabApp, a: &Args<'_>) -> Outcome {
     let c = clip_of(app.project(), a.u64("event")?)?.id;
     let (media, mut fx) = generator_of(app.project(), c)?;
     let values = a

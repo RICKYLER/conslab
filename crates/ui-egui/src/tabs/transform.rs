@@ -29,7 +29,7 @@ use bv_core::Tick;
 use bv_timeline::pancrop::PanCropKey;
 use bv_timeline::{ChannelMap, Clip, ClipId, FadeCurve, KeyCurve, TrackKind};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{
     self, Align, Align2, Color32, FontId, Layout, Pos2, Rect, RichText, Sense, Shape, Stroke, Ui,
     pos2, vec2,
@@ -90,7 +90,7 @@ enum Lane {
 type Rows = Vec<(Lane, Rect)>;
 
 /// The window.
-pub(crate) fn ui(ui: &mut Ui, app: &mut BananaApp) {
+pub(crate) fn ui(ui: &mut Ui, app: &mut ConsLabApp) {
     let Some(clip) = transform_ui::target(app) else {
         ui.add_space(8.0);
         crate::tabs::hint(
@@ -109,7 +109,7 @@ pub(crate) fn ui(ui: &mut Ui, app: &mut BananaApp) {
 
 /// The event's name and track, the Transform mode's button, Open Pan/Crop
 /// and the strip's switch.
-fn header(ui: &mut Ui, app: &mut BananaApp, clip: ClipId) {
+fn header(ui: &mut Ui, app: &mut ConsLabApp, clip: ClipId) {
     let p = app.project();
     let name = p
         .clip(clip)
@@ -145,7 +145,7 @@ fn header(ui: &mut Ui, app: &mut BananaApp, clip: ClipId) {
     });
 }
 
-fn body(ui: &mut Ui, app: &mut BananaApp, clip: ClipId) {
+fn body(ui: &mut Ui, app: &mut ConsLabApp, clip: ClipId) {
     let full = ui.available_width();
     let strip_w = if app.transform_panel.strip && full >= 440.0 {
         (full * 0.42).clamp(140.0, 720.0)
@@ -171,7 +171,7 @@ fn body(ui: &mut Ui, app: &mut BananaApp, clip: ClipId) {
     });
 }
 
-fn properties(ui: &mut Ui, app: &mut BananaApp, clip: ClipId, rows: &mut Rows) {
+fn properties(ui: &mut Ui, app: &mut ConsLabApp, clip: ClipId, rows: &mut Rows) {
     if section(ui, app, "video", tr("Video"), rows) {
         motion(ui, app, clip, rows);
         opacity(ui, app, clip, rows);
@@ -187,7 +187,7 @@ fn properties(ui: &mut Ui, app: &mut BananaApp, clip: ClipId, rows: &mut Rows) {
 }
 
 /// The audio event of `clip`'s group at the cursor.
-fn audio_of(app: &BananaApp, clip: ClipId) -> Option<ClipId> {
+fn audio_of(app: &ConsLabApp, clip: ClipId) -> Option<ClipId> {
     let p = app.project();
     let t = app.display_time();
     p.group_members(clip).into_iter().find(|&m| {
@@ -207,7 +207,7 @@ fn audio_of(app: &BananaApp, clip: ClipId) -> Option<ClipId> {
 /// A section's header (Video, Audio): open or folded; whether it is open.
 fn section(
     ui: &mut Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     key: &'static str,
     title: &str,
     rows: &mut Rows,
@@ -236,7 +236,7 @@ fn section(
     open
 }
 
-fn toggle_fold(app: &mut BananaApp, key: &'static str) {
+fn toggle_fold(app: &mut ConsLabApp, key: &'static str) {
     let closed = &mut app.transform_panel.closed;
     if !closed.remove(key) {
         closed.insert(key);
@@ -266,12 +266,12 @@ fn caret(p: &egui::Painter, c: Pos2, folded: bool, color: Color32) {
 /// and name, then what `tools` adds at its right end; whether it is open.
 fn effect(
     ui: &mut Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     key: &'static str,
     title: &str,
     lane: Lane,
     rows: &mut Rows,
-    tools: impl FnOnce(&mut Ui, &mut BananaApp),
+    tools: impl FnOnce(&mut Ui, &mut ConsLabApp),
 ) -> bool {
     let open = !app.transform_panel.closed.contains(key);
     let r = ui.horizontal(|ui| {
@@ -439,7 +439,7 @@ fn fade_curves() -> [(FadeCurve, &'static str); 5] {
 
 /// The keyframes' buttons: the one before, the diamond (adds the one at
 /// the cursor, or takes it away), the one after.
-fn key_buttons(ui: &mut Ui, app: &mut BananaApp, clip: &Clip, at: Option<Tick>) {
+fn key_buttons(ui: &mut Ui, app: &mut ConsLabApp, clip: &Clip, at: Option<Tick>) {
     let offset = (app.display_time() - clip.start).clamp(Tick::ZERO, clip.duration);
     let keys = &clip.pan_crop.keys;
     let animated = keys.len() > 1;
@@ -556,7 +556,7 @@ fn diamond(p: &egui::Painter, c: Pos2, r: f32, fill: Color32, line: Color32) {
 
 /// The stopwatch: animates the box (on: keyframes) or holds the framing at
 /// the cursor all along.
-fn stopwatch(ui: &mut Ui, app: &mut BananaApp, clip: &Clip) {
+fn stopwatch(ui: &mut Ui, app: &mut ConsLabApp, clip: &Clip) {
     let animated = clip.pan_crop.keys.len() > 1;
     let (rect, resp) = ui.allocate_exact_size(vec2(18.0, ROW), Sense::click());
     let resp = resp.on_hover_text(tr(
@@ -626,7 +626,7 @@ fn stopwatch(ui: &mut Ui, app: &mut BananaApp, clip: &Clip) {
     });
 }
 
-fn motion(ui: &mut Ui, app: &mut BananaApp, id: ClipId, rows: &mut Rows) {
+fn motion(ui: &mut Ui, app: &mut ConsLabApp, id: ClipId, rows: &mut Rows) {
     let Some(clip) = app.project().clip(id).cloned() else {
         return;
     };
@@ -818,7 +818,7 @@ fn motion(ui: &mut Ui, app: &mut BananaApp, id: ClipId, rows: &mut Rows) {
 
 /// The Pan/Crop window's own numbers: the box's Width, Height and Center
 /// (the media's pixels), and where it turns (the Anchor Point).
-fn pan_crop_box(ui: &mut Ui, app: &mut BananaApp, clip: &Clip, at: Tick, rows: &mut Rows) {
+fn pan_crop_box(ui: &mut Ui, app: &mut ConsLabApp, clip: &Clip, at: Tick, rows: &mut Rows) {
     let id = clip.id;
     let Some(key0) = app.project().clip_box_at(id, app.display_time()) else {
         return;
@@ -902,7 +902,7 @@ fn pan_crop_box(ui: &mut Ui, app: &mut BananaApp, clip: &Clip, at: Tick, rows: &
 
 /// The keyframe's interpolation: the curve and smoothness of the keyframe
 /// at the cursor or the one before it.
-fn interpolation(ui: &mut Ui, app: &mut BananaApp, clip: &Clip, offset: Tick, rows: &mut Rows) {
+fn interpolation(ui: &mut Ui, app: &mut ConsLabApp, clip: &Clip, offset: Tick, rows: &mut Rows) {
     let keys = &clip.pan_crop.keys;
     if keys.len() < 2 {
         return;
@@ -952,7 +952,7 @@ fn interpolation(ui: &mut Ui, app: &mut BananaApp, clip: &Clip, offset: Tick, ro
 }
 
 /// The Pan/Crop's source settings and Reduce Interlace Flicker.
-fn source(ui: &mut Ui, app: &mut BananaApp, clip: &Clip, rows: &mut Rows) {
+fn source(ui: &mut Ui, app: &mut ConsLabApp, clip: &Clip, rows: &mut Rows) {
     let id = clip.id;
     let (mut keep, mut fill, mut flicker) = (
         clip.pan_crop.keep_aspect,
@@ -1003,7 +1003,7 @@ fn source(ui: &mut Ui, app: &mut BananaApp, clip: &Clip, rows: &mut Rows) {
 
 // ---- Opacity and Time -----------------------------------------------------
 
-fn opacity(ui: &mut Ui, app: &mut BananaApp, id: ClipId, rows: &mut Rows) {
+fn opacity(ui: &mut Ui, app: &mut ConsLabApp, id: ClipId, rows: &mut Rows) {
     let Some(clip) = app.project().clip(id).cloned() else {
         return;
     };
@@ -1056,7 +1056,7 @@ fn opacity(ui: &mut Ui, app: &mut BananaApp, id: ClipId, rows: &mut Rows) {
 }
 
 /// An event's fades: their lengths (seconds) and curves.
-fn fades(ui: &mut Ui, app: &mut BananaApp, clip: &Clip, lane: Lane, rows: &mut Rows) {
+fn fades(ui: &mut Ui, app: &mut ConsLabApp, clip: &Clip, lane: Lane, rows: &mut Rows) {
     let id = clip.id;
     let max = clip.duration.as_seconds_f64();
     for (out, name, curve_name) in [
@@ -1111,7 +1111,7 @@ fn fades(ui: &mut Ui, app: &mut BananaApp, clip: &Clip, lane: Lane, rows: &mut R
     }
 }
 
-fn time(ui: &mut Ui, app: &mut BananaApp, id: ClipId, rows: &mut Rows) {
+fn time(ui: &mut Ui, app: &mut ConsLabApp, id: ClipId, rows: &mut Rows) {
     let Some(clip) = app.project().clip(id).cloned() else {
         return;
     };
@@ -1181,7 +1181,7 @@ fn time(ui: &mut Ui, app: &mut BananaApp, id: ClipId, rows: &mut Rows) {
 
 // ---- Audio ----------------------------------------------------------------
 
-fn volume(ui: &mut Ui, app: &mut BananaApp, id: ClipId, rows: &mut Rows) {
+fn volume(ui: &mut Ui, app: &mut ConsLabApp, id: ClipId, rows: &mut Rows) {
     let Some(clip) = app.project().clip(id).cloned() else {
         return;
     };
@@ -1252,7 +1252,7 @@ fn volume(ui: &mut Ui, app: &mut BananaApp, id: ClipId, rows: &mut Rows) {
     fades(ui, app, &clip, Lane::Plain, rows);
 }
 
-fn channels(ui: &mut Ui, app: &mut BananaApp, id: ClipId, rows: &mut Rows) {
+fn channels(ui: &mut Ui, app: &mut ConsLabApp, id: ClipId, rows: &mut Rows) {
     let Some(clip) = app.project().clip(id).cloned() else {
         return;
     };
@@ -1297,7 +1297,7 @@ fn channels(ui: &mut Ui, app: &mut BananaApp, id: ClipId, rows: &mut Rows) {
     }
 }
 
-fn pitch(ui: &mut Ui, app: &mut BananaApp, id: ClipId, rows: &mut Rows) {
+fn pitch(ui: &mut Ui, app: &mut ConsLabApp, id: ClipId, rows: &mut Rows) {
     let Some(clip) = app.project().clip(id).cloned() else {
         return;
     };
@@ -1354,7 +1354,7 @@ fn pitch(ui: &mut Ui, app: &mut BananaApp, id: ClipId, rows: &mut Rows) {
 /// the Opacity's.
 fn strip(
     ui: &mut Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     id: ClipId,
     width: f32,
     top: f32,
@@ -1545,8 +1545,8 @@ mod tests {
     use super::*;
 
     /// The demo's gradient event at the cursor, selected.
-    fn app() -> (BananaApp, ClipId) {
-        let mut app = BananaApp::new(egui::Context::default());
+    fn app() -> (ConsLabApp, ClipId) {
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.load_demo();
         let id = transform_ui::target(&app).expect("an event at the cursor");
         (app, id)

@@ -1,4 +1,4 @@
-//! BananaV's audio effects that follow VEGAS's (their parameters and
+//! ConsLab's audio effects that follow VEGAS's (their parameters and
 //! presets are `bv_timeline::audio_fx`'s): each one a state that takes its
 //! values while it plays and processes blocks in place.
 //!

@@ -1,4 +1,4 @@
-//! Levels through BananaV's OpenFX host, as any host runs it: described
+//! Levels through ConsLab's OpenFX host, as any host runs it: described
 //! as VEGAS's, rendered on one channel and on alpha, and its presets.
 
 use std::sync::{Arc, OnceLock};
@@ -19,7 +19,7 @@ fn plugin() -> &'static Arc<Plugin> {
                 bv_effects::get_plugin,
                 None,
             );
-            let (plugins, failures) = bin.plugins().expect("BananaV's effects load");
+            let (plugins, failures) = bin.plugins().expect("ConsLab's effects load");
             assert!(failures.is_empty(), "{failures:?}");
             plugins
         })

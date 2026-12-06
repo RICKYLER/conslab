@@ -1,4 +1,4 @@
-//! BananaV's own effects drawn on the card: the plug-ins' math as kernels
+//! ConsLab's own effects drawn on the card: the plug-ins' math as kernels
 //! (`shaders/own_*.wgsl`), from what `bv_effects::accel` works out of the
 //! values their instances have at the frame's time — the picture stays on
 //! the card. Others' plug-ins run on the processor.
@@ -13,7 +13,7 @@ use super::{Compositor, Img};
 use crate::kernels::{Grid, K, Params};
 
 impl Compositor {
-    /// Draws `call` on the card when it is one of BananaV's own effects
+    /// Draws `call` on the card when it is one of ConsLab's own effects
     /// (whether it did).
     pub(super) fn own_effect(
         &mut self,
@@ -39,7 +39,7 @@ impl Compositor {
         if !call.fx.id.starts_with(bv_effects::ID_PREFIX) {
             return false;
         }
-        if bv_banana::is_own(&call.fx.id) {
+        if bv_conslab::is_own(&call.fx.id) {
             return self.banana_effect(enc, plugins, call, img);
         }
         let Some(values) = plugins.0.values_at(call) else {
@@ -204,7 +204,7 @@ impl Compositor {
         }
     }
 
-    /// The picture one of BananaV's own generators draws for `m`, drawn
+    /// The picture one of ConsLab's own generators draws for `m`, drawn
     /// here at the size and time the processor would draw it (`None`:
     /// another maker's generator, or one the processor draws).
     pub(super) fn own_generator(
@@ -218,7 +218,7 @@ impl Compositor {
         if !fx.id.starts_with(bv_effects::ID_PREFIX) {
             return None;
         }
-        if bv_banana::is_own(&fx.id) {
+        if bv_conslab::is_own(&fx.id) {
             return self.banana_generator(enc, m);
         }
         let video = m.info.video.as_ref()?;
@@ -283,7 +283,7 @@ impl Compositor {
         Some(img)
     }
 
-    /// Draws `call` on the card when it is one of BananaV's own
+    /// Draws `call` on the card when it is one of ConsLab's own
     /// transitions with a kernel (`None`: the plug-in draws it on the
     /// processor), from `from` to `to` at `progress`.
     pub(super) fn own_transition(
@@ -297,7 +297,7 @@ impl Compositor {
         if !call.fx.id.starts_with(bv_effects::ID_PREFIX) {
             return None;
         }
-        if bv_banana::is_own(&call.fx.id) {
+        if bv_conslab::is_own(&call.fx.id) {
             return self.banana_transition(enc, plugins, call, (from, to), progress);
         }
         let values: Vec<(String, accel::Value)> = plugins
@@ -541,7 +541,7 @@ impl Compositor {
     }
 
     /// Draws a Custom compositing mode's `call` on the card when it is one
-    /// of BananaV's own compositors (`None`: the processor draws it):
+    /// of ConsLab's own compositors (`None`: the processor draws it):
     /// `under` as `top` guides it, the two swapped by Flip Input Surfaces.
     pub(super) fn own_compositor(
         &mut self,

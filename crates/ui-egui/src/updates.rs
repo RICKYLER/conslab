@@ -15,7 +15,7 @@ use std::sync::{Arc, Mutex};
 
 use serde::Deserialize;
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, RichText, vec2};
 use crate::i18n::tr;
 
@@ -535,7 +535,7 @@ impl UpdateDialog {
     }
 
     /// Draws the window; `false` once it is closed.
-    pub fn show(&mut self, ctx: &egui::Context, app: &mut BananaApp) -> bool {
+    pub fn show(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) -> bool {
         self.poll();
         let busy = matches!(self.state, State::Checking(_) | State::Downloading { .. });
         if busy {
@@ -705,7 +705,7 @@ pub(crate) fn run_installer(setup: &Path) {
     let _ = cmd.spawn();
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Help › Check for Software Updates… (`manual`), and the check as
     /// ConsLab starts.
     pub(crate) fn check_updates(&mut self, manual: bool) {

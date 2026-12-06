@@ -12,7 +12,7 @@ use bv_core::Tick;
 use bv_timeline::{Generator, MediaInfo, PluginFx};
 
 use super::chooser::{self, Category, Plugin};
-use crate::app::{BananaApp, MediaDrag};
+use crate::app::{ConsLabApp, MediaDrag};
 use crate::egui::{self, Color32, Rect, pos2};
 use crate::icons::{self, Icon};
 use crate::theme;
@@ -228,7 +228,7 @@ fn own_presets(info: &bv_ofx::PluginInfo) -> Vec<(String, Option<Generator>)> {
 
 /// Titles & Text's presets, ConsLab's and the user's, as generators (the
 /// Insert Subtitles dialog's list).
-pub(crate) fn titles_presets_all(app: &BananaApp) -> Vec<(String, Generator)> {
+pub(crate) fn titles_presets_all(app: &ConsLabApp) -> Vec<(String, Generator)> {
     if Kind::TitlesAndText.plugin().is_none() {
         return Vec::new();
     }
@@ -238,11 +238,11 @@ pub(crate) fn titles_presets_all(app: &BananaApp) -> Vec<(String, Generator)> {
         .collect()
 }
 
-/// Banana Split's generators: ConsLab's own pack.
+/// ConsLab Pack's generators: ConsLab's own pack.
 fn banana_split() -> Vec<std::sync::Arc<bv_ofx::PluginInfo>> {
     crate::ofx::generators()
         .into_iter()
-        .filter(|p| bv_engine::plugins::is_banana_split(p))
+        .filter(|p| bv_engine::plugins::is_conslab_pack(p))
         .collect()
 }
 
@@ -258,7 +258,7 @@ fn third_party() -> Vec<std::sync::Arc<bv_ofx::PluginInfo>> {
 /// A kind's presets: ConsLab's (its plug-in's, when loaded), then the
 /// user's (saved in the Video Media Generators window); Solid Color's
 /// Custom Color… last.
-fn all_presets(app: &BananaApp, kind: Kind) -> Vec<(String, Option<Generator>)> {
+fn all_presets(app: &ConsLabApp, kind: Kind) -> Vec<(String, Option<Generator>)> {
     let mut v: Vec<(String, Option<Generator>)> = match kind.plugin() {
         Some(info) => own_presets(&info),
         None => kind
@@ -274,7 +274,7 @@ fn all_presets(app: &BananaApp, kind: Kind) -> Vec<(String, Option<Generator>)> 
 }
 
 /// The presets the user saved for the plug-in `key`.
-fn user_presets(app: &BananaApp, key: &str) -> Vec<(String, Option<Generator>)> {
+fn user_presets(app: &ConsLabApp, key: &str) -> Vec<(String, Option<Generator>)> {
     app.settings
         .generator_presets
         .iter()
@@ -290,7 +290,7 @@ fn plugin_key(id: &str) -> String {
 
 /// An OFX generator's presets: its defaults, the factory's (one of
 /// ConsLab's pack), then the user's.
-fn plugin_presets(app: &BananaApp, fx: &PluginFx) -> Vec<(String, Option<Generator>)> {
+fn plugin_presets(app: &ConsLabApp, fx: &PluginFx) -> Vec<(String, Option<Generator>)> {
     let defaults = PluginFx {
         params: Default::default(),
         ..fx.clone()
@@ -317,7 +317,7 @@ fn plugin_presets(app: &BananaApp, fx: &PluginFx) -> Vec<(String, Option<Generat
 /// A generator's plug-in for the Video Media Generators window: its key,
 /// its name and its presets.
 pub(crate) fn plugin_of(
-    app: &BananaApp,
+    app: &ConsLabApp,
     g: &Generator,
 ) -> (String, String, Vec<(String, Generator)>) {
     let (key, name, presets) = match (g, Kind::of(g)) {
@@ -340,7 +340,7 @@ pub(crate) fn plugin_of(
 /// generator making that kind of media (`video` or sound) with its first
 /// preset, by name; the pack's and other makers' OFX generators at their
 /// defaults.
-pub(crate) fn replacements(app: &BananaApp, video: bool) -> Vec<(String, Generator)> {
+pub(crate) fn replacements(app: &ConsLabApp, video: bool) -> Vec<(String, Generator)> {
     let mut v: Vec<(String, Generator)> = KINDS
         .into_iter()
         .filter(|k| k.ready() && (*k == Kind::TestTone) != video)
@@ -362,7 +362,7 @@ pub(crate) fn replacements(app: &BananaApp, video: bool) -> Vec<(String, Generat
 
 /// A preset's +: the generator added at the cursor (on the selected track
 /// when it takes it), its window open to edit it.
-pub(crate) fn add_and_edit(app: &mut BananaApp, g: &Generator) {
+pub(crate) fn add_and_edit(app: &mut ConsLabApp, g: &Generator) {
     let before: std::collections::HashSet<bv_timeline::ClipId> =
         app.project().clips().map(|(_, c)| c.id).collect();
     let at = app.cursor;
@@ -385,7 +385,7 @@ fn categories() -> [Category; 5] {
         packages: false,
     };
     [
-        c("Banana Split"),
+        c("ConsLab Pack"),
         c(tr("Creative")),
         c(tr("Titles and Text")),
         c(tr("Utility")),
@@ -398,7 +398,7 @@ fn categories() -> [Category; 5] {
     ]
 }
 
-/// The window's index of the Banana Split category.
+/// The window's index of the ConsLab Pack category.
 const BANANA_SPLIT: usize = 0;
 
 /// The window's index of the Third Party category (OFX plug-ins).
@@ -420,7 +420,7 @@ fn animated(fx: &PluginFx) -> bool {
 fn paint_preset(
     painter: &egui::Painter,
     rect: Rect,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     g: Option<&Generator>,
     play: Option<f32>,
 ) {
@@ -487,7 +487,7 @@ fn paint_preset(
     }
 }
 
-pub fn ui(ui: &mut egui::Ui, app: &mut BananaApp) {
+pub fn ui(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     let mut state = std::mem::take(&mut app.choosers.generators);
     state.keys = app.browse.take(crate::dock::Tab::Generators);
     let categories = categories();

@@ -5,7 +5,7 @@
 //! (`recursive_gauss`) — its radius Radius × the frame's longer side, up
 //! and down that over the pixel aspect —, the picture's edge pixels held
 //! beyond it; each channel, alpha too, of the values the host hands over
-//! (premultiplied; in BananaV's 8-bit projects, as VEGAS's, the encoded
+//! (premultiplied; in ConsLab's 8-bit projects, as VEGAS's, the encoded
 //! ones) moves away from the blurred one by Amount × their difference,
 //! unless the result is within Threshold of the blurred one, which keeps
 //! the pixel's; nothing is clipped (in 32-bit projects what passes white

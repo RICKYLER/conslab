@@ -7,7 +7,7 @@ use bv_timeline::{
 };
 
 use super::{Layout, Row, TimelineView};
-use crate::app::{BananaApp, MediaDrag, Tool};
+use crate::app::{ConsLabApp, MediaDrag, Tool};
 use crate::cursors::{self, Cursor};
 use crate::egui::{
     self, Align2, Color32, CursorIcon, FontId, Pos2, Rect, Sense, Shape, Stroke, StrokeKind, pos2,
@@ -859,7 +859,7 @@ fn edge_at(
 fn wheel(
     view: &mut TimelineView,
     ui: &egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     l: &Layout,
     pointer: Option<Pos2>,
 ) {
@@ -940,7 +940,7 @@ fn wheel(
 /// Ctrl+Shift+wheel, `notches` of it (`frames`: Alt too, a frame a notch;
 /// a pixel otherwise): the edge being trimmed in edge-trimming mode; the
 /// scrub rate while it shuttles or plays; the cursor otherwise.
-fn nudge(view: &mut TimelineView, app: &mut BananaApp, notches: i64, frames: bool) {
+fn nudge(view: &mut TimelineView, app: &mut ConsLabApp, notches: i64, frames: bool) {
     let step = if frames {
         app.frame_rate().frame_duration()
     } else {
@@ -1265,7 +1265,7 @@ fn act_tip(act: EventAct) -> Option<(&'static str, &'static str)> {
 /// tool.
 fn selection_edge(
     view: &TimelineView,
-    app: &BananaApp,
+    app: &ConsLabApp,
     l: &Layout,
     project: &Project,
     x: f32,
@@ -1310,7 +1310,7 @@ fn selection_edge(
 /// `envelope`: an envelope's line or point under it.
 fn hover_pointer(
     view: &TimelineView,
-    app: &BananaApp,
+    app: &ConsLabApp,
     l: &Layout,
     project: &Project,
     p: Pos2,
@@ -1675,7 +1675,7 @@ fn crossfade_at(project: &Project, clip: ClipId, t: Tick) -> Option<ClipId> {
 /// Shift+click on an event, like VEGAS's: the events from the last one
 /// clicked to it — on the tracks between them, starting between their
 /// starts — become the selection.
-fn select_range(app: &mut BananaApp, project: &Project, from: ClipId, to: ClipId) {
+fn select_range(app: &mut ConsLabApp, project: &Project, from: ClipId, to: ClipId) {
     let index = |id: ClipId| {
         project
             .tracks
@@ -1792,7 +1792,7 @@ enum DropChoice {
 /// button), Add Across Tracks (each on its own track), Add As Takes (takes
 /// of the event under the pointer, or of the first one added), Video Only
 /// and Audio Only (the same with only that stream) or Cancel.
-fn media_drop_menu(view: &mut TimelineView, ui: &egui::Ui, app: &mut BananaApp) {
+fn media_drop_menu(view: &mut TimelineView, ui: &egui::Ui, app: &mut ConsLabApp) {
     let Some(menu) = view.media_drop_menu.clone() else {
         return;
     };
@@ -1851,7 +1851,7 @@ fn media_drop_menu(view: &mut TimelineView, ui: &egui::Ui, app: &mut BananaApp) 
                 DropItem::File(path) => ids.extend(app.import_paths(&[path])),
             }
         }
-        let add = |app: &mut BananaApp| {
+        let add = |app: &mut ConsLabApp| {
             app.add_dropped(ids, menu.time, menu.track, menu.clip, arrange, streams);
         };
         if menu.below {
@@ -1865,7 +1865,7 @@ fn media_drop_menu(view: &mut TimelineView, ui: &egui::Ui, app: &mut BananaApp) 
 /// Events dragged with the right mouse button and let go: Move Here, Copy
 /// Here (the events go back, copies stay where they were let go) or
 /// Cancel, as VEGAS asks.
-fn drop_menu(view: &mut TimelineView, ui: &egui::Ui, app: &mut BananaApp) {
+fn drop_menu(view: &mut TimelineView, ui: &egui::Ui, app: &mut ConsLabApp) {
     let Some(menu) = &view.drop_menu else { return };
     let (at, clip) = (menu.at, menu.clip);
     let mut open = true;
@@ -1940,7 +1940,7 @@ fn drop_menu(view: &mut TimelineView, ui: &egui::Ui, app: &mut BananaApp) {
 pub(crate) fn interact(
     view: &mut TimelineView,
     ui: &mut egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     l: &Layout,
 ) {
     let project = app.project_snapshot();
@@ -2554,7 +2554,7 @@ pub(crate) fn interact(
 
 /// A point on the envelope `h` is on, at `at` with the value it has there
 /// (one undo step); where it went on the timeline.
-fn add_envelope_point(app: &mut BananaApp, h: super::envelopes::EnvHit, at: Tick) -> Option<Tick> {
+fn add_envelope_point(app: &mut ConsLabApp, h: super::envelopes::EnvHit, at: Tick) -> Option<Tick> {
     let owner = h.owner();
     let added = app.edit(|pr| {
         let at = super::envelopes::local(pr, owner, at);
@@ -2575,7 +2575,7 @@ fn add_envelope_point(app: &mut BananaApp, h: super::envelopes::EnvHit, at: Tick
 /// the whole project, the cursor staying where it was (`cursor`).
 fn empty_clicks(
     view: &TimelineView,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     l: &Layout,
     project: &Project,
     p: Pos2,
@@ -2634,7 +2634,7 @@ const PAINT_START: f32 = 4.0;
 /// goes where it was pressed, dragged after.
 fn press_envelope_line(
     view: &mut TimelineView,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     h: super::envelopes::EnvHit,
     origin: Pos2,
     keys: egui::Modifiers,
@@ -2679,7 +2679,7 @@ fn press_envelope_line(
 /// › Internal's "Thinning gap threshold (ms)" where those make no time).
 /// The mouse lost to another window: the envelope as it was before the
 /// press, as VEGAS's.
-fn paint_stroke(view: &mut TimelineView, ui: &egui::Ui, app: &mut BananaApp, l: &Layout) {
+fn paint_stroke(view: &mut TimelineView, ui: &egui::Ui, app: &mut ConsLabApp, l: &Layout) {
     let Some(Drag::EnvPaint {
         track,
         kind,
@@ -2760,7 +2760,7 @@ fn paint_stroke(view: &mut TimelineView, ui: &egui::Ui, app: &mut BananaApp, l: 
 
 fn start_drag(
     view: &mut TimelineView,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     l: &Layout,
     project: &Project,
     origin: Pos2,
@@ -3356,7 +3356,7 @@ impl WaveChunks {
     /// The block holding second `index` (`None` while it is read).
     fn chunk(
         &mut self,
-        app: &BananaApp,
+        app: &ConsLabApp,
         info: &bv_timeline::MediaInfo,
         stream: u16,
         index: i64,
@@ -3370,7 +3370,7 @@ impl WaveChunks {
     /// Sample `i` of channel `ch` (`None` while its block is read).
     fn sample(
         &mut self,
-        app: &BananaApp,
+        app: &ConsLabApp,
         info: &bv_timeline::MediaInfo,
         stream: u16,
         ch: usize,
@@ -3394,7 +3394,7 @@ impl WaveChunks {
     /// sample still joins its neighbours.
     fn range(
         &mut self,
-        app: &BananaApp,
+        app: &ConsLabApp,
         info: &bv_timeline::MediaInfo,
         stream: u16,
         ch: usize,
@@ -3478,7 +3478,7 @@ pub(crate) fn extended_selection(
     (end > start).then(|| bv_core::TimeRange::new(start, end - start))
 }
 
-fn update_drag(view: &mut TimelineView, app: &mut BananaApp, l: &Layout, pos: Pos2, fine: bool) {
+fn update_drag(view: &mut TimelineView, app: &mut ConsLabApp, l: &Layout, pos: Pos2, fine: bool) {
     let Some(mut drag) = view.drag.take() else {
         return;
     };
@@ -3899,7 +3899,7 @@ fn update_drag(view: &mut TimelineView, app: &mut BananaApp, l: &Layout, pos: Po
     view.drag = Some(drag);
 }
 
-fn finish_drag(view: &mut TimelineView, app: &mut BananaApp, l: &Layout, pointer: Option<Pos2>) {
+fn finish_drag(view: &mut TimelineView, app: &mut ConsLabApp, l: &Layout, pointer: Option<Pos2>) {
     let drag = view.drag.take();
     // What the selection rectangle began from, whatever ends it.
     let box_base = view.box_base.take();
@@ -4042,7 +4042,7 @@ fn with_base(
 /// ConsLab Mods: Envelope points with events).
 fn box_pick(
     view: &TimelineView,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     l: &Layout,
     r: Rect,
     shape: BoxShape,
@@ -4090,7 +4090,7 @@ fn box_pick(
 
 fn click(
     view: &mut TimelineView,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     l: &Layout,
     project: &Project,
     pos: Pos2,
@@ -4448,11 +4448,11 @@ fn paint_transition_roll(
         if r.right() < l.lanes.left() || r.left() > l.lanes.right() {
             continue;
         }
-        painter.rect_filled(r, 2.0, theme::banana_dim());
+        painter.rect_filled(r, 2.0, theme::accent_dim());
         painter.rect_stroke(
             r,
             2.0,
-            Stroke::new(1.0, theme::banana()),
+            Stroke::new(1.0, theme::accent()),
             egui::StrokeKind::Inside,
         );
         let name = match &b.transition_fx {
@@ -4489,7 +4489,7 @@ const POINT_CURVES: [(bv_timeline::KeyCurve, &str); 6] = [
 fn point_menu(
     ui: &mut egui::Ui,
     view: &mut TimelineView,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     h: super::envelopes::EnvHit,
     i: usize,
 ) {
@@ -4614,7 +4614,7 @@ fn point_menu(
 fn envelope_menu(
     ui: &mut egui::Ui,
     view: &mut TimelineView,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     h: super::envelopes::EnvHit,
 ) {
     use bv_timeline::EnvelopeKind;
@@ -4781,7 +4781,7 @@ fn envelope_menu(
     }
 }
 
-fn context_menu(view: &mut TimelineView, ui: &mut egui::Ui, app: &mut BananaApp) {
+fn context_menu(view: &mut TimelineView, ui: &mut egui::Ui, app: &mut ConsLabApp) {
     match view.context {
         ContextTarget::Envelope(h) => envelope_menu(ui, view, app, h),
         ContextTarget::OfxEnvelope => match view.ofx_menu.clone() {
@@ -4867,7 +4867,7 @@ const CROSSFADE_POPUP: [FadeCurve; 5] = [
 /// a click sets both (one undo): the coming event's fade-in curve and its
 /// reciprocal, which shapes the going one (VEGAS's crossfade is the coming
 /// event's), and the going one's fade-out curve alike.
-fn crossfade_menu(ui: &mut egui::Ui, app: &mut BananaApp, out: ClipId, inn: ClipId) {
+fn crossfade_menu(ui: &mut egui::Ui, app: &mut ConsLabApp, out: ClipId, inn: ClipId) {
     let p = app.project();
     let (Some(a), Some(b)) = (p.clip(out), p.clip(inn)) else {
         ui.close();
@@ -4972,7 +4972,7 @@ const FADE_POPUP: [FadeCurve; 5] = [
 
 /// VEGAS's popup of a fade's curves: their pictures one under the other,
 /// a dot by the event's; a click sets it.
-fn fade_menu(ui: &mut egui::Ui, app: &mut BananaApp, clip: ClipId, out: bool) {
+fn fade_menu(ui: &mut egui::Ui, app: &mut ConsLabApp, clip: ClipId, out: bool) {
     let Some(c) = app.project().clip(clip) else {
         ui.close();
         return;
@@ -5039,7 +5039,7 @@ fn paint_fade_picture(p: &egui::Painter, r: Rect, curve: FadeCurve, out: bool) {
 fn drop_media(
     view: &mut TimelineView,
     ui: &egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     l: &Layout,
     project: &Project,
     pointer: Option<Pos2>,
@@ -5323,10 +5323,10 @@ fn drop_media(
 }
 
 /// Media `drag` let go at `t` on `track` (`None`: the first tracks of
-/// its kinds, or new ones in [`BananaApp::on_new_tracks`]), several end to
+/// its kinds, or new ones in [`ConsLabApp::on_new_tracks`]), several end to
 /// end overlapping by `overlap`.
 fn place_dropped(
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     drag: MediaDrag,
     t: Tick,
     track: Option<TrackId>,
@@ -5387,7 +5387,7 @@ fn place_dropped(
 
 /// Video effects (a preset's, a filter package's chain) let go on event
 /// `clip`: added to it, which is selected.
-fn drop_effects(app: &mut BananaApp, clip: ClipId, chain: &[bv_timeline::Effect]) {
+fn drop_effects(app: &mut ConsLabApp, clip: ClipId, chain: &[bv_timeline::Effect]) {
     if tabs::effects::apply_to_clips(app, &[clip], chain) == 0 {
         app.notify(tr("Video effects only apply to video clips."));
     } else {
@@ -5399,7 +5399,7 @@ fn drop_effects(app: &mut BananaApp, clip: ClipId, chain: &[bv_timeline::Effect]
 /// How far media added together overlap (Options › Preferences › Editing:
 /// "Automatically overlap multiple selected media when added", by the
 /// "Cut-to-overlap conversion" amount; Automatic Crossfades must be on).
-fn added_overlap(app: &BananaApp, project: &Project) -> Tick {
+fn added_overlap(app: &ConsLabApp, project: &Project) -> Tick {
     let p = &app.settings.prefs;
     if p.overlap_added_media && project.auto_crossfade {
         Tick::from_seconds_f64(p.cut_overlap.max(0.0))
@@ -5410,7 +5410,7 @@ fn added_overlap(app: &BananaApp, project: &Project) -> Tick {
 
 /// How much media added one after another overlap (Options › Preferences
 /// › Editing), for the app's own adds.
-pub(crate) fn added_overlap_for(app: &BananaApp) -> Tick {
+pub(crate) fn added_overlap_for(app: &ConsLabApp) -> Tick {
     let project = app.project().clone();
     added_overlap(app, &project)
 }
@@ -5480,7 +5480,7 @@ fn new_track_rows(p: &Project, clips: &[ClipId]) -> Vec<(TrackKind, Vec<ClipId>)
 fn paint_ghosts(
     painter: &egui::Painter,
     ctx: &egui::Context,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     view: &TimelineView,
     l: &Layout,
     project: &Project,
@@ -5571,7 +5571,7 @@ fn paint_ghosts(
         cp.rect_stroke(
             r,
             3.0,
-            Stroke::new(1.5, theme::banana()),
+            Stroke::new(1.5, theme::accent()),
             StrokeKind::Inside,
         );
     }
@@ -5635,7 +5635,7 @@ fn fade_gain(clip: &bv_timeline::Clip, fade_in: Tick, fade_out: Tick, t: Tick) -
 #[allow(clippy::too_many_arguments)]
 fn paint_waveform(
     cp: &egui::Painter,
-    app: &BananaApp,
+    app: &ConsLabApp,
     view: &TimelineView,
     l: &Layout,
     track: &bv_timeline::Track,
@@ -5754,7 +5754,7 @@ pub(super) fn paint_grid(
     painter: &egui::Painter,
     view: &TimelineView,
     l: &Layout,
-    app: &BananaApp,
+    app: &ConsLabApp,
     ys: egui::Rangef,
 ) {
     let step = app.grid_ticks(view).0.max(1);
@@ -5861,7 +5861,7 @@ pub(crate) fn sync_offsets(project: &Project) -> std::collections::HashMap<ClipI
     out
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// The first audio event made the sound of the first video event, 27
     /// seconds and 2 frames later in it: both show how far apart they are
     /// (for screen tests).
@@ -6044,7 +6044,7 @@ fn rate_badge(painter: &egui::Painter, right_bottom: Pos2, rate: f64) {
 pub(crate) fn paint(
     view: &TimelineView,
     ui: &egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     l: &Layout,
     project: &Project,
 ) {
@@ -6458,7 +6458,7 @@ pub(crate) fn paint(
                 (None, None)
             };
             let (fi, fo) = (px(view, clip.fade_in), px(view, clip.fade_out));
-            let curve_stroke = Stroke::new(1.5, theme::banana());
+            let curve_stroke = Stroke::new(1.5, theme::accent());
             // As VEGAS's: from the bottom corner up to the level line, and
             // a dark line across the event where the fade ends.
             if fi > 0.5 && cross_in.is_none() {
@@ -6546,7 +6546,7 @@ pub(crate) fn paint(
             }
             let lc = match (view.show_envelopes, clip.level < 1.0) {
                 (false, _) => Color32::TRANSPARENT,
-                (true, true) => theme::banana(),
+                (true, true) => theme::accent(),
                 (true, false) => Color32::from_white_alpha(60),
             };
             if let Some((a, b)) = span {
@@ -6567,7 +6567,7 @@ pub(crate) fn paint(
                     Align2::RIGHT_BOTTOM,
                     label,
                     FontId::proportional(11.0),
-                    theme::banana(),
+                    theme::accent(),
                 );
             }
             // Event buttons (Pan/Crop, FX, extras) at the right end of the
@@ -6590,10 +6590,10 @@ pub(crate) fn paint(
                         if clip.pan_crop.is_default() {
                             ON_EVENT
                         } else {
-                            theme::banana()
+                            theme::accent()
                         },
                     ),
-                    ClipButton::Fx => (Icon::Fx, if has_fx { theme::banana() } else { ON_EVENT }),
+                    ClipButton::Fx => (Icon::Fx, if has_fx { theme::accent() } else { ON_EVENT }),
                     ClipButton::More => (Icon::More, ON_EVENT),
                 };
                 // A dark shadow keeps the white icon readable on any picture.
@@ -6897,7 +6897,7 @@ mod drop_tests {
     use bv_timeline::TrackKind;
 
     use super::Drop;
-    use crate::app::{BananaApp, TEST_CURSOR};
+    use crate::app::{ConsLabApp, TEST_CURSOR};
     use crate::egui;
 
     #[derive(Debug)]
@@ -6932,7 +6932,7 @@ mod drop_tests {
         std::fs::write(path, b).expect("write wav");
     }
 
-    fn frame(ctx: &egui::Context, app: &mut BananaApp, hovered: &[PathBuf], dropped: &[PathBuf]) {
+    fn frame(ctx: &egui::Context, app: &mut ConsLabApp, hovered: &[PathBuf], dropped: &[PathBuf]) {
         let mut raw = egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(
                 egui::Pos2::ZERO,
@@ -6969,7 +6969,7 @@ mod drop_tests {
         let file = dir.join("um segundo.wav");
         wav(&file);
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx.clone());
+        let mut app = ConsLabApp::new(ctx.clone());
         app.load_demo();
         frame(&ctx, &mut app, &[], &[]);
         // Somewhere over the audio track of the timeline.
@@ -7006,7 +7006,7 @@ mod drop_tests {
     }
 
     /// One frame of the window with `events` (the pointer's).
-    fn input(ctx: &egui::Context, app: &mut BananaApp, events: Vec<egui::Event>) {
+    fn input(ctx: &egui::Context, app: &mut ConsLabApp, events: Vec<egui::Event>) {
         let mut raw = egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(
                 egui::Pos2::ZERO,
@@ -7024,7 +7024,7 @@ mod drop_tests {
     }
 
     /// The left button pressed at `from`, moved to `to` and let go there.
-    fn drag(ctx: &egui::Context, app: &mut BananaApp, from: egui::Pos2, to: egui::Pos2) {
+    fn drag(ctx: &egui::Context, app: &mut ConsLabApp, from: egui::Pos2, to: egui::Pos2) {
         let button = |pos, pressed| egui::Event::PointerButton {
             pos,
             button: egui::PointerButton::Primary,
@@ -7047,11 +7047,11 @@ mod drop_tests {
     #[test]
     fn picked_events_dragged_below_the_tracks_each_get_a_new_track() {
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx.clone());
+        let mut app = ConsLabApp::new(ctx.clone());
         app.load_demo();
         input(&ctx, &mut app, Vec::new());
         let s = Tick::from_seconds;
-        let at = |app: &BananaApp, track: usize, start: Tick| {
+        let at = |app: &ConsLabApp, track: usize, start: Tick| {
             app.project().tracks[track]
                 .clips
                 .iter()
@@ -7087,11 +7087,11 @@ mod drop_tests {
     #[test]
     fn transitions_at_an_events_end_and_on_fades_show_their_labels() {
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx.clone());
+        let mut app = ConsLabApp::new(ctx.clone());
         app.load_demo();
         input(&ctx, &mut app, Vec::new());
         let s = Tick::from_seconds;
-        let at = |app: &BananaApp, start: Tick| {
+        let at = |app: &ConsLabApp, start: Tick| {
             app.project().tracks[0]
                 .clips
                 .iter()
@@ -7173,7 +7173,7 @@ mod drop_tests {
         let file = dir.join("um segundo.wav");
         wav(&file);
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx.clone());
+        let mut app = ConsLabApp::new(ctx.clone());
         app.load_demo();
         frame(&ctx, &mut app, &[], &[]);
         let spot = app.below_tracks_spot_for_review(20.0).expect("room below");
@@ -7208,7 +7208,7 @@ mod drop_tests {
             wav(f);
         }
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx.clone());
+        let mut app = ConsLabApp::new(ctx.clone());
         app.load_demo();
         app.settings.prefs.overlap_added_media = true;
         app.settings.prefs.cut_overlap = 0.25;
@@ -7251,7 +7251,7 @@ mod drop_tests {
         let dir = std::env::temp_dir().join(format!("bananav-otio-drop-{}", std::process::id()));
         std::fs::create_dir_all(&dir).expect("temp dir");
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx.clone());
+        let mut app = ConsLabApp::new(ctx.clone());
         app.load_demo();
         let mut other = app.project().clone();
         other.tracks[0].clips.pop();
@@ -7282,7 +7282,7 @@ mod edge_tests {
 
     #[test]
     fn snaps_say_what_they_snapped_to() {
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         let mut p = Project::default();
         let (v, a) = (p.tracks[0].id, p.tracks[1].id);
         let m = p.add_media(bv_timeline::MediaInfo::generated(
@@ -7337,7 +7337,7 @@ mod edge_tests {
 
     #[test]
     fn the_cursor_snaps_to_event_edges() {
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         let mut p = Project::default();
         let v = p.tracks[0].id;
         let m = p.add_media(bv_timeline::MediaInfo::generated(
@@ -7392,7 +7392,7 @@ mod edge_tests {
 
     #[test]
     fn a_click_on_an_event_moves_the_cursor_or_not() {
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.load_demo();
         let project = app.project().clone();
         let mut view = TimelineView {
@@ -7459,7 +7459,7 @@ mod edge_tests {
 
     #[test]
     fn audio_alone_is_not_held_to_frames() {
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.load_demo();
         let p = app.project().clone();
         let mut view = TimelineView::default();
@@ -7591,8 +7591,8 @@ mod edge_tests {
     }
 
     /// The demo at 100 pixels a second, and where `secs` is on `track`.
-    fn demo_view() -> (BananaApp, TimelineView, Layout) {
-        let mut app = BananaApp::new(egui::Context::default());
+    fn demo_view() -> (ConsLabApp, TimelineView, Layout) {
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.load_demo();
         let view = TimelineView {
             ticks_per_px: Tick::SECOND.0 as f64 / 100.0,
@@ -7801,13 +7801,13 @@ mod edge_tests {
             view.x_of(&l, Tick::from_seconds(3)),
             super::super::envelopes::y_of(r, kind, 1.0),
         );
-        let points = |app: &BananaApp| {
+        let points = |app: &ConsLabApp| {
             super::super::envelopes::envelope_of(app.project(), owner, kind)
                 .unwrap()
                 .points
                 .clone()
         };
-        let drag = |view: &mut TimelineView, app: &mut BananaApp, to: Pos2| {
+        let drag = |view: &mut TimelineView, app: &mut ConsLabApp, to: Pos2| {
             let project = app.project().clone();
             start_drag(view, app, &l, &project, from, egui::Modifiers::NONE, false);
             update_drag(view, app, &l, to, false);
@@ -7849,18 +7849,18 @@ mod edge_tests {
                 super::super::envelopes::y_of(r, kind, 1.0),
             )
         };
-        let points = |app: &BananaApp| {
+        let points = |app: &ConsLabApp| {
             super::super::envelopes::envelope_of(app.project(), owner, kind)
                 .unwrap()
                 .points
                 .clone()
         };
-        let press = |view: &mut TimelineView, app: &mut BananaApp, at: Pos2, keys| {
+        let press = |view: &mut TimelineView, app: &mut ConsLabApp, at: Pos2, keys| {
             let project = app.project().clone();
             let h = super::super::envelopes::hit(view, &l, &project, at).expect("on the line");
             press_envelope_line(view, app, h, at, keys);
         };
-        let pointer = |view: &TimelineView, app: &BananaApp| {
+        let pointer = |view: &TimelineView, app: &ConsLabApp| {
             drag_pointer(view.drag.as_ref().unwrap(), app.tool, false, None)
         };
         // Painting: the stroke's first point, the envelope's value there.
@@ -7934,7 +7934,7 @@ mod edge_tests {
             )
         };
         let picked = |view: &TimelineView| view.env_picks.as_ref().map(|p| p.times.clone());
-        let press = |view: &mut TimelineView, app: &mut BananaApp, secs, keys| {
+        let press = |view: &mut TimelineView, app: &mut ConsLabApp, secs, keys| {
             let project = app.project().clone();
             let pos = at(view, secs);
             click(view, app, &l, &project, pos, keys);
@@ -8422,7 +8422,7 @@ mod fade_tests {
     /// (`app.timeline` is a stand-in then): Ruler Marks, the ruler's.
     #[test]
     fn the_grid_follows_the_zoom_of_the_timeline_drawn() {
-        let app = BananaApp::new(egui::Context::default());
+        let app = ConsLabApp::new(egui::Context::default());
         let near = TimelineView {
             ticks_per_px: Tick::SECOND.0 as f64 / 100.0,
             ..TimelineView::default()
@@ -8440,7 +8440,7 @@ mod fade_tests {
     #[test]
     fn a_right_click_on_a_crossfade_offers_its_pairs() {
         crate::i18n::set_language(crate::i18n::Language::English);
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.welcome_for_review("closed");
         app.load_demo();
         let s = Tick::from_seconds;
@@ -8451,14 +8451,14 @@ mod fade_tests {
         let mut h = Harness::builder()
             .with_size(egui::vec2(1600.0, 960.0))
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     crate::apply_theme(ui.ctx());
                     app.frame(ui);
                 },
                 app,
             );
         h.run_steps(4);
-        let curves = |h: &Harness<'_, BananaApp>| {
+        let curves = |h: &Harness<'_, ConsLabApp>| {
             let p = h.state().project();
             (
                 p.clip(bars).unwrap().fade_out_curve,
@@ -8490,7 +8490,7 @@ mod fade_tests {
         assert_eq!(curves(&h), before, "one undo");
     }
 
-    fn right_click(h: &mut Harness<'_, BananaApp>, seconds: f64) {
+    fn right_click(h: &mut Harness<'_, ConsLabApp>, seconds: f64) {
         let at = h
             .state()
             .timeline_spot_for_review(0, seconds)
@@ -8509,7 +8509,7 @@ mod fade_tests {
         h.step();
     }
 
-    fn pick(h: &mut Harness<'_, BananaApp>, name: &str) {
+    fn pick(h: &mut Harness<'_, ConsLabApp>, name: &str) {
         let at = h.get_all_by_label(name).last().expect(name).rect().center();
         h.event(egui::Event::PointerMoved(at));
         h.step();
@@ -8531,7 +8531,7 @@ mod fade_tests {
     #[test]
     fn a_right_click_on_a_fade_offers_its_curves() {
         crate::i18n::set_language(crate::i18n::Language::English);
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.welcome_for_review("closed");
         app.load_demo();
         // The checkerboard (from 10 s, after the sunset): 2 s fades.
@@ -8546,14 +8546,14 @@ mod fade_tests {
         let mut h = Harness::builder()
             .with_size(egui::vec2(1600.0, 960.0))
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     crate::apply_theme(ui.ctx());
                     app.frame(ui);
                 },
                 app,
             );
         h.run_steps(4);
-        let curves = |h: &Harness<'_, BananaApp>| {
+        let curves = |h: &Harness<'_, ConsLabApp>| {
             let c = h.state().project().clip(clip).expect("clip");
             (c.fade_in_curve, c.fade_out_curve)
         };
@@ -8590,11 +8590,11 @@ mod fade_tests {
     #[test]
     fn delete_in_an_events_menu_deletes_the_events_selected() {
         crate::i18n::set_language(crate::i18n::Language::English);
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.welcome_for_review("closed");
         app.load_demo();
         let s = Tick::from_seconds;
-        let at = |app: &BananaApp, track: usize, start: Tick| {
+        let at = |app: &ConsLabApp, track: usize, start: Tick| {
             app.project().tracks[track]
                 .clips
                 .iter()
@@ -8607,7 +8607,7 @@ mod fade_tests {
         let mut h = Harness::builder()
             .with_size(egui::vec2(1600.0, 960.0))
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     crate::apply_theme(ui.ctx());
                     app.frame(ui);
                 },
@@ -8630,7 +8630,7 @@ mod fade_tests {
     #[test]
     fn a_double_click_on_an_envelope_puts_the_cursor_on_its_new_point() {
         use bv_timeline::{EnvelopeKind, EnvelopeOwner};
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.welcome_for_review("closed");
         app.load_demo();
         // An adjustment track on top, its Composite envelope half way down.
@@ -8644,7 +8644,7 @@ mod fade_tests {
             .with_size(egui::vec2(1600.0, 960.0))
             .with_step_dt(1.0 / 60.0)
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     crate::apply_theme(ui.ctx());
                     app.frame(ui);
                 },
@@ -8695,7 +8695,7 @@ mod fade_tests {
     #[test]
     fn a_double_click_dragged_on_an_envelope_over_the_level_line_pulls_a_point() {
         use bv_timeline::{EnvelopeKind, EnvelopeOwner};
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.welcome_for_review("closed");
         app.load_demo();
         app.set_loop_region(None);
@@ -8706,7 +8706,7 @@ mod fade_tests {
             .with_size(egui::vec2(1600.0, 960.0))
             .with_step_dt(1.0 / 60.0)
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     crate::apply_theme(ui.ctx());
                     app.frame(ui);
                 },
@@ -8738,7 +8738,7 @@ mod fade_tests {
             assert_eq!(hit.point, None);
             (line, handle)
         };
-        let button = |h: &mut Harness<'_, BananaApp>, at: Pos2, pressed: bool| {
+        let button = |h: &mut Harness<'_, ConsLabApp>, at: Pos2, pressed: bool| {
             h.event(egui::Event::PointerButton {
                 pos: at,
                 button: egui::PointerButton::Primary,
@@ -8747,7 +8747,7 @@ mod fade_tests {
             });
             h.step();
         };
-        let drag = |h: &mut Harness<'_, BananaApp>, from: Pos2, down: f32| {
+        let drag = |h: &mut Harness<'_, ConsLabApp>, from: Pos2, down: f32| {
             for k in 1..=8 {
                 h.event(egui::Event::PointerMoved(
                     from + vec2(0.0, down * k as f32 / 8.0),
@@ -8803,13 +8803,13 @@ mod wheel_tests {
     /// on its empty part brings its thumb there, held by it.
     #[test]
     fn the_scroll_bars_take_the_wheel_and_presses_beside_their_thumbs() {
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.welcome_for_review("closed");
         app.load_demo();
         let mut h = Harness::builder()
             .with_size(egui::vec2(1400.0, 760.0))
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     crate::apply_theme(ui.ctx());
                     app.frame(ui);
                 },
@@ -8839,7 +8839,7 @@ mod wheel_tests {
             .copied()
             .find(|r| r.height() > r.width() * 2.0)
             .expect("the vertical one");
-        let roll = |h: &mut Harness<'_, BananaApp>, at: Pos2, y: f32| {
+        let roll = |h: &mut Harness<'_, ConsLabApp>, at: Pos2, y: f32| {
             h.event(egui::Event::PointerMoved(at));
             h.event(egui::Event::MouseWheel {
                 unit: egui::MouseWheelUnit::Point,
@@ -8849,7 +8849,7 @@ mod wheel_tests {
             });
             h.run_steps(12);
         };
-        let button = |h: &mut Harness<'_, BananaApp>, at: Pos2, pressed: bool| {
+        let button = |h: &mut Harness<'_, ConsLabApp>, at: Pos2, pressed: bool| {
             h.event(egui::Event::PointerButton {
                 pos: at,
                 button: egui::PointerButton::Primary,
@@ -8858,8 +8858,8 @@ mod wheel_tests {
             });
             h.run_steps(2);
         };
-        let start = |h: &Harness<'_, BananaApp>| h.state().timeline.view_start;
-        let top = |h: &Harness<'_, BananaApp>| h.state().timeline.scroll_y;
+        let start = |h: &Harness<'_, ConsLabApp>| h.state().timeline.view_start;
+        let top = |h: &Harness<'_, ConsLabApp>| h.state().timeline.scroll_y;
         // The wheel.
         let zoom = h.state().timeline.ticks_per_px;
         let (a, t) = (start(&h), top(&h));
@@ -8901,24 +8901,24 @@ mod wheel_tests {
     /// middle.
     #[test]
     fn the_wheel_zooms_toward_the_needle() {
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.welcome_for_review("closed");
         app.load_demo();
         let mut h = Harness::builder()
             .with_size(egui::vec2(1600.0, 900.0))
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     crate::apply_theme(ui.ctx());
                     app.frame(ui);
                 },
                 app,
             );
         h.run_steps(3);
-        let needle_x = |h: &Harness<'_, BananaApp>| {
+        let needle_x = |h: &Harness<'_, ConsLabApp>| {
             let app = h.state();
             app.ruler_spot_for_review(app.cursor.as_seconds_f64()).x
         };
-        let roll = |h: &mut Harness<'_, BananaApp>, at: Pos2| {
+        let roll = |h: &mut Harness<'_, ConsLabApp>, at: Pos2| {
             h.event(egui::Event::PointerMoved(at));
             h.event(egui::Event::MouseWheel {
                 unit: egui::MouseWheelUnit::Point,
@@ -8966,7 +8966,7 @@ mod track_select_tests {
     /// One frame with `events` and `keys` held.
     fn input(
         ctx: &egui::Context,
-        app: &mut BananaApp,
+        app: &mut ConsLabApp,
         mut events: Vec<egui::Event>,
         keys: egui::Modifiers,
     ) {
@@ -8986,7 +8986,7 @@ mod track_select_tests {
 
     /// The left button pressed at `from` with `keys`, moved to `to` and let
     /// go.
-    fn drag(ctx: &egui::Context, app: &mut BananaApp, from: Pos2, to: Pos2, keys: egui::Modifiers) {
+    fn drag(ctx: &egui::Context, app: &mut ConsLabApp, from: Pos2, to: Pos2, keys: egui::Modifiers) {
         let button = |pos, pressed| egui::Event::PointerButton {
             pos,
             button: egui::PointerButton::Primary,
@@ -9005,9 +9005,9 @@ mod track_select_tests {
 
     /// The demo with the Track Select tools' mod on, and an event of the
     /// first track with time around it: its id and its middle's time.
-    fn demo() -> (egui::Context, BananaApp, ClipId, f64) {
+    fn demo() -> (egui::Context, ConsLabApp, ClipId, f64) {
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx.clone());
+        let mut app = ConsLabApp::new(ctx.clone());
         app.settings = app.settings.unsaved();
         app.set_mods(Mods {
             track_select: true,
@@ -9026,7 +9026,7 @@ mod track_select_tests {
     }
 
     /// The time under `p` on the timeline as last drawn.
-    fn time_at(app: &BananaApp, p: Pos2) -> Tick {
+    fn time_at(app: &ConsLabApp, p: Pos2) -> Tick {
         let view = &app.timeline;
         let l = view.layout(view.last_rect, app.project());
         view.time_at(&l, p.x).max(Tick::ZERO)
@@ -9057,7 +9057,7 @@ mod track_select_tests {
         app.tool = Tool::TrackSelect { back: false };
         let from = app.timeline_spot_for_review(0, middle).expect("the event");
         let at = time_at(&app, from);
-        let times = |app: &BananaApp| -> Vec<Tick> {
+        let times = |app: &ConsLabApp| -> Vec<Tick> {
             app.project().track(audio).expect("track").envelopes[0]
                 .points
                 .iter()
@@ -9182,9 +9182,9 @@ mod track_select_tests {
         let from = app.timeline_spot_for_review(0, middle).expect("the event");
         let at = time_at(&app, from);
         let first = app.project().tracks[0].id;
-        let press = |app: &mut BananaApp, keys| drag(&ctx, app, from, from, keys);
+        let press = |app: &mut ConsLabApp, keys| drag(&ctx, app, from, from, keys);
         press(&mut app, egui::Modifiers::SHIFT);
-        let sel = |app: &BananaApp| app.selection.iter().copied().collect::<Vec<_>>();
+        let sel = |app: &ConsLabApp| app.selection.iter().copied().collect::<Vec<_>>();
         assert_eq!(
             sel(&app),
             app.project().track_selection(at, Some(first), false, true)

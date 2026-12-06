@@ -101,7 +101,7 @@ pub(crate) const STROKE: f64 = 1.0 / 400.0;
 /// wide, as VEGAS's are).
 pub(crate) const THINNEST: f64 = 1.0;
 /// Where VEGAS's titles fall on the pixels: half a pixel right of and
-/// below where BananaV's pixel grid puts them (their renders' letters, and
+/// below where ConsLab's pixel grid puts them (their renders' letters, and
 /// their backgrounds' boxes).
 pub(crate) const HALF: f64 = 0.5;
 /// How far a missing bold face's letters are thickened each way (ems), and
@@ -3684,7 +3684,7 @@ mod tests {
             if q["gerador"].as_str() != Some("Titles & Text") {
                 continue;
             }
-            // A preset as BananaV has it; the rest as the render was set.
+            // A preset as ConsLab has it; the rest as the render was set.
             let set = if q["variacao"].as_str() == Some("preset") {
                 preset_settings(name)
             } else {
@@ -3694,7 +3694,7 @@ mod tests {
                 eprintln!("{name}: no such preset");
                 continue;
             };
-            // A preset whose text BananaV words its own way: the render's.
+            // A preset whose text ConsLab words its own way: the render's.
             if let Some(rtf) = q["parametros"]["Text"].as_str() {
                 let (text, runs) = rich_text(rtf, &s);
                 if text != s.text {
@@ -3912,7 +3912,7 @@ mod tests {
                 "contorno_sombra",
                 Settings {
                     text: "Titles & Text
-BananaV"
+ConsLab"
                         .into(),
                     size: 90.0,
                     bold: true,

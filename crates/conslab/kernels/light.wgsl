@@ -1,4 +1,4 @@
-// Banana Split's light: glows, rays, flares, leaks and shadows.
+// ConsLab Pack's light: glows, rays, flares, leaks and shadows.
 
 // A glow (the second picture) on the first. f0: how bright, f1-3: its
 // color, f4: how much of the picture stays; i.x: added or screened.

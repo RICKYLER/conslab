@@ -78,7 +78,7 @@ pub const LUT_FILE: [&str; 2] = ["lutFilename0", "lutFilename1"];
 pub const LUT_INTERPOLATION: [&str; 2] = ["lutInterpolation0", "lutInterpolation1"];
 pub const LUT_GAIN: [&str; 2] = ["lutGain0", "lutGain1"];
 
-/// The Camera LUT's curves BananaV knows (the LUT list's own entries):
+/// The Camera LUT's curves ConsLab knows (the LUT list's own entries):
 /// Apple Log decoded to Rec. 709's linear light or to its video.
 pub const APPLE_LOG_TO_LINEAR: &str = "builtin:apple-log-to-linear";
 pub const APPLE_LOG_TO_REC709: &str = "builtin:apple-log-to-rec709";
@@ -983,7 +983,7 @@ fn describe_in_context(fx: Fx) {
         p.set_int(kOfxParamPropAnimates, 0);
         number(LUT_GAIN[k], [0.0, 1.0], [0.0, 1.0], 1.0);
     }
-    // Kept as VEGAS's effect keeps them; BananaV's color handling is the
+    // Kept as VEGAS's effect keeps them; ConsLab's color handling is the
     // project's.
     let p = hidden(fx.define_param(kOfxParamTypeInteger, c"autoAdjust", c"Auto Adjust"));
     p.set_int(kOfxParamPropDefault, 0);
@@ -1144,7 +1144,7 @@ mod tests {
     }
 
     /// The cases VEGAS rendered, in their order: each one's settings by
-    /// BananaV's names (LUT files from `BV_GRADING_LUTS`).
+    /// ConsLab's names (LUT files from `BV_GRADING_LUTS`).
     fn rendered_cases(luts: &str) -> Vec<(&'static str, Vec<(String, Value)>)> {
         let t = |s: &str| Value::Text(s.to_string());
         let lut = |file: &str| Value::Text(format!("{luts}/{file}"));
@@ -1343,7 +1343,7 @@ mod tests {
     /// a folder of the frames, three a case in the cases' order (the
     /// middle one measured), `BV_GRADING_LUTS` the LUTs' folder. Prints
     /// each case's largest and mean difference in 8-bit levels, with
-    /// VEGAS's 8-bit steps and as BananaV renders (in floating point).
+    /// VEGAS's 8-bit steps and as ConsLab renders (in floating point).
     #[test]
     #[ignore = "needs VEGAS's renders"]
     fn matches_vegas_renders() {

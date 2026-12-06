@@ -7,7 +7,7 @@
 use std::path::PathBuf;
 use std::time::Duration;
 
-use bv_ui_egui::{BananaApp, Language, apply_theme, egui, set_language};
+use bv_ui_egui::{ConsLabApp, Language, apply_theme, egui, set_language};
 use egui_kittest::Harness;
 use egui_kittest::kittest::{self, NodeT, Queryable};
 
@@ -19,8 +19,8 @@ fn out_dir() -> PathBuf {
 
 /// A new app shown in English, whatever language the user picked, with the
 /// welcome screen closed even when the user's settings show it.
-fn new_app() -> BananaApp {
-    let mut app = BananaApp::new(egui::Context::default());
+fn new_app() -> ConsLabApp {
+    let mut app = ConsLabApp::new(egui::Context::default());
     set_language(Language::English);
     app.welcome_for_review("closed");
     // Never the user's filter packages.
@@ -28,7 +28,7 @@ fn new_app() -> BananaApp {
     app
 }
 
-fn settle(h: &mut Harness<'_, BananaApp>) {
+fn settle(h: &mut Harness<'_, ConsLabApp>) {
     // The preview, thumbnails and waveforms arrive from other threads.
     for _ in 0..30 {
         h.step();
@@ -36,7 +36,7 @@ fn settle(h: &mut Harness<'_, BananaApp>) {
     }
 }
 
-fn snap(h: &mut Harness<'_, BananaApp>, name: &str) {
+fn snap(h: &mut Harness<'_, ConsLabApp>, name: &str) {
     settle(h);
     let img = h.render().expect("render");
     img.save(out_dir().join(format!("{name}.png")))
@@ -53,7 +53,7 @@ fn capturas_da_interface() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -230,7 +230,7 @@ fn capturas_da_interface() {
         .expect("the window's Cancel")
         .click();
     settle(&mut h);
-    // Options › Preferences, with BananaV's own Language tab. Nothing is
+    // Options › Preferences, with ConsLab's own Language tab. Nothing is
     // applied: OK/Apply would write the user's settings file.
     h.get_by_label("Options").click();
     settle(&mut h);
@@ -380,7 +380,7 @@ fn capturas_da_interface() {
     h.key_press(egui::Key::Escape);
     settle(&mut h);
     // Video Preview on External Monitor (here a window in the main one; in
-    // BananaV, full screen on the display of Options › Preferences ›
+    // ConsLab, full screen on the display of Options › Preferences ›
     // Preview Device).
     h.get_by_label("Video Preview on External Monitor (Alt+Shift+4)")
         .click();
@@ -413,7 +413,7 @@ fn captura_streams_e_loop() {
         .with_step_dt(1.0 / 60.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -509,7 +509,7 @@ fn captura_onda_fala() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -536,7 +536,7 @@ fn captura_onda_fala() {
 
 /// A drag from `from` to `to` in small steps; `mid` names a capture taken
 /// before the button is released.
-fn drag(h: &mut Harness<'_, BananaApp>, from: egui::Pos2, to: egui::Pos2, mid: Option<&str>) {
+fn drag(h: &mut Harness<'_, ConsLabApp>, from: egui::Pos2, to: egui::Pos2, mid: Option<&str>) {
     h.event(egui::Event::PointerMoved(from));
     h.step();
     h.event(egui::Event::PointerButton {
@@ -564,7 +564,7 @@ fn drag(h: &mut Harness<'_, BananaApp>, from: egui::Pos2, to: egui::Pos2, mid: O
 }
 
 /// A left click at `at`.
-fn click_at(h: &mut Harness<'_, BananaApp>, at: egui::Pos2) {
+fn click_at(h: &mut Harness<'_, ConsLabApp>, at: egui::Pos2) {
     h.event(egui::Event::PointerMoved(at));
     for pressed in [true, false] {
         h.event(egui::Event::PointerButton {
@@ -578,7 +578,7 @@ fn click_at(h: &mut Harness<'_, BananaApp>, at: egui::Pos2) {
 }
 
 /// Mouse wheel over `at` (negative `dy` scrolls down).
-fn wheel(h: &mut Harness<'_, BananaApp>, at: egui::Pos2, dy: f32) {
+fn wheel(h: &mut Harness<'_, ConsLabApp>, at: egui::Pos2, dy: f32) {
     h.event(egui::Event::PointerMoved(at));
     h.event(egui::Event::MouseWheel {
         unit: egui::MouseWheelUnit::Point,
@@ -604,7 +604,7 @@ fn captura_com_video_importado() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -678,7 +678,7 @@ fn captura_render() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -750,7 +750,7 @@ fn captura_propriedades_da_midia() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -785,7 +785,7 @@ fn captura_render_progresso() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -811,7 +811,7 @@ fn captura_render_progresso() {
     h.get_by_label("No").click();
     // Until it ends (the window closes by itself when the user's settings
     // say so: "Close this dialog when render is complete").
-    let done = |h: &Harness<'_, BananaApp>| {
+    let done = |h: &Harness<'_, ConsLabApp>| {
         h.query_by_label("Close").is_some()
             || h.query_by_label_contains("Rendered progresso.mp4")
                 .is_some()
@@ -857,7 +857,7 @@ fn captura_render_progresso() {
 
 /// The render window's Cancel: the highest one (the status bar has one
 /// too, at the bottom).
-fn window_cancel(h: &Harness<'_, BananaApp>, label: &str) -> egui::Rect {
+fn window_cancel(h: &Harness<'_, ConsLabApp>, label: &str) -> egui::Rect {
     h.get_all_by_label(label)
         .map(|n| n.rect())
         .min_by(|a, b| a.top().total_cmp(&b.top()))
@@ -882,7 +882,7 @@ fn render_bloqueia_o_programa() {
         .with_size(egui::vec2(1600.0, 960.0))
         .with_pixels_per_point(1.0)
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -950,7 +950,7 @@ fn captura_render_pasta_bloqueada() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -1009,7 +1009,7 @@ fn captura_sequencia_de_imagens() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -1044,7 +1044,7 @@ fn captura_automacao_e_dispositivos() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -1075,7 +1075,7 @@ fn captura_miniaturas() {
             .with_pixels_per_point(1.0)
             .wgpu()
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     apply_theme(ui.ctx());
                     app.frame(ui);
                 },
@@ -1106,13 +1106,13 @@ fn captura_miniaturas() {
 
 /// Clicks the Render window's tree row `label` (other widgets may have the
 /// same label: the row is the one in the tree's column, below "Use Case").
-fn tree_row(h: &mut Harness<'_, BananaApp>, label: &str) {
+fn tree_row(h: &mut Harness<'_, ConsLabApp>, label: &str) {
     let row = tree_row_rect(h, label);
     click_at(h, row.center());
     settle(h);
 }
 
-fn tree_row_rect(h: &Harness<'_, BananaApp>, label: &str) -> egui::Rect {
+fn tree_row_rect(h: &Harness<'_, ConsLabApp>, label: &str) -> egui::Rect {
     let use_case = h.get_by_label("Use Case").rect();
     h.get_all_by_label(label)
         .map(|n| n.rect())
@@ -1121,7 +1121,7 @@ fn tree_row_rect(h: &Harness<'_, BananaApp>, label: &str) -> egui::Rect {
 }
 
 /// The test OFX plug-ins, as if a folder had them (they are built into the
-/// tests; BananaV finds the others in the OFX folders).
+/// tests; ConsLab finds the others in the OFX folders).
 fn ofx_test_plugins() {
     static ADDED: std::sync::OnceLock<()> = std::sync::OnceLock::new();
     ADDED.get_or_init(|| {
@@ -1138,7 +1138,7 @@ fn ofx_test_plugins() {
 }
 
 /// The value of a parameter of the selected event's OFX effect.
-fn ofx_value(h: &Harness<'_, BananaApp>, name: &str) -> Option<bv_timeline::PluginValue> {
+fn ofx_value(h: &Harness<'_, ConsLabApp>, name: &str) -> Option<bv_timeline::PluginValue> {
     let clip = h.state().clip_for_review()?;
     clip.effects
         .iter()
@@ -1147,7 +1147,7 @@ fn ofx_value(h: &Harness<'_, BananaApp>, name: &str) -> Option<bv_timeline::Plug
 
 /// Hovers preset `label` of a chooser window until it plays, and clicks
 /// its + (adds it).
-fn add_preset(h: &mut Harness<'_, BananaApp>, label: &str) {
+fn add_preset(h: &mut Harness<'_, ConsLabApp>, label: &str) {
     let cell = h.get_by_label(label).rect();
     h.event(egui::Event::PointerMoved(cell.center()));
     settle(h);
@@ -1156,14 +1156,14 @@ fn add_preset(h: &mut Harness<'_, BananaApp>, label: &str) {
 }
 
 /// The value of a parameter of the selected event's first OFX effect.
-fn crop_value(h: &Harness<'_, BananaApp>, name: &str) -> Vec<f64> {
+fn crop_value(h: &Harness<'_, ConsLabApp>, name: &str) -> Vec<f64> {
     match ofx_value(h, name) {
         Some(bv_timeline::PluginValue::Num(v)) => v,
         other => panic!("{name}: {other:?}"),
     }
 }
 
-/// BananaV's own Crop, an OFX plug-in built into BananaV, as VEGAS's: in
+/// ConsLab's own Crop, an OFX plug-in built into ConsLab, as VEGAS's: in
 /// Video FX's Utility category; added to the selected event by its
 /// preset's +, its settings in the FX window as VEGAS draws them (the
 /// position's box open); its handles on the preview (the left edge dragged
@@ -1179,7 +1179,7 @@ fn captura_crop() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -1362,7 +1362,7 @@ fn captura_crop_predefinicoes() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -1399,8 +1399,8 @@ fn captura_crop_predefinicoes() {
     snap(&mut h, "crop_metade_de_cima");
 }
 
-/// BananaV's own LUT Filter, as VEGAS's: in Video FX's Color with
-/// BananaV's looks as presets, its window (Name, File with its Browse…,
+/// ConsLab's own LUT Filter, as VEGAS's: in Video FX's Color with
+/// ConsLab's looks as presets, its window (Name, File with its Browse…,
 /// Interpolation, Strength), a table's path typed in naming it after its
 /// title, Tetrahedral picked.
 #[test]
@@ -1428,7 +1428,7 @@ fn captura_lut_filter() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -1443,7 +1443,7 @@ fn captura_lut_filter() {
         .expect("LUT Filter")
         .click();
     settle(&mut h);
-    // VEGAS's has none: BananaV's looks.
+    // VEGAS's has none: ConsLab's looks.
     for preset in [
         "Warm",
         "Cool",
@@ -1483,8 +1483,8 @@ fn captura_lut_filter() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-/// BananaV's own White Balance, as VEGAS's: in Video FX's Color with
-/// BananaV's lights as presets (VEGAS's has none), its window (the neutral
+/// ConsLab's own White Balance, as VEGAS's: in Video FX's Color with
+/// ConsLab's lights as presets (VEGAS's has none), its window (the neutral
 /// color in Lab, 5999 K and 10, Equalize Histogram off), a light to take
 /// away from the presets' list at the amount that takes it to gray.
 #[test]
@@ -1497,7 +1497,7 @@ fn captura_white_balance() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -1547,7 +1547,7 @@ fn captura_white_balance() {
     snap(&mut h, "wb_tungstenio");
 }
 
-/// BananaV's own HSL Adjust, as VEGAS's: in Video FX's Color with VEGAS's
+/// ConsLab's own HSL Adjust, as VEGAS's: in Video FX's Color with VEGAS's
 /// presets, its window (Add to hue, Saturation, Luminance) and a preset
 /// from the list.
 #[test]
@@ -1560,7 +1560,7 @@ fn captura_hsl_adjust() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -1596,7 +1596,7 @@ fn captura_hsl_adjust() {
     snap(&mut h, "hsl_inverter");
 }
 
-/// BananaV's own Picture In Picture, as VEGAS's: in Video FX's Utility
+/// ConsLab's own Picture In Picture, as VEGAS's: in Video FX's Utility
 /// with VEGAS's presets, its window (Location, Angle, the scales, Mode,
 /// Shear, Opacity, the corner points) and a preset putting the picture in
 /// the upper left, its handles on the preview.
@@ -1610,7 +1610,7 @@ fn captura_picture_in_picture() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -1693,7 +1693,7 @@ fn captura_picture_in_picture() {
 }
 
 /// Mesh Warp's mesh (its text; empty: the grid at rest).
-fn mesh_text(h: &Harness<'_, BananaApp>) -> String {
+fn mesh_text(h: &Harness<'_, ConsLabApp>) -> String {
     match ofx_value(h, "mesh") {
         Some(bv_timeline::PluginValue::Text(t)) => t,
         None => String::new(),
@@ -1715,7 +1715,7 @@ fn captura_mesh_warp() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -1796,7 +1796,7 @@ fn captura_lens_correction() {
     h.key_press(egui::Key::Enter);
     settle(&mut h);
     // Found Lenses: the list on its row.
-    let on_row = |h: &Harness<'_, BananaApp>, label: &str, role: Role| {
+    let on_row = |h: &Harness<'_, ConsLabApp>, label: &str, role: Role| {
         let row = h.get_by_label(label).rect().center().y;
         h.get_all_by_role(role)
             .map(|n| n.rect().center())
@@ -1816,7 +1816,7 @@ fn captura_lens_correction() {
     }
     h.get_by_label("Nikon AI-S Nikkor 35mm f/2.0").click();
     settle(&mut h);
-    let num = |h: &Harness<'_, BananaApp>, name: &str| match ofx_value(h, name) {
+    let num = |h: &Harness<'_, ConsLabApp>, name: &str| match ofx_value(h, name) {
         Some(bv_timeline::PluginValue::Num(v)) => v,
         v => panic!("{name}: {v:?}"),
     };
@@ -1847,7 +1847,7 @@ fn captura_bezier_masking() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -1929,7 +1929,7 @@ fn captura_batidas_e_andamento() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -1960,7 +1960,7 @@ fn captura_auto_ducking() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -1986,7 +1986,7 @@ fn captura_nao_tempo_real() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -1999,7 +1999,7 @@ fn captura_nao_tempo_real() {
     snap(&mut h, "nao_tempo_real");
 }
 
-/// Builds BananaV's VST 3 test plug-ins and puts them in a folder of
+/// Builds ConsLab's VST 3 test plug-ins and puts them in a folder of
 /// their own as a bundle, as a vendor ships one; the bundle's path.
 fn vst_test_bundle() -> PathBuf {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
@@ -2023,13 +2023,13 @@ fn vst_test_bundle() -> PathBuf {
     let n = N.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     let folder =
         std::env::temp_dir().join(format!("bananav-telas-vst3-{}-{n}", std::process::id()));
-    let bundle = folder.join("BananaV Tests.vst3");
+    let bundle = folder.join("ConsLab Tests.vst3");
     std::fs::create_dir_all(&bundle).unwrap();
     mac_info_plist(&bundle);
     // On a Mac, Core Foundation is not asked before the executable is in:
     // it keeps a bundle as it first saw it for as long as the process runs.
     let library = if cfg!(target_os = "macos") {
-        bundle.join("Contents").join("MacOS").join("BananaV Tests")
+        bundle.join("Contents").join("MacOS").join("ConsLab Tests")
     } else {
         bv_vst3::library_of(&bundle)
     };
@@ -2039,7 +2039,7 @@ fn vst_test_bundle() -> PathBuf {
 }
 
 /// The selected event's VST 3 effect.
-fn vst_fx(h: &Harness<'_, BananaApp>) -> bv_timeline::VstFx {
+fn vst_fx(h: &Harness<'_, ConsLabApp>) -> bv_timeline::VstFx {
     let clip = h.state().clip_for_review().expect("the event");
     clip.effects
         .iter()
@@ -2049,7 +2049,7 @@ fn vst_fx(h: &Harness<'_, BananaApp>) -> bv_timeline::VstFx {
 
 /// VST 3 plug-ins: the Plug-In Chooser's VST3 folder (the plug-ins found
 /// in Preferences' folders), one added to an audio event, and its page in
-/// the FX window — BananaV's generic editor: the plug-in's parameters as
+/// the FX window — ConsLab's generic editor: the plug-in's parameters as
 /// rows with its own texts (its hidden meter not), a switch changed going
 /// back into the effect's values and state.
 #[test]
@@ -2064,7 +2064,7 @@ fn captura_vst3() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -2074,7 +2074,7 @@ fn captura_vst3() {
     h.get_by_label("VST3").click();
     settle(&mut h);
     snap(&mut h, "vst3_seletor");
-    let item = h.get_by_label("BananaV Tests").rect().center();
+    let item = h.get_by_label("ConsLab Tests").rect().center();
     double_click_at(&mut h, item);
     h.get_by_label("OK").click();
     settle(&mut h);
@@ -2084,7 +2084,7 @@ fn captura_vst3() {
     }
     assert!(h.query_all_by_label("Meter").next().is_none());
     let fx = vst_fx(&h);
-    assert_eq!(fx.name, "BananaV Tests");
+    assert_eq!(fx.name, "ConsLab Tests");
     // The bypass switched on: the effect's value and its state follow.
     let bypass = h.get_by_label("Bypass").rect();
     click_at(&mut h, egui::pos2(bypass.right() + 24.0, bypass.center().y));
@@ -2099,7 +2099,7 @@ fn captura_vst3() {
 }
 
 /// The settings of the selected event's Modern Equalizer.
-fn eq_settings(h: &Harness<'_, BananaApp>) -> bv_engine::modern_eq::Settings {
+fn eq_settings(h: &Harness<'_, ConsLabApp>) -> bv_engine::modern_eq::Settings {
     let clip = h.state().clip_for_review().expect("the event");
     let e = clip
         .effects
@@ -2131,7 +2131,7 @@ fn captura_barramentos() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -2160,7 +2160,7 @@ fn captura_trilhas_de_barramento() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -2186,7 +2186,7 @@ fn captura_project_notes() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -2213,14 +2213,14 @@ fn captura_botoes_visiveis() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
             app,
         );
     settle(&mut h);
-    let count = |h: &Harness<'_, BananaApp>, label: &str| h.query_all_by_label(label).count();
+    let count = |h: &Harness<'_, ConsLabApp>, label: &str| h.query_all_by_label(label).count();
     // More, as VEGAS's: the commands of the buttons not shown.
     h.get_all_by_label("More").next().expect("More").click();
     settle(&mut h);
@@ -2269,7 +2269,7 @@ fn captura_fades_como_o_vegas() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -2310,7 +2310,7 @@ fn captura_trilha_de_ajuste() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -2338,7 +2338,7 @@ fn captura_trilha_de_ajuste() {
         "Thin All Points",
         "Reset All",
     ];
-    let count = |h: &Harness<'_, BananaApp>, label: &str| h.query_all_by_label(label).count();
+    let count = |h: &Harness<'_, ConsLabApp>, label: &str| h.query_all_by_label(label).count();
     let before: Vec<usize> = labels.iter().map(|l| count(&h, l)).collect();
     right_click_at(&mut h, point);
     settle(&mut h);
@@ -2418,7 +2418,7 @@ fn captura_envelopes_de_volume() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -2446,7 +2446,7 @@ fn captura_ponto_do_envelope_e_video_na_trilha_de_ajuste() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -2478,7 +2478,7 @@ fn captura_transicao_na_timeline() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -2491,7 +2491,7 @@ fn captura_transicao_na_timeline() {
     snap(&mut h, "transicao_janela");
 }
 
-/// BananaV's official logo where the banana was: the toolbar's corner and
+/// ConsLab's official logo where the banana was: the toolbar's corner and
 /// the Explorer's project files, in Thumbnails and in Details.
 #[test]
 #[ignore = "renders images for visual review"]
@@ -2508,7 +2508,7 @@ fn captura_logo_oficial() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -2536,7 +2536,7 @@ fn captura_enquadramento() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -2568,13 +2568,13 @@ fn captura_enquadramento() {
 }
 
 /// How long the main window's frames take with this computer's plug-ins
-/// known (BananaV's cache of them: hundreds of Sapphire's say), without
+/// known (ConsLab's cache of them: hundreds of Sapphire's say), without
 /// an effect of theirs and with one in the FX window. Prints the times.
 #[test]
 #[ignore = "reads this computer's plug-in cache; prints timings"]
 fn frames_with_this_computers_plug_ins() {
     let Some(path) = std::env::var_os("APPDATA")
-        .map(|a| PathBuf::from(a).join("BananaV").join("ofx_cache.json"))
+        .map(|a| PathBuf::from(a).join("ConsLab").join("ofx_cache.json"))
         .filter(|p| p.exists())
     else {
         eprintln!("no plug-in cache here");
@@ -2598,7 +2598,7 @@ fn frames_with_this_computers_plug_ins() {
             .with_size(egui::vec2(1600.0, 1000.0))
             .with_pixels_per_point(1.0)
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     apply_theme(ui.ctx());
                     app.frame(ui);
                 },
@@ -2621,7 +2621,7 @@ fn frames_with_this_computers_plug_ins() {
     }
 }
 
-/// Another maker's plug-ins in BananaV: a Sapphire effect on an event, its
+/// Another maker's plug-ins in ConsLab: a Sapphire effect on an event, its
 /// settings in the FX window and its picture in the preview. Needs
 /// Sapphire OFX installed (skipped otherwise); its binary is loaded here,
 /// and told it is done with at the end (its preset browser waits in the
@@ -2656,7 +2656,7 @@ fn captura_sapphire() {
             .with_pixels_per_point(1.0)
             .wgpu()
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     apply_theme(ui.ctx());
                     app.frame(ui);
                 },
@@ -2681,7 +2681,7 @@ fn captura_lista_de_trilhas_larguras() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -2707,7 +2707,7 @@ fn captura_controles_do_cabecalho() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -2730,7 +2730,7 @@ fn captura_propriedades_padrao_de_trilha() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -2754,7 +2754,7 @@ fn captura_grupos_de_trilhas() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -2779,7 +2779,7 @@ fn captura_surround_panner() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -2809,7 +2809,7 @@ fn captura_color_grading() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -2870,7 +2870,7 @@ fn captura_mixing_console() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -2911,7 +2911,7 @@ fn captura_mixing_console_padrao() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -2941,7 +2941,7 @@ fn captura_mixing_console_show_all() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -2967,7 +2967,7 @@ fn captura_modern_eq() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -3035,7 +3035,7 @@ fn captura_modern_eq() {
     );
     // A/B: B starts as a copy of A; band 1 deleted there (a double-click
     // on its circle) is back on A.
-    let ab = |h: &Harness<'_, BananaApp>, name: &str| {
+    let ab = |h: &Harness<'_, ConsLabApp>, name: &str| {
         h.get_all_by_label(name)
             .find(|n| n.rect().bottom() < graph.top() && n.rect().left() > graph.left() - 60.0)
             .map(|n| n.rect().center())
@@ -3055,7 +3055,7 @@ fn captura_modern_eq() {
 }
 
 /// A text parameter of the selected event's OFX effects (empty: none).
-fn ofx_text(h: &Harness<'_, BananaApp>, name: &str) -> String {
+fn ofx_text(h: &Harness<'_, ConsLabApp>, name: &str) -> String {
     match ofx_value(h, name) {
         Some(bv_timeline::PluginValue::Text(t)) => t,
         None => String::new(),
@@ -3079,7 +3079,7 @@ fn captura_color_match() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -3106,7 +3106,7 @@ fn captura_color_match() {
     }
     snap(&mut h, "color_match_janela");
     // The FX window's Preview buttons, the source's first.
-    let previews = |h: &Harness<'_, BananaApp>| {
+    let previews = |h: &Harness<'_, ConsLabApp>| {
         let mut v: Vec<egui::Rect> = h
             .get_all_by_label("Preview")
             .filter(|n| n.accesskit_node().role() == egui::accesskit::Role::Button)
@@ -3147,7 +3147,7 @@ fn captura_flicker_control() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -3197,7 +3197,7 @@ fn captura_flicker_control() {
     snap(&mut h, "flicker_adicao");
 }
 
-/// BananaV's own Saturation Adjust, as VEGAS's: in Video FX's Color with
+/// ConsLab's own Saturation Adjust, as VEGAS's: in Video FX's Color with
 /// VEGAS's presets, its window (Amount, Center, Spread, Low, High) and a
 /// preset from the list.
 #[test]
@@ -3210,7 +3210,7 @@ fn captura_saturation_adjust() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -3250,7 +3250,7 @@ fn captura_saturation_adjust() {
 
 /// The harness on the demo project with Video FX's `category` open and
 /// `effect` picked in it.
-fn video_fx_harness(category: &str, effect: &str) -> Harness<'static, BananaApp> {
+fn video_fx_harness(category: &str, effect: &str) -> Harness<'static, ConsLabApp> {
     let mut app = new_app();
     app.load_demo();
     let mut h = Harness::builder()
@@ -3258,7 +3258,7 @@ fn video_fx_harness(category: &str, effect: &str) -> Harness<'static, BananaApp>
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -3289,7 +3289,7 @@ fn video_fx_harness(category: &str, effect: &str) -> Harness<'static, BananaApp>
     h
 }
 
-/// BananaV's own Border, as VEGAS's: in Video FX's Creative with VEGAS's
+/// ConsLab's own Border, as VEGAS's: in Video FX's Creative with VEGAS's
 /// presets; its window shows what the type uses (Blurred: the size; a
 /// bevel: its angle and color; Solid: the color with its alpha, and the
 /// picker's alpha slider).
@@ -3342,7 +3342,7 @@ fn captura_border() {
     snap(&mut h, "border_azul");
 }
 
-/// BananaV's own Black Bar Fill, as VEGAS's: in Video FX's Utility with
+/// ConsLab's own Black Bar Fill, as VEGAS's: in Video FX's Utility with
 /// VEGAS's presets; its window (Foreground and Background, each with its
 /// Location, Scale and blur) and a preset moving the picture left.
 #[test]
@@ -3373,7 +3373,7 @@ fn captura_black_bar_fill() {
     snap(&mut h, "bbf_esquerda");
 }
 
-/// BananaV's own Unsharp Mask, as VEGAS's: in Video FX's Blur with VEGAS's
+/// ConsLab's own Unsharp Mask, as VEGAS's: in Video FX's Blur with VEGAS's
 /// presets; its window (Amount, Radius, Threshold) and Extreme, its Amount
 /// past the slider's end (a dot there instead of the knob, as VEGAS's).
 #[test]
@@ -3402,7 +3402,7 @@ fn captura_unsharp_mask() {
     snap(&mut h, "unsharp_extreme");
 }
 
-/// BananaV's own Add Noise, as VEGAS's: in Video FX's Creative with VEGAS's
+/// ConsLab's own Add Noise, as VEGAS's: in Video FX's Creative with VEGAS's
 /// presets; its window (Noise level and three checkboxes) and Color.
 #[test]
 #[ignore = "renders images for visual review"]
@@ -3428,7 +3428,7 @@ fn captura_add_noise() {
     snap(&mut h, "noise_cor");
 }
 
-/// BananaV's own Timecode, as VEGAS's: in Video FX's Utility with VEGAS's
+/// ConsLab's own Timecode, as VEGAS's: in Video FX's Utility with VEGAS's
 /// presets; its window (the format, the alignments, Width and Height) and
 /// Seconds; the time written in the preview's lower right.
 #[test]
@@ -3464,7 +3464,7 @@ fn captura_timecode() {
     snap(&mut h, "timecode_segundos");
 }
 
-/// BananaV's own Color Balance, as VEGAS's: in Video FX's Color with
+/// ConsLab's own Color Balance, as VEGAS's: in Video FX's Color with
 /// VEGAS's presets, its window (Red, Green, Blue, Type, Preserve
 /// luminosity) and a preset from the list.
 #[test]
@@ -3493,7 +3493,7 @@ fn captura_color_balance() {
     snap(&mut h, "balance_azul_realces");
 }
 
-/// BananaV's own Brightness and Contrast, as VEGAS 23's: in Video FX's
+/// ConsLab's own Brightness and Contrast, as VEGAS 23's: in Video FX's
 /// Color with VEGAS's presets; its window (Brightness, Contrast, Contrast
 /// center, each with its clock, Automatic Contrast closed); Automatic
 /// Contrast opened (Input's Histogram Cut-Off, Output's Minimum and
@@ -3543,7 +3543,7 @@ fn captura_brightness_contrast() {
     snap(&mut h, "brilho_contraste_preset");
 }
 
-/// BananaV's own Levels, as VEGAS 23's: in Video FX's Color with VEGAS's
+/// ConsLab's own Levels, as VEGAS 23's: in Video FX's Color with VEGAS's
 /// presets; its window (Channel, Input start and end, Output start and
 /// end, Gamma — each with its clock, Channel's too); a preset from the
 /// list.
@@ -3592,7 +3592,7 @@ struct EffectScreens {
     file: &'static str,
 }
 
-/// BananaV's own Black and White, Invert and Sepia, as VEGAS 23's: each in
+/// ConsLab's own Black and White, Invert and Sepia, as VEGAS 23's: each in
 /// Video FX's Color with VEGAS's presets, its window and a preset picked.
 #[test]
 #[ignore = "renders images for visual review"]
@@ -3672,7 +3672,7 @@ fn effect_screens(cases: &[EffectScreens]) {
     }
 }
 
-/// BananaV's own Gaussian Blur, Sharpen, Vignette, Mirror and Glow, as
+/// ConsLab's own Gaussian Blur, Sharpen, Vignette, Mirror and Glow, as
 /// VEGAS 23's: each in its Video FX category with VEGAS's presets, its
 /// window and a preset picked.
 #[test]
@@ -3770,7 +3770,7 @@ fn preview_estreito() {
             .with_pixels_per_point(1.0)
             .wgpu()
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     apply_theme(ui.ctx());
                     app.frame(ui);
                 },
@@ -3788,7 +3788,7 @@ fn preview_estreito() {
     }
 }
 
-/// BananaV's Pan/Crop as VEGAS 23's: the workspace alone at first (Show
+/// ConsLab's Pan/Crop as VEGAS 23's: the workspace alone at first (Show
 /// Properties off), VEGAS's grid, the box in dark and light dashes with
 /// the rotation circle round it; the shortcut menu VEGAS's six; a drag
 /// round the box turns it; Show Properties shows them.
@@ -3802,7 +3802,7 @@ fn pancrop_como_o_vegas() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -3813,7 +3813,7 @@ fn pancrop_como_o_vegas() {
     h.state_mut().open_clip_window("pancrop");
     snap(&mut h, "pancrop_vegas");
     let event = h.state().clip_for_review().expect("the event").id;
-    let spot = |h: &Harness<'_, BananaApp>, sx: f32, sy: f32| {
+    let spot = |h: &Harness<'_, ConsLabApp>, sx: f32, sy: f32| {
         h.state()
             .pan_crop_spot_for_review(sx, sy)
             .expect("the box drawn")
@@ -3882,7 +3882,7 @@ fn pancrop_quadros_chave_como_o_vegas() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -3906,17 +3906,17 @@ fn pancrop_quadros_chave_como_o_vegas() {
         assert!(h.query_all_by_label(label).next().is_some(), "no {label}");
     }
     let event = h.state().clip_for_review().expect("the event").id;
-    let key = |h: &Harness<'_, BananaApp>, i: usize| {
+    let key = |h: &Harness<'_, ConsLabApp>, i: usize| {
         h.state()
             .pan_crop_key_spot_for_review(false, i)
             .expect("the keyframe drawn")
     };
-    let lane = |h: &Harness<'_, BananaApp>, f: f32| {
+    let lane = |h: &Harness<'_, ConsLabApp>, f: f32| {
         h.state()
             .pan_crop_lane_spot_for_review(false, f)
             .expect("the row drawn")
     };
-    let curves = |h: &Harness<'_, BananaApp>| -> Vec<KeyCurve> {
+    let curves = |h: &Harness<'_, ConsLabApp>| -> Vec<KeyCurve> {
         let c = h.state().clip_by_id_for_review(event).expect("the event");
         c.pan_crop.keys.iter().map(|k| k.curve).collect()
     };
@@ -4043,7 +4043,7 @@ fn captura_aces() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -4119,7 +4119,7 @@ fn captura_aces() {
     settle(&mut h);
 }
 
-/// BananaV's own Color Corrector (Secondary), as VEGAS's: in Video FX's
+/// ConsLab's own Color Corrector (Secondary), as VEGAS's: in Video FX's
 /// Color with VEGAS's presets; its window (Chrominance's wheel under its
 /// triangle, the corrections, Select effect range, the masks' boxes and
 /// the limits' groups, opened); a preset from the list.
@@ -4174,7 +4174,7 @@ fn captura_color_corrector_secondary() {
 
 /// The keyframes of the Crop's parameter `label` in its keyframe
 /// controller, left to right.
-fn crop_keys(h: &Harness<'_, BananaApp>, label: &str) -> Vec<egui::Rect> {
+fn crop_keys(h: &Harness<'_, ConsLabApp>, label: &str) -> Vec<egui::Rect> {
     let mut v: Vec<egui::Rect> = h
         .query_all_by_label_contains(&format!("Keyframe of {label} at "))
         .map(|n| n.rect())
@@ -4187,7 +4187,7 @@ fn crop_keys(h: &Harness<'_, BananaApp>, label: &str) -> Vec<egui::Rect> {
 /// numbers' rows; a keyframe's menu and the effect row's; the box that
 /// picks keyframes (the cursor following it); Curves; the bar over it
 /// dragged; its scroll bar's end zooming; the Columns buttons.
-fn keyframe_controller(h: &mut Harness<'_, BananaApp>) {
+fn keyframe_controller(h: &mut Harness<'_, ConsLabApp>) {
     // Location's clock (X Crop's says it animates: Y Crop's, then
     // Location's).
     h.get_all_by_label("Animate")
@@ -4296,14 +4296,14 @@ fn keyframe_controller(h: &mut Harness<'_, BananaApp>) {
 
 /// Closes a menu with a click on an empty spot of the FX window (the
 /// main window takes Escape when the dialogs are embedded).
-fn close_menu(h: &mut Harness<'_, BananaApp>) {
+fn close_menu(h: &mut Harness<'_, ConsLabApp>) {
     let angle = h.get_by_label("Angle:").rect();
     click_at(h, egui::pos2(angle.left() + 230.0, angle.top() - 40.0));
     settle(h);
 }
 
 /// A right click at `at`.
-fn right_click_at(h: &mut Harness<'_, BananaApp>, at: egui::Pos2) {
+fn right_click_at(h: &mut Harness<'_, ConsLabApp>, at: egui::Pos2) {
     h.event(egui::Event::PointerMoved(at));
     h.step();
     for pressed in [true, false] {
@@ -4318,7 +4318,7 @@ fn right_click_at(h: &mut Harness<'_, BananaApp>, at: egui::Pos2) {
 }
 
 /// The curves of the selected event's Color Curves.
-fn curves_value(h: &Harness<'_, BananaApp>) -> Vec<Vec<bv_core::curve::CurvePoint>> {
+fn curves_value(h: &Harness<'_, ConsLabApp>) -> Vec<Vec<bv_core::curve::CurvePoint>> {
     match ofx_value(h, "curves") {
         Some(bv_timeline::PluginValue::Curves(c)) => c,
         None => vec![bv_core::curve::IDENTITY.to_vec(); 3],
@@ -4328,7 +4328,7 @@ fn curves_value(h: &Harness<'_, BananaApp>) -> Vec<Vec<bv_core::curve::CurvePoin
 
 /// Picks `item` in the drop-down list showing `shown` (the item nearest
 /// the list: others may have its name).
-fn pick_in_list(h: &mut Harness<'_, BananaApp>, shown: &str, item: &str) {
+fn pick_in_list(h: &mut Harness<'_, ConsLabApp>, shown: &str, item: &str) {
     let list = h.get_by_value(shown).rect();
     h.get_by_value(shown).click();
     settle(h);
@@ -4345,7 +4345,7 @@ fn pick_in_list(h: &mut Harness<'_, BananaApp>, shown: &str, item: &str) {
 }
 
 /// Both clicks of a double-click in one frame.
-fn double_click_at(h: &mut Harness<'_, BananaApp>, at: egui::Pos2) {
+fn double_click_at(h: &mut Harness<'_, ConsLabApp>, at: egui::Pos2) {
     h.event(egui::Event::PointerMoved(at));
     h.step();
     for _ in 0..2 {
@@ -4362,7 +4362,7 @@ fn double_click_at(h: &mut Harness<'_, BananaApp>, at: egui::Pos2) {
     settle(h);
 }
 
-/// BananaV's own Color Curves, an OFX plug-in, as VEGAS's: in Video FX's
+/// ConsLab's own Color Curves, an OFX plug-in, as VEGAS's: in Video FX's
 /// Color category with VEGAS's presets; its curves' editor in the FX
 /// window (the channel, the other channels shown, the bar of what the
 /// curves make of a ramp); a point added with a double-click, dragged and
@@ -4379,7 +4379,7 @@ fn captura_color_curves() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -4472,7 +4472,7 @@ fn captura_color_curves() {
 }
 
 /// A left click at `at` with `modifiers` held (Ctrl, Shift).
-fn click_with(h: &mut Harness<'_, BananaApp>, at: egui::Pos2, modifiers: egui::Modifiers) {
+fn click_with(h: &mut Harness<'_, ConsLabApp>, at: egui::Pos2, modifiers: egui::Modifiers) {
     h.event(egui::Event::ModifiersChanged(modifiers));
     h.event(egui::Event::PointerMoved(at));
     for pressed in [true, false] {
@@ -4490,7 +4490,7 @@ fn click_with(h: &mut Harness<'_, BananaApp>, at: egui::Pos2, modifiers: egui::M
 
 /// The control labelled `label` nearest `to` (a menu's item, not a button
 /// of the same name).
-fn nearest(h: &Harness<'_, BananaApp>, label: &str, to: egui::Pos2) -> egui::Rect {
+fn nearest(h: &Harness<'_, ConsLabApp>, label: &str, to: egui::Pos2) -> egui::Rect {
     h.get_all_by_label(label)
         .map(|n| n.rect())
         .min_by(|a, b| a.center().distance(to).total_cmp(&b.center().distance(to)))
@@ -4514,7 +4514,7 @@ fn captura_color_curves_rgb_menus_animate() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -4623,7 +4623,7 @@ fn captura_color_curves_rgb_menus_animate() {
         .expect("the Animate button")
         .click();
     settle(&mut h);
-    let keys = |h: &Harness<'_, BananaApp>| {
+    let keys = |h: &Harness<'_, ConsLabApp>| {
         h.state()
             .clip_for_review()
             .and_then(|c| {
@@ -4653,7 +4653,7 @@ fn captura_color_curves_rgb_menus_animate() {
 }
 
 /// The value of a parameter of the selected event's Color Corrector.
-fn corrector_value(h: &Harness<'_, BananaApp>, name: &str) -> Vec<f64> {
+fn corrector_value(h: &Harness<'_, ConsLabApp>, name: &str) -> Vec<f64> {
     match ofx_value(h, name) {
         Some(bv_timeline::PluginValue::Num(v)) => v,
         None => vec![0.0, 0.0],
@@ -4661,7 +4661,7 @@ fn corrector_value(h: &Harness<'_, BananaApp>, name: &str) -> Vec<f64> {
     }
 }
 
-/// BananaV's own Color Corrector, as VEGAS's: in Video FX's Color category
+/// ConsLab's own Color Corrector, as VEGAS's: in Video FX's Color category
 /// with VEGAS's presets; in the FX window its three wheels (drawn by the
 /// plug-in), Saturation, Gamma, Gain and Offset; a preset's wheel; a click
 /// on a wheel sets it; an eyedropper takes a color on the preview.
@@ -4675,7 +4675,7 @@ fn captura_color_corrector() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -4767,7 +4767,7 @@ fn captura_color_corrector() {
     snap(&mut h, "corretor_roda_centrada");
 }
 
-/// BananaV's own Cookie Cutter and Layer Dimensionality, as VEGAS's: in
+/// ConsLab's own Cookie Cutter and Layer Dimensionality, as VEGAS's: in
 /// Video FX with VEGAS's presets; Cookie Cutter's color as VEGAS draws an
 /// OFX color (its swatch, its HSV numbers and, open, the picker), its
 /// shapes and its center's handle on the preview; Layer Dimensionality's
@@ -4783,7 +4783,7 @@ fn captura_cookie_cutter_e_layer_dimensionality() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -4932,7 +4932,7 @@ fn captura_cookie_cutter_e_layer_dimensionality() {
     snap(&mut h, "layer_predefinicao");
 }
 
-/// BananaV's own Pixelate, as VEGAS's: in Video FX's Creative with
+/// ConsLab's own Pixelate, as VEGAS's: in Video FX's Creative with
 /// VEGAS's presets, then Large added (its two numbers and the preview in
 /// blocks) and Medium Horizontal picked from the FX window's list.
 #[test]
@@ -4945,7 +4945,7 @@ fn captura_pixelate() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -4958,7 +4958,7 @@ fn captura_pixelate() {
     assert_eq!(
         h.query_all_by_label("Pixelate").count(),
         1,
-        "one Pixelate: BananaV's plug-in"
+        "one Pixelate: ConsLab's plug-in"
     );
     h.get_by_label("Pixelate").click();
     settle(&mut h);
@@ -4986,7 +4986,7 @@ fn captura_pixelate() {
 }
 
 /// Presses and lets go of a key where the keyboard is.
-fn press(h: &mut Harness<'_, BananaApp>, key: egui::Key, modifiers: egui::Modifiers) {
+fn press(h: &mut Harness<'_, ConsLabApp>, key: egui::Key, modifiers: egui::Modifiers) {
     for pressed in [true, false] {
         h.event(egui::Event::Key {
             key,
@@ -5012,7 +5012,7 @@ fn captura_track_motion() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -5035,7 +5035,7 @@ fn captura_track_motion_3d() {
             .with_pixels_per_point(1.0)
             .wgpu()
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     apply_theme(ui.ctx());
                     app.frame(ui);
                 },
@@ -5060,7 +5060,7 @@ fn captura_compositores() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -5089,7 +5089,7 @@ fn captura_multicamera() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -5112,7 +5112,7 @@ fn captura_takes() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -5136,7 +5136,7 @@ fn captura_envelopes_de_evento() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -5159,7 +5159,7 @@ fn captura_envelope_pintado() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -5185,7 +5185,7 @@ fn captura_loudness() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -5205,7 +5205,7 @@ fn captura_loudness() {
     snap(&mut h, "loudness_atsc");
 }
 
-/// Titles & Text, BananaV's own text generator: Media Generator's Titles
+/// Titles & Text, ConsLab's own text generator: Media Generator's Titles
 /// and Text category with its presets; Insert › Text Media puts one at the
 /// cursor with its Video Media Generators window open (the text, the font,
 /// its size…), and the preview shows it with its box and anchor.
@@ -5219,7 +5219,7 @@ fn captura_titulos() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -5309,7 +5309,7 @@ fn captura_seletor_busca() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -5350,7 +5350,7 @@ fn captura_plugin_ofx() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -5361,7 +5361,7 @@ fn captura_plugin_ofx() {
     settle(&mut h);
     h.get_by_label("Plug-In Chain…").click();
     settle(&mut h);
-    h.get_by_label("BananaV Tests").click();
+    h.get_by_label("ConsLab Tests").click();
     settle(&mut h);
     snap(&mut h, "ofx_seletor");
     for label in ["Invert (test)", "Add", "OK"] {
@@ -5472,7 +5472,7 @@ fn captura_plugin_ofx() {
     // The Plug-In Manager: the plug-ins found and the folders searched.
     h.state_mut().show_tab_named("Plug-In Manager");
     settle(&mut h);
-    h.get_by_label("BananaV Tests").click();
+    h.get_by_label("ConsLab Tests").click();
     snap(&mut h, "ofx_gerenciador");
 
     // Transitions: the plug-in's, its sample drawn by the plug-in; its +
@@ -5551,7 +5551,7 @@ fn captura_trimmer_quadros_e_canal_preview() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -5582,7 +5582,7 @@ fn captura_mascaras_pan_crop() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -5611,7 +5611,7 @@ fn captura_propriedades_do_evento() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -5641,7 +5641,7 @@ fn captura_mascaras_selecao() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -5649,7 +5649,7 @@ fn captura_mascaras_selecao() {
         );
     assert!(h.state_mut().pan_crop_masks_for_review());
     settle(&mut h);
-    let spot = |h: &Harness<'_, BananaApp>, x: f32, y: f32| {
+    let spot = |h: &Harness<'_, ConsLabApp>, x: f32, y: f32| {
         h.state()
             .pan_crop_media_spot_for_review(x, y)
             .expect("the workspace drawn")
@@ -5677,7 +5677,7 @@ fn captura_pan_crop_na_cadeia() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -5741,7 +5741,7 @@ fn captura_cadeia_longa() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -5753,13 +5753,13 @@ fn captura_cadeia_longa() {
         .fx_window_size_for_review(&ctx, egui::vec2(620.0, 460.0));
     settle(&mut h);
     snap(&mut h, "cadeia_longa");
-    let scroll = |h: &mut Harness<'_, BananaApp>| {
+    let scroll = |h: &mut Harness<'_, ConsLabApp>| {
         h.get_by_label("Scroll Right").click();
         settle(h);
     };
     scroll(&mut h);
     snap(&mut h, "cadeia_longa_rolada");
-    let at_end = |h: &Harness<'_, BananaApp>| {
+    let at_end = |h: &Harness<'_, ConsLabApp>| {
         h.get_by_label("Scroll Right")
             .accesskit_node()
             .is_disabled()
@@ -5786,7 +5786,7 @@ fn captura_botoes_do_transporte() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -5810,7 +5810,7 @@ fn captura_legendas() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -5834,7 +5834,7 @@ fn captura_vista_360() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -5858,7 +5858,7 @@ fn captura_mapeamento_de_canais() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -5880,7 +5880,7 @@ fn captura_controle_generico() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -5904,7 +5904,7 @@ fn captura_costura_360() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -5933,7 +5933,7 @@ fn captura_video_stabilization() {
             .with_pixels_per_point(1.0)
             .wgpu()
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     apply_theme(ui.ctx());
                     app.frame(ui);
                 },
@@ -5950,7 +5950,7 @@ fn captura_video_stabilization() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -5979,7 +5979,7 @@ fn captura_motion_tracking() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -6000,7 +6000,7 @@ fn captura_mackie_control() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -6025,7 +6025,7 @@ fn captura_exibicao_2026() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -6049,7 +6049,7 @@ fn captura_automacao_fx() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -6072,7 +6072,7 @@ fn captura_camadas_da_trilha() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -6098,7 +6098,7 @@ fn captura_envelopes_ofx() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -6158,7 +6158,7 @@ fn captura_pacotes_de_filtros() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -6225,7 +6225,7 @@ fn captura_tags_e_busca() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -6255,7 +6255,7 @@ fn captura_storyboards() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -6283,7 +6283,7 @@ fn captura_arquivo_do_projeto() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -6310,7 +6310,7 @@ fn medir_arrasto_da_agulha() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -6371,7 +6371,7 @@ fn comparar_8_e_32_bits() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -6414,7 +6414,7 @@ fn captura_layouts() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -6448,14 +6448,14 @@ fn captura_menu_e_janelas_de_layout() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
             app,
         );
     settle(&mut h);
-    let open_submenu = |h: &mut Harness<'_, BananaApp>| {
+    let open_submenu = |h: &mut Harness<'_, ConsLabApp>| {
         h.get_by_label("View").click();
         for _ in 0..4 {
             h.step();
@@ -6496,7 +6496,7 @@ fn captura_alcances() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -6560,7 +6560,7 @@ fn alcances_da_cartela() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -6592,7 +6592,7 @@ fn edit_details(show: &str, name: &str) {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -6633,7 +6633,7 @@ fn captura_command_properties() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -6656,7 +6656,7 @@ fn captura_marker_tool() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -6681,7 +6681,7 @@ fn captura_trimmer_edicao() {
             .with_pixels_per_point(1.0)
             .wgpu()
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     apply_theme(ui.ctx());
                     app.frame(ui);
                 },
@@ -6704,7 +6704,7 @@ fn captura_subclipes() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -6727,7 +6727,7 @@ fn captura_gravar_dvd() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -6753,7 +6753,7 @@ fn captura_gravar_cd() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -6783,7 +6783,7 @@ fn captura_preview_fader() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -6825,7 +6825,7 @@ fn captura_explorer_miniaturas() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -6858,7 +6858,7 @@ fn captura_trechos_nas_miniaturas() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -6919,7 +6919,7 @@ fn captura_midia_gerada_e_trilha_de_ajuste() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -6968,7 +6968,7 @@ fn captura_credit_roll() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -7011,7 +7011,7 @@ fn captura_gl_transition_custom() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -7062,7 +7062,7 @@ fn captura_copia_de_midia_gerada() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -7116,7 +7116,7 @@ fn captura_trimmer_como_o_vegas() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -7132,7 +7132,7 @@ fn captura_trimmer_como_o_vegas() {
         more.expect("More"),
     );
     // Esc, and a click on the status bar for a menu Esc leaves open.
-    let close = |h: &mut Harness<'_, BananaApp>| {
+    let close = |h: &mut Harness<'_, ConsLabApp>| {
         h.key_press(egui::Key::Escape);
         settle(h);
         click_at(h, egui::pos2(300.0, 950.0));
@@ -7187,7 +7187,7 @@ fn captura_trimmer_como_o_vegas() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-/// The settings of BananaV's own effects in the FX window, a picture each
+/// The settings of ConsLab's own effects in the FX window, a picture each
 /// for review: `BV_PANELS` names them as "Category/Effect", parted by
 /// semicolons ("Utility/Bézier Masking"); each added at its (Default)
 /// preset — or the one a third part names ("Utility/Flicker Control/Add
@@ -7219,7 +7219,7 @@ fn captura_paineis_de_efeitos() {
     }
 }
 
-/// The settings of BananaV's own generators `BV_GENERATORS` names with a
+/// The settings of ConsLab's own generators `BV_GENERATORS` names with a
 /// preset each ("Checkerboard/Large Tiles;Test Pattern/Ramp"): the preset
 /// added from Media Generator, its Video Media Generators window open.
 #[test]
@@ -7238,7 +7238,7 @@ fn captura_paineis_de_geradores() {
             .with_pixels_per_point(1.0)
             .wgpu()
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     apply_theme(ui.ctx());
                     app.frame(ui);
                 },
@@ -7283,7 +7283,7 @@ fn captura_paineis_de_compositores() {
             .with_pixels_per_point(1.0)
             .wgpu()
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     apply_theme(ui.ctx());
                     app.frame(ui);
                 },
@@ -7295,7 +7295,7 @@ fn captura_paineis_de_compositores() {
     }
 }
 
-/// The settings of BananaV's own transitions `BV_TRANSITIONS` names, with a
+/// The settings of ConsLab's own transitions `BV_TRANSITIONS` names, with a
 /// preset each when given ("org.bananav.Iris/Circle, Out, White Border;
 /// org.bananav.Dissolve"): the demo's first crossfade given it, its FX
 /// window open, `target/telas/painel_<transition>.png`.
@@ -7318,7 +7318,7 @@ fn captura_paineis_de_transicoes() {
             .with_pixels_per_point(1.0)
             .wgpu()
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     apply_theme(ui.ctx());
                     app.frame(ui);
                 },
@@ -7370,7 +7370,7 @@ fn captura_alcas_padrao() {
             .with_pixels_per_point(1.0)
             .wgpu()
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     apply_theme(ui.ctx());
                     app.frame(ui);
                 },
@@ -7412,7 +7412,7 @@ fn captura_raio() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -7468,7 +7468,7 @@ fn captura_paineis_audio() {
             .with_pixels_per_point(1.0)
             .wgpu()
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     apply_theme(ui.ctx());
                     app.frame(ui);
                 },
@@ -7486,7 +7486,7 @@ fn captura_paineis_audio() {
 }
 
 /// Two clicks, a frame apart each press and release, as a hand makes them.
-fn double_click_slowly(h: &mut Harness<'_, BananaApp>, at: egui::Pos2) {
+fn double_click_slowly(h: &mut Harness<'_, ConsLabApp>, at: egui::Pos2) {
     h.event(egui::Event::PointerMoved(at));
     h.step();
     for _ in 0..2 {
@@ -7521,14 +7521,14 @@ fn double_clicking_a_sliders_bar_puts_its_default_back() {
             .with_pixels_per_point(1.0)
             .with_step_dt(1.0 / 60.0)
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     apply_theme(ui.ctx());
                     app.frame(ui);
                 },
                 app,
             );
         settle(&mut h);
-        let params = |h: &Harness<'_, BananaApp>| {
+        let params = |h: &Harness<'_, ConsLabApp>| {
             let clip = h.state().clip_for_review().expect("the event");
             let e = clip
                 .effects
@@ -7564,15 +7564,15 @@ fn double_clicking_a_sliders_bar_puts_its_default_back() {
 /// running them).
 fn vst_test_bundle_with_info() -> PathBuf {
     let bundle = vst_test_bundle();
-    let info = r#"{ "Name": "BananaV Tests", "Factory Info": { "Vendor": "BananaV Tests" },
+    let info = r#"{ "Name": "ConsLab Tests", "Factory Info": { "Vendor": "ConsLab Tests" },
         "Classes": [
-            { "Category": "Audio Module Class", "Name": "BananaV Test Gain",
+            { "Category": "Audio Module Class", "Name": "ConsLab Test Gain",
               "CID": "42414E414E4156544553544741494E31", "Version": "1.0.0",
               "Sub Categories": ["Fx", "Tools", "Stereo"] },
-            { "Category": "Audio Module Class", "Name": "BananaV Test Polarity",
+            { "Category": "Audio Module Class", "Name": "ConsLab Test Polarity",
               "CID": "42414E414E415654455354504F4C4152", "Version": "1.0.0",
               "Sub Categories": ["Fx", "Tools", "Stereo"] },
-            { "Category": "Audio Module Class", "Name": "BananaV Test Programs",
+            { "Category": "Audio Module Class", "Name": "ConsLab Test Programs",
               "CID": "42414E414E41565445535450524F4753", "Version": "1.0.0",
               "Sub Categories": ["Fx", "Tools", "Stereo"] }
         ] }"#;
@@ -7599,7 +7599,7 @@ fn captura_vst3_padrao() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -7609,13 +7609,13 @@ fn captura_vst3_padrao() {
     h.get_by_label("VST3").click();
     settle(&mut h);
     for name in [
-        "BananaV Test Gain",
-        "BananaV Test Polarity",
-        "BananaV Test Programs",
+        "ConsLab Test Gain",
+        "ConsLab Test Polarity",
+        "ConsLab Test Programs",
     ] {
         assert!(h.query_all_by_label(name).next().is_some(), "no {name}");
     }
-    let item = h.get_by_label("BananaV Test Programs").rect().center();
+    let item = h.get_by_label("ConsLab Test Programs").rect().center();
     double_click_at(&mut h, item);
     h.get_by_label("OK").click();
     settle(&mut h);
@@ -7641,7 +7641,7 @@ fn captura_vst3_padrao() {
     snap(&mut h, "vst3_programa_escolhido");
     // The program went into the effect's state (its gain, its program).
     let fx = vst_fx(&h);
-    assert_eq!(fx.name, "BananaV Test Programs");
+    assert_eq!(fx.name, "ConsLab Test Programs");
     assert!(fx.state.len() >= 24, "{} bytes", fx.state.len());
     let at = |k: usize| f64::from_le_bytes(fx.state[k..k + 8].try_into().unwrap());
     assert_eq!((at(0), at(16)), (0.25, 0.5), "Half's gain and program");
@@ -7662,7 +7662,7 @@ fn captura_vst3_preferencias() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -7712,7 +7712,7 @@ fn efx_folder() -> Option<PathBuf> {
     folder.join("x64").is_dir().then_some(folder)
 }
 
-/// VST 2 plug-ins through BananaV's own compatibility, with real ones (the
+/// VST 2 plug-ins through ConsLab's own compatibility, with real ones (the
 /// eFX, 64-bit and 32-bit): the Plug-In Chooser's VST folder, the 64-bit
 /// Compressor's page (its parameters by its own texts, its programs in the
 /// preset list), the 32-bit one's page (run in the 32-bit bridge, built
@@ -7734,7 +7734,7 @@ fn captura_vst2() {
             .with_pixels_per_point(1.0)
             .wgpu()
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     apply_theme(ui.ctx());
                     app.frame(ui);
                 },
@@ -7793,7 +7793,7 @@ fn captura_vst2_preferencias() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -7823,7 +7823,7 @@ fn captura_vst2_preferencias() {
     settle(&mut h);
 }
 
-/// A 32-bit VST 3 module (BananaV's test plug-ins built for i686, their
+/// A 32-bit VST 3 module (ConsLab's test plug-ins built for i686, their
 /// bundle's 32-bit library alone): listed with its mark in the Plug-In
 /// Chooser's VST3 folder, its page in the FX window run in the 32-bit
 /// bridge (built for i686 beforehand) with the bridge's mark, a switch
@@ -7856,7 +7856,7 @@ fn captura_vst3_32bit() {
         .expect("cargo runs");
     assert!(status.success());
     let folder = std::env::temp_dir().join(format!("bananav-telas-vst3-32-{}", std::process::id()));
-    let bundle = folder.join("BananaV Tests.vst3");
+    let bundle = folder.join("ConsLab Tests.vst3");
     std::fs::create_dir_all(&bundle).unwrap();
     let library = bv_vst3::library_32(&bundle);
     std::fs::create_dir_all(library.parent().unwrap()).unwrap();
@@ -7874,7 +7874,7 @@ fn captura_vst3_32bit() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -7884,7 +7884,7 @@ fn captura_vst3_32bit() {
     h.get_by_label("VST3").click();
     settle(&mut h);
     snap(&mut h, "vst3_32bit_seletor");
-    let item = h.get_by_label("BananaV Tests (32-bit)").rect().center();
+    let item = h.get_by_label("ConsLab Tests (32-bit)").rect().center();
     double_click_at(&mut h, item);
     h.get_by_label("OK").click();
     for _ in 0..20 {
@@ -7925,7 +7925,7 @@ fn captura_presets_padrao() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },

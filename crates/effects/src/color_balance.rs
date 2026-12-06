@@ -5,7 +5,7 @@
 //! VEGAS's math, measured on its pictures and on the calibration card:
 //! each channel moves by its slider times a weight of the color's
 //! intensity I, the channels' mean (of the values the host hands over: in
-//! BananaV's 8-bit projects, as VEGAS's, the encoded ones) — I(2 − I) for
+//! ConsLab's 8-bit projects, as VEGAS's, the encoded ones) — I(2 − I) for
 //! Highlights, 4I(1 − I) for Midtones and, mirroring Highlights, 1 − I²
 //! for Shadow. Preserve luminosity takes half of each slider's move from
 //! the other two channels, so the intensity stays: Red 0.1 in the middle

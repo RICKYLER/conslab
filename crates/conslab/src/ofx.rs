@@ -18,14 +18,14 @@ use crate::cpu::{Picture, run};
 use crate::fx::{Frame, Fx, Kind, POINTS, Param, Shape, V, common};
 use crate::overlay;
 
-/// The name BananaV gives the binary the pack is built into.
-pub const BINARY: &str = "Banana Split";
+/// The name ConsLab gives the binary the pack is built into.
+pub const BINARY: &str = "ConsLab Pack";
 
 /// The identifiers of the pack's plug-ins start with it.
 pub const ID_PREFIX: &str = "org.bananav.bananasplit.";
 
 /// The pack's grouping, before each group's own name.
-pub const GROUPING: &str = "Banana Split";
+pub const GROUPING: &str = "ConsLab Pack";
 
 /// The effect whose identifier is `id`.
 pub fn by_id(id: &str) -> Option<&'static Fx> {

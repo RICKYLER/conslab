@@ -1,4 +1,4 @@
-//! QuickTime's own video codecs, decoded by BananaV: what a `.mov` holds
+//! QuickTime's own video codecs, decoded by ConsLab: what a `.mov` holds
 //! when it was made by a program's "Animation" or "None" (uncompressed)
 //! setting — formats Windows has no decoder for. A [`Decoder`] is made from
 //! a track's sample entry (its code, size, depth and color table) and
@@ -22,7 +22,7 @@
 pub enum Error {
     /// The frame's bytes end before the picture does.
     Short,
-    /// A kind of the format BananaV does not decode (Animation's 1 bit).
+    /// A kind of the format ConsLab does not decode (Animation's 1 bit).
     Unsupported(String),
 }
 
@@ -115,7 +115,7 @@ impl Codec {
     }
 }
 
-/// Whether BananaV decodes a track of `code` at `depth` (Animation's 1
+/// Whether ConsLab decodes a track of `code` at `depth` (Animation's 1
 /// bit is not here).
 pub fn supported(code: [u8; 4], depth: u16) -> bool {
     match Codec::of(code) {

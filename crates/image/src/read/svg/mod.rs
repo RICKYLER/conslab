@@ -1,4 +1,4 @@
-//! SVG pictures (W3C's Scalable Vector Graphics 1.1), drawn by BananaV: a
+//! SVG pictures (W3C's Scalable Vector Graphics 1.1), drawn by ConsLab: a
 //! document's shapes — paths, rectangles, circles, ellipses, lines,
 //! polylines and polygons — filled and stroked (dashes, caps, joins), in
 //! solid colors and linear and radial gradients, through groups, `use`,

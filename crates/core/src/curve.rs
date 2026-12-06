@@ -1,4 +1,4 @@
-//! Curves of points (an OpenFX parametric parameter's, as BananaV keeps
+//! Curves of points (an OpenFX parametric parameter's, as ConsLab keeps
 //! and edits them): between two points the curve is a cubic Bézier whose
 //! inner control points are the points' handles. A point the user never
 //! gave handles is passed smoothly, without overshoot (monotone cubic,

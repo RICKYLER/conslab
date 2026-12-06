@@ -1,4 +1,4 @@
-// Banana Split's generated pictures: clouds, textures, gradients, beams.
+// ConsLab Pack's generated pictures: clouds, textures, gradients, beams.
 // Most share their numbers: f0-1 the middle (frame heights), f2 the size,
 // f3 the turn, f4 the brightness, f5 the contrast, f6-8, f9-11, f12-14
 // three colors, f15 how far in their time they are, f16 on each one's own;

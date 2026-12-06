@@ -13,7 +13,7 @@ use bv_timeline::{
     BinId, MediaId, MediaKind, MediaSearch, SearchCondition, SearchField, SearchIn, SearchOp,
 };
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{
     self, Align2, Color32, FontId, Key, Rect, RichText, Sense, Stroke, Ui, pos2, vec2,
 };
@@ -29,7 +29,7 @@ pub(crate) const QUICK_TAGS: usize = 9;
 pub(crate) const PANEL_H: f32 = 30.0 + 3.0 * 18.0 + 8.0;
 
 /// The media the panel tags: those picked together, else the one selected.
-pub(crate) fn selected_media(app: &BananaApp) -> Vec<MediaId> {
+pub(crate) fn selected_media(app: &ConsLabApp) -> Vec<MediaId> {
     let p = app.project();
     let known = |id: &MediaId| p.media(*id).is_some() || p.subclip(*id).is_some();
     if !app.media_window.picked.is_empty() {
@@ -45,7 +45,7 @@ pub(crate) fn selected_media(app: &BananaApp) -> Vec<MediaId> {
 }
 
 /// Quick Tag `n` (0-based), when one is kept.
-fn quick_tag(app: &BananaApp, n: usize) -> Option<String> {
+fn quick_tag(app: &ConsLabApp, n: usize) -> Option<String> {
     app.settings
         .quick_tags
         .get(n)
@@ -54,7 +54,7 @@ fn quick_tag(app: &BananaApp, n: usize) -> Option<String> {
 }
 
 /// Tags `media` with `tag`.
-fn tag_media(app: &mut BananaApp, media: &[MediaId], tag: &str) {
+fn tag_media(app: &mut ConsLabApp, media: &[MediaId], tag: &str) {
     let tag = tag.trim().to_string();
     if tag.is_empty() || media.is_empty() {
         return;
@@ -68,7 +68,7 @@ fn tag_media(app: &mut BananaApp, media: &[MediaId], tag: &str) {
 }
 
 /// Takes `tag` off `media`.
-fn untag_media(app: &mut BananaApp, media: &[MediaId], tag: &str) {
+fn untag_media(app: &mut ConsLabApp, media: &[MediaId], tag: &str) {
     let media = media.to_vec();
     let tag = tag.to_string();
     app.modify(|p| {
@@ -123,7 +123,7 @@ fn number_key(ui_ctx: &egui::Context, shift: bool) -> Option<usize> {
     })
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Ctrl+1 to Ctrl+9 while Project Media has the keys: the Quick Tag
     /// on the selected media.
     pub(crate) fn media_tag_keys(&mut self, ctx: &egui::Context) {
@@ -192,7 +192,7 @@ fn tag_pill(ui: &mut Ui, tag: &str, all: bool) -> bool {
 }
 
 /// The Media Tags panel in `rect`.
-pub(crate) fn tags_panel(ui: &mut Ui, app: &mut BananaApp, rect: Rect) {
+pub(crate) fn tags_panel(ui: &mut Ui, app: &mut ConsLabApp, rect: Rect) {
     let painter = ui.painter();
     painter.hline(
         rect.x_range(),
@@ -333,7 +333,7 @@ pub(crate) fn tags_panel(ui: &mut Ui, app: &mut BananaApp, rect: Rect) {
     grid_resp.context_menu(|ui| quick_tags_menu(ui, app));
 }
 
-fn quick_tags_menu(ui: &mut Ui, app: &mut BananaApp) {
+fn quick_tags_menu(ui: &mut Ui, app: &mut ConsLabApp) {
     if ui.button(tr("Edit Quick Tags…")).clicked() {
         let mut tags = app.settings.quick_tags.clone();
         tags.resize(QUICK_TAGS, String::new());
@@ -343,7 +343,7 @@ fn quick_tags_menu(ui: &mut Ui, app: &mut BananaApp) {
 }
 
 /// The Edit Quick Tags dialog, while open: each Ctrl+number's text.
-pub(crate) fn quick_tags_dialog(ctx: &egui::Context, app: &mut BananaApp) {
+pub(crate) fn quick_tags_dialog(ctx: &egui::Context, app: &mut ConsLabApp) {
     let Some(mut tags) = app.media_window.quick_tags_dialog.take() else {
         return;
     };
@@ -392,7 +392,7 @@ pub(crate) struct SearchDialog {
 
 /// Opens Search Media Bins on `within` (its last search's conditions
 /// kept).
-pub(crate) fn open_search(app: &mut BananaApp, within: SearchIn) {
+pub(crate) fn open_search(app: &mut ConsLabApp, within: SearchIn) {
     let mut search = app.media_window.results.clone().unwrap_or_default();
     search.within = within;
     app.media_window.search_dialog = Some(SearchDialog {
@@ -402,7 +402,7 @@ pub(crate) fn open_search(app: &mut BananaApp, within: SearchIn) {
 }
 
 /// Edit Search: smart bin `id`'s search in the dialog.
-pub(crate) fn edit_smart_bin(app: &mut BananaApp, id: BinId) {
+pub(crate) fn edit_smart_bin(app: &mut ConsLabApp, id: BinId) {
     if let Some(b) = app.project().smart_bin(id) {
         let search = b.search.clone();
         app.media_window.search_dialog = Some(SearchDialog {
@@ -414,7 +414,7 @@ pub(crate) fn edit_smart_bin(app: &mut BananaApp, id: BinId) {
 
 /// The values a condition's box offers: the kinds for Type, the tags for
 /// Tag (typed values too).
-fn choices(app: &BananaApp, field: SearchField) -> Vec<String> {
+fn choices(app: &ConsLabApp, field: SearchField) -> Vec<String> {
     match field {
         SearchField::Type => [MediaKind::Video, MediaKind::Audio, MediaKind::Image]
             .iter()
@@ -470,7 +470,7 @@ fn op_name(o: SearchOp) -> &'static str {
 }
 
 /// Where a search looks, named.
-fn within_name(app: &BananaApp, within: SearchIn) -> String {
+fn within_name(app: &ConsLabApp, within: SearchIn) -> String {
     match within {
         SearchIn::All => tr("All Media").to_string(),
         SearchIn::Bin(b) => app
@@ -482,7 +482,7 @@ fn within_name(app: &BananaApp, within: SearchIn) -> String {
 
 /// The Search Media Bins dialog, while open: Search shows the results (or
 /// changes the smart bin it edits).
-pub(crate) fn search_dialog(ctx: &egui::Context, app: &mut BananaApp) {
+pub(crate) fn search_dialog(ctx: &egui::Context, app: &mut ConsLabApp) {
     let Some(mut d) = app.media_window.search_dialog.take() else {
         return;
     };
@@ -571,7 +571,7 @@ pub(crate) fn search_dialog(ctx: &egui::Context, app: &mut BananaApp) {
 }
 
 /// A condition's field, comparison and value.
-fn condition_row(ui: &mut Ui, app: &BananaApp, i: usize, c: &mut SearchCondition) {
+fn condition_row(ui: &mut Ui, app: &ConsLabApp, i: usize, c: &mut SearchCondition) {
     let before = c.field;
     egui::ComboBox::from_id_salt(("search-field", i))
         .width(130.0)
@@ -633,7 +633,7 @@ pub(crate) fn search_summary(search: &MediaSearch) -> String {
     }
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Project Media with its Media Tags panel, the project's first two
     /// media picked and tagged ("Friends" both, "Beach" the first), the
     /// Quick Tags Ctrl+1 "Friends" and Ctrl+2 "Beach" (screen tests; these
@@ -680,7 +680,7 @@ mod tests {
     use egui_kittest::Harness;
     use egui_kittest::kittest::{NodeT, Queryable};
 
-    fn key(h: &mut Harness<'_, BananaApp>, key: Key, modifiers: Modifiers) {
+    fn key(h: &mut Harness<'_, ConsLabApp>, key: Key, modifiers: Modifiers) {
         for pressed in [true, false] {
             h.event(Event::Key {
                 key,
@@ -696,7 +696,7 @@ mod tests {
     #[test]
     fn media_are_tagged_quick_tagged_found_and_kept_in_a_smart_bin() {
         crate::i18n::set_language(crate::i18n::Language::English);
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.welcome_for_review("closed");
         app.load_demo();
         let ids: Vec<MediaId> = app.project().media.iter().map(|m| m.id).collect();
@@ -709,7 +709,7 @@ mod tests {
             .with_size(vec2(1600.0, 960.0))
             .with_step_dt(1.0 / 60.0)
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     crate::apply_theme(ui.ctx());
                     app.frame(ui);
                 },
@@ -718,7 +718,7 @@ mod tests {
         h.run_steps(4);
         // The Add Tags box (Project Media is docked on the left): a tag
         // and Enter tags both picked media.
-        let field = |h: &Harness<'_, BananaApp>| {
+        let field = |h: &Harness<'_, ConsLabApp>| {
             h.query_all_by(|n| n.role() == egui::accesskit::Role::TextInput)
                 .find(|n| n.rect().left() < 800.0)
                 .expect("the Add Tags box")
@@ -739,7 +739,7 @@ mod tests {
         h.event(Event::Text("Friends".into()));
         h.run_steps(1);
         key(&mut h, Key::Enter, Modifiers::default());
-        let tags = |h: &Harness<'_, BananaApp>, m: MediaId| h.state().project().tags_of(m).to_vec();
+        let tags = |h: &Harness<'_, ConsLabApp>, m: MediaId| h.state().project().tags_of(m).to_vec();
         assert_eq!(tags(&h, first), ["Friends"]);
         assert_eq!(tags(&h, second), ["Friends"]);
         // Ctrl+Shift+1 keeps the text as Ctrl+1's Quick Tag; Enter tags.

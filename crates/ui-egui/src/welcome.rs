@@ -9,7 +9,7 @@
 
 use bv_core::FrameRate;
 
-use crate::app::{BananaApp, Pending};
+use crate::app::{ConsLabApp, Pending};
 use crate::egui::{
     self, Align2, Color32, FontId, Pos2, Rect, RichText, Sense, Stroke, UiBuilder, pos2, vec2,
 };
@@ -240,7 +240,7 @@ impl Default for Welcome {
 }
 
 impl Welcome {
-    pub fn show(&mut self, ctx: &egui::Context, app: &mut BananaApp) {
+    pub fn show(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) {
         if !self.open {
             return;
         }
@@ -260,7 +260,7 @@ impl Welcome {
         self.open = open;
     }
 
-    fn ui(&mut self, ui: &mut egui::Ui, app: &mut BananaApp) -> Option<Pending> {
+    fn ui(&mut self, ui: &mut egui::Ui, app: &mut ConsLabApp) -> Option<Pending> {
         let (rect, _) = ui.allocate_exact_size(SIZE, Sense::hover());
         let painter = ui.painter_at(rect);
         painter.rect_filled(rect, 0.0, theme::panel_dark());
@@ -557,7 +557,7 @@ fn place_card(
         Align2::LEFT_BOTTOM,
         shown,
         FontId::proportional(12.0),
-        theme::banana(),
+        theme::accent(),
     );
     if resp.clicked() {
         ui.ctx().open_url(egui::OpenUrl::new_tab(url));
@@ -565,7 +565,7 @@ fn place_card(
 }
 
 /// Open Project: Browse… and the recent projects (the last one first).
-fn open_page(ui: &mut egui::Ui, app: &BananaApp, content: Rect) -> Option<Pending> {
+fn open_page(ui: &mut egui::Ui, app: &ConsLabApp, content: Rect) -> Option<Pending> {
     ui.painter_at(content)
         .rect_filled(content, 0.0, theme::panel());
     let mut action = None;
@@ -616,7 +616,7 @@ fn open_page(ui: &mut egui::Ui, app: &BananaApp, content: Rect) -> Option<Pendin
 
 /// Language: the interface's languages by their own names; the one picked
 /// is used at once (Options › Preferences › Language changes it later).
-fn language_page(ui: &mut egui::Ui, app: &mut BananaApp, content: Rect) {
+fn language_page(ui: &mut egui::Ui, app: &mut ConsLabApp, content: Rect) {
     ui.painter_at(content)
         .rect_filled(content, 0.0, theme::panel());
     ui.scope_builder(
@@ -654,7 +654,7 @@ fn language_page(ui: &mut egui::Ui, app: &mut BananaApp, content: Rect) {
 
 /// One language on the Language page, by its own name (partial ones say
 /// so under it): picked at once when clicked.
-fn language_tile(ui: &mut egui::Ui, app: &mut BananaApp, lang: Language, on: bool) {
+fn language_tile(ui: &mut egui::Ui, app: &mut ConsLabApp, lang: Language, on: bool) {
     let (r, resp) = ui.allocate_exact_size(vec2(300.0, 46.0), Sense::click());
     let fill = if on {
         theme::selection()
@@ -938,7 +938,7 @@ fn paint_backdrop(painter: &egui::Painter, r: Rect) {
     );
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// The welcome screen open on `page` ("closed": not shown, whatever
     /// the user's settings say), for screen tests.
     pub fn welcome_for_review(&mut self, page: &str) {

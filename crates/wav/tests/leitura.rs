@@ -1,5 +1,5 @@
 //! Every sound file reader against ffmpeg's: files of each container and
-//! codec made by ffmpeg are read by BananaV and by ffmpeg, and compared
+//! codec made by ffmpeg are read by ConsLab and by ffmpeg, and compared
 //! sample by sample.
 //! Run with `cargo test -p bv-wav --test leitura -- --ignored --nocapture`.
 

@@ -8,7 +8,7 @@ use bv_core::FrameRate;
 use bv_engine::{AudioParams, Category, Encoder, FileFormat, ProResProfile, RateMode, VideoParams};
 
 use super::templates::{CustomTemplate, Template, channels_text, rate_text};
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, Align, Layout, RichText, Stroke, Ui, vec2};
 use crate::i18n::{tr, trc};
 use crate::theme;
@@ -117,7 +117,7 @@ fn row(ui: &mut Ui, label: &str, add: impl FnOnce(&mut Ui)) {
 }
 
 impl CustomizeWindow {
-    pub fn new(t: Template, _app: &BananaApp) -> CustomizeWindow {
+    pub fn new(t: Template, _app: &ConsLabApp) -> CustomizeWindow {
         CustomizeWindow {
             name: t.name(),
             notes: t.notes(),
@@ -132,7 +132,7 @@ impl CustomizeWindow {
         }
     }
 
-    pub fn show(&mut self, ctx: &egui::Context, app: &mut BananaApp) -> Outcome {
+    pub fn show(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) -> Outcome {
         let mut open = true;
         let mut outcome = Outcome::Open;
         let format = self.base.format;
@@ -238,7 +238,7 @@ impl CustomizeWindow {
 
     /// Keeps the settings as a template of the user's; returns its id.
     /// `ok`: OK was pressed (unsaved changes go to "Untitled").
-    fn save(&mut self, app: &mut BananaApp, ok: bool) -> String {
+    fn save(&mut self, app: &mut ConsLabApp, ok: bool) -> String {
         let unchanged = self.video == self.base.video
             && self.audio == self.base.audio
             && self.notes == self.base.notes()
@@ -288,7 +288,7 @@ impl CustomizeWindow {
         id
     }
 
-    fn video_tab(&mut self, ui: &mut Ui, app: &BananaApp) {
+    fn video_tab(&mut self, ui: &mut Ui, app: &ConsLabApp) {
         let format = self.base.format;
         let p = app.project().settings;
         let Some(v) = &mut self.video else {
@@ -573,7 +573,7 @@ impl CustomizeWindow {
     /// VEGAS's Project tab: the video rendering quality (the project's or
     /// the template's own) and, under ACES, the color space frames leave
     /// in and the range of the YCbCr written.
-    fn project_tab(&mut self, ui: &mut Ui, app: &BananaApp) {
+    fn project_tab(&mut self, ui: &mut Ui, app: &ConsLabApp) {
         use bv_timeline::{ColorSpace, RenderQuality};
         let aces = app.project().settings.color_managed();
         let mut none = VideoParams::default();

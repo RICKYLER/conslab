@@ -331,7 +331,7 @@ pub fn read(data: &[u8]) -> Result<Picture> {
         None if data.starts_with(&[0x1f, 0x8b]) => {
             read_svg(data, &|href| read(&data_uri(href)?).ok())
         }
-        None => corrupt("not an image file BananaV reads"),
+        None => corrupt("not an image file ConsLab reads"),
     }
 }
 

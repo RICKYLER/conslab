@@ -5,11 +5,11 @@ use crate::i18n::tr;
 use bv_core::Tick;
 
 use super::{Layout, MAX_TICKS_PER_PX, MIN_TICKS_PER_PX, TimelineView};
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, Align2, FontId, Rect, Sense, Stroke, pos2, vec2};
 use crate::theme;
 
-pub(crate) fn ui(view: &mut TimelineView, ui: &mut egui::Ui, app: &mut BananaApp, l: &Layout) {
+pub(crate) fn ui(view: &mut TimelineView, ui: &mut egui::Ui, app: &mut ConsLabApp, l: &Layout) {
     let painter = ui.painter();
     painter.rect_filled(l.toolbar, 0.0, theme::panel());
     // Apart from the scroll bar above, as VEGAS's.
@@ -71,14 +71,14 @@ const BOX_SPACE: f32 = 16.0;
 /// cursor is, the end's icon alone and the selection's length dimmed. A
 /// double-click types into a lit one — a time in the ruler's format, or +
 /// or − and a length from what it shows. Returns their left edge.
-fn time_boxes(view: &mut TimelineView, ui: &mut egui::Ui, app: &mut BananaApp, l: &Layout) -> f32 {
+fn time_boxes(view: &mut TimelineView, ui: &mut egui::Ui, app: &mut ConsLabApp, l: &Layout) -> f32 {
     let now = app.display_time();
     let selection = app
         .project()
         .loop_region
         .filter(|r| r.duration > Tick::ZERO);
     let inside = selection.filter(|r| now >= r.start && now <= r.end());
-    let length = |app: &BananaApp, d: Tick| crate::timefmt::length_text(app.project(), d);
+    let length = |app: &ConsLabApp, d: Tick| crate::timefmt::length_text(app.project(), d);
     let boxes = match inside {
         Some(r) => [
             (TimeBox::Start, Some(app.ruler_text(r.start)), true),
@@ -247,7 +247,7 @@ pub(crate) fn paint_box_icon_in(p: &egui::Painter, r: Rect, kind: TimeBox, corne
 /// keeps its length, and the cursor goes to its start when it would be
 /// left out of it. `+` or `−` and a length count from what the box
 /// showed; text that names no time leaves things as they were.
-fn type_into(app: &mut BananaApp, kind: TimeBox, text: &str) {
+fn type_into(app: &mut ConsLabApp, kind: TimeBox, text: &str) {
     let selection = app
         .project()
         .loop_region
@@ -302,7 +302,7 @@ pub(super) const MAX_RATE: f64 = 4.0;
 /// back to 0 when released. The triangle under it is the normal rate, the
 /// speed of Play. Double-click the slider: normal rate 1; double-click
 /// "Rate": type the normal rate.
-pub(crate) fn rate(view: &mut TimelineView, ui: &mut egui::Ui, app: &mut BananaApp, l: &Layout) {
+pub(crate) fn rate(view: &mut TimelineView, ui: &mut egui::Ui, app: &mut ConsLabApp, l: &Layout) {
     let r = l.rate.shrink2(vec2(10.0, 2.0));
     let painter = ui.painter().clone();
     painter.rect_filled(l.rate, 0.0, theme::panel());
@@ -465,7 +465,7 @@ pub(crate) fn rate(view: &mut TimelineView, ui: &mut egui::Ui, app: &mut BananaA
 pub(crate) fn scrollbars(
     view: &mut TimelineView,
     ui: &mut egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     l: &Layout,
 ) {
     let painter = ui.painter().clone();
@@ -549,12 +549,12 @@ mod tests {
     /// out of it; text that names no time changes nothing.
     #[test]
     fn the_time_boxes_set_the_cursor_and_the_selection() {
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.load_demo();
         // Frames' times, which the ruler's texts name exactly.
         let rate = app.frame_rate();
         let at = |seconds: i64| rate.snap_floor(Tick::from_seconds(seconds));
-        let selection = |app: &BananaApp| app.project().loop_region.expect("a selection");
+        let selection = |app: &ConsLabApp| app.project().loop_region.expect("a selection");
         // The demo's: 0 to 5 s.
         let five = Tick::from_seconds(5);
         assert_eq!(selection(&app), TimeRange::from_bounds(Tick::ZERO, five));

@@ -1,5 +1,5 @@
 //! Bundles: a folder holding a program's or a plug-in's executable and its
-//! resources (`Name.vst3`, `Name.vst`, `Name.ofx.bundle`, BananaV.app),
+//! resources (`Name.vst3`, `Name.vst`, `Name.ofx.bundle`, ConsLab.app),
 //! read through Core Foundation's `CFBundle`, which knows where the
 //! executable is (Info.plist's `CFBundleExecutable`) and loads it.
 
@@ -40,7 +40,7 @@ impl Bundle {
         })
     }
 
-    /// The application's own bundle (BananaV.app; when it runs from a
+    /// The application's own bundle (ConsLab.app; when it runs from a
     /// plain folder, that folder, with no identifier).
     pub fn main() -> Option<Bundle> {
         // SAFETY: the main bundle, retained for this object.

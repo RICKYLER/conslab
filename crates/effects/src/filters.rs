@@ -2233,7 +2233,7 @@ impl LineShear {
     /// Amount and Angle (degrees) over a picture of window `bounds`
     /// whose frame's longer side is `longer` pixels, its pixels showing
     /// `shape` times as wide as tall (the render scale the same both ways,
-    /// as BananaV's).
+    /// as ConsLab's).
     pub(crate) fn of(
         amount: f64,
         angle: f64,

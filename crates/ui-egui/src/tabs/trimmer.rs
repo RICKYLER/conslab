@@ -31,7 +31,7 @@ use crate::i18n::tr;
 use bv_core::{FrameRate, Tick, TimeRange};
 use bv_timeline::{MediaId, MediaInfo, MediaMarker, MediaSource, Project, TrackKind};
 
-use crate::app::{BananaApp, MediaDrag};
+use crate::app::{ConsLabApp, MediaDrag};
 use crate::egui::{
     self, Atom, Color32, ColorImage, Id, Rect, Sense, Stroke, TextureHandle, TextureOptions, pos2,
     vec2,
@@ -453,7 +453,7 @@ impl TrimmerState {
     }
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Changes the markers of media `id`: one undo (one per drag, with
     /// `key`). Then, unless `dragging`, they are put in time order and, with
     /// Options › Preferences › General's "Automatically save trimmer markers
@@ -646,7 +646,7 @@ fn history_name(m: &MediaInfo, name_first: bool) -> String {
 /// its buttons — Sort Trimmer History (Ctrl: Z to A), Clear Trimmer
 /// History, Remove Current Media from Trimmer History, Trimmer on External
 /// Monitor. `true` when one of them ran (the frame ends there).
-fn header(ui: &mut egui::Ui, app: &mut BananaApp, whole: Rect) -> bool {
+fn header(ui: &mut egui::Ui, app: &mut ConsLabApp, whole: Rect) -> bool {
     let name_first = app.settings.prefs.trimmer_name_first;
     let project = app.project();
     let media: Vec<(MediaId, String)> = app
@@ -661,7 +661,7 @@ fn header(ui: &mut egui::Ui, app: &mut BananaApp, whole: Rect) -> bool {
         })
         .map(|m| (m.id, history_name(&m, name_first)))
         .collect();
-    let known = |app: &BananaApp, id: MediaId| {
+    let known = |app: &ConsLabApp, id: MediaId| {
         app.project().media(id).is_some() || app.project().subclip(id).is_some()
     };
     if app.trimmer.media.is_none_or(|id| !known(app, id)) {
@@ -862,7 +862,7 @@ fn cross(painter: &egui::Painter, r: Rect, enabled: bool) {
     painter.line_segment([r.right_top(), r.left_bottom()], s);
 }
 
-pub fn ui(ui: &mut egui::Ui, app: &mut BananaApp) {
+pub fn ui(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     // The pane, measured before anything is laid out in it.
     let whole = ui.available_rect_before_wrap();
     if header(ui, app, whole) {
@@ -939,7 +939,7 @@ impl Span {
 /// Show Video Frames).
 fn video_body(
     ui: &mut egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     show: &Showing,
     body: Rect,
     length: Tick,
@@ -1072,7 +1072,7 @@ fn video_body(
 
 /// The loop bar's height: taller while the media has markers (or Beat
 /// Detection's beats show), their flags above the loop region's handles.
-fn strip_height(app: &BananaApp, show: &Showing) -> f32 {
+fn strip_height(app: &ConsLabApp, show: &Showing) -> f32 {
     if !show.info.markers.is_empty() || app.beat_preview(show.file_media()).is_some() {
         STRIP_MARKS_H
     } else {
@@ -1084,7 +1084,7 @@ fn strip_height(app: &BananaApp, show: &Showing) -> f32 {
 /// bar, the ruler, the waveform and its scroll bar with + and −.
 fn sound_body(
     ui: &mut egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     show: &Showing,
     body: Rect,
     length: Tick,
@@ -1220,7 +1220,7 @@ enum Area {
 /// all of it; hover scrub; the menu.
 fn media_area(
     ui: &mut egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     show: &Showing,
     area: Rect,
     span: Span,
@@ -1351,7 +1351,7 @@ fn selection_end_at(x: f32, ends: (f32, f32)) -> Option<bool> {
 #[allow(clippy::too_many_arguments)]
 fn loop_strip(
     ui: &mut egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     show: &Showing,
     strip: Rect,
     span: Span,
@@ -1690,7 +1690,7 @@ enum MarkersEdit {
 }
 
 fn apply_markers_edit(
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     id: MediaId,
     edit: MarkersEdit,
     rate: FrameRate,
@@ -1743,7 +1743,7 @@ fn apply_markers_edit(
 #[allow(clippy::too_many_arguments)]
 fn time_bar(
     ui: &mut egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     show: &Showing,
     bar: Rect,
     span: Span,
@@ -1879,7 +1879,7 @@ fn zoom_around(st: &mut TrimmerState, at: Tick, factor: f64, rate: FrameRate, le
 
 /// A sound's ruler: its times in the Trimmer's format, ticks between them,
 /// the cursor's pin; a right-click gives the time formats.
-fn paint_ruler(ui: &mut egui::Ui, app: &mut BananaApp, info: &MediaInfo, ruler: Rect, span: Span) {
+fn paint_ruler(ui: &mut egui::Ui, app: &mut ConsLabApp, info: &MediaInfo, ruler: Rect, span: Span) {
     let painter = ui.painter().with_clip_rect(ruler);
     painter.rect_filled(ruler, 0.0, theme::panel_dark());
     let font = egui::FontId::proportional(10.5);
@@ -1940,7 +1940,7 @@ fn paint_ruler(ui: &mut egui::Ui, app: &mut BananaApp, info: &MediaInfo, ruler: 
 
 /// The ruler's menu (and the time boxes'): Use Media Frame Rate or Use
 /// Project Frame Rate, then the time formats, as VEGAS's.
-fn format_menu(ui: &mut egui::Ui, app: &mut BananaApp, info: &MediaInfo) {
+fn format_menu(ui: &mut egui::Ui, app: &mut ConsLabApp, info: &MediaInfo) {
     let (now, _) = app.trimmer_format(info);
     let project_rate = app.settings.trimmer_project_rate;
     let mut changed = false;
@@ -1979,7 +1979,7 @@ fn format_menu(ui: &mut egui::Ui, app: &mut BananaApp, info: &MediaInfo) {
 
 /// A sound's scroll bar: ◂ and ▸ move the view a tenth, its thumb drags
 /// it; + and − zoom in and out.
-fn scroll_bar(ui: &mut egui::Ui, app: &mut BananaApp, row: Rect, length: Tick) {
+fn scroll_bar(ui: &mut egui::Ui, app: &mut ConsLabApp, row: Rect, length: Tick) {
     let painter = ui.painter().clone();
     let btn = row.height();
     let left = Rect::from_min_size(row.min, vec2(btn, btn));
@@ -2069,7 +2069,7 @@ fn scroll_bar(ui: &mut egui::Ui, app: &mut BananaApp, row: Rect, length: Tick) {
 /// ticks, More with the others and Edit Visible Button Set.
 fn transport_row(
     ui: &mut egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     show: &Showing,
     row: Rect,
 ) -> Vec<TrimmerOp> {
@@ -2192,7 +2192,7 @@ fn button_op(b: B) -> Option<TrimmerOp> {
 }
 
 /// The keys of a button in the Trimmer's keyboard context.
-fn button_keys(app: &BananaApp, b: B) -> String {
+fn button_keys(app: &ConsLabApp, b: B) -> String {
     let action = match button_op(b) {
         Some(op) => Action::Extra(Extra::Trimmer(op)),
         None => Action::Cmd(crate::commands::Cmd::LoopPlayback),
@@ -2202,7 +2202,7 @@ fn button_keys(app: &BananaApp, b: B) -> String {
 
 /// Whether a button of the Trimmer's bar can be pressed now, and whether
 /// it is lit.
-fn button_state(app: &BananaApp, show: &Showing, b: B) -> (bool, bool) {
+fn button_state(app: &ConsLabApp, show: &Showing, b: B) -> (bool, bool) {
     let info = &show.info;
     let still = app.settings.prefs.new_events().still_length;
     let timeline_selection = app
@@ -2233,7 +2233,7 @@ fn button_state(app: &BananaApp, show: &Showing, b: B) -> (bool, bool) {
 /// cursor is, the end's icon alone and the loop region's length dimmed. A
 /// double-click types into a lit one; a right-click gives the time
 /// formats.
-fn time_boxes(ui: &mut egui::Ui, app: &mut BananaApp, show: &Showing, row: Rect) {
+fn time_boxes(ui: &mut egui::Ui, app: &mut ConsLabApp, show: &Showing, row: Rect) {
     let info = &show.info;
     let still = app.settings.prefs.new_events().still_length;
     let st = &app.trimmer;
@@ -2355,7 +2355,7 @@ fn time_boxes(ui: &mut egui::Ui, app: &mut BananaApp, show: &Showing, row: Rect)
 
 /// What a time box typed into sets: the cursor, or the selection's start,
 /// end or length (the selection then on).
-fn type_into(app: &mut BananaApp, show: &Showing, kind: TimeBox, text: &str) {
+fn type_into(app: &mut ConsLabApp, show: &Showing, kind: TimeBox, text: &str) {
     let (format, settings) = app.trimmer_format(&show.info);
     let rate = settings.frame_rate;
     let Some(t) = format
@@ -2444,13 +2444,13 @@ fn entry(ui: &mut egui::Ui, label: &str, mark: Mark, keys: &str, enabled: bool) 
 /// the menu did it itself (its switches).
 fn trimmer_menu(
     ui: &mut egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     show: &Showing,
     area: Area,
 ) -> Option<TrimmerOp> {
     let info = &show.info;
     let still = app.settings.prefs.new_events().still_length;
-    let keys = |app: &BananaApp, op: TrimmerOp| {
+    let keys = |app: &ConsLabApp, op: TrimmerOp| {
         app.keymap
             .text_in(Action::Extra(Extra::Trimmer(op)), Context::Trimmer)
     };
@@ -2840,7 +2840,7 @@ fn film_strip(
 /// `area`.
 pub(crate) fn paint_in_preview(
     ui: &mut egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     info: &MediaInfo,
     at: Tick,
     area: Rect,
@@ -2872,7 +2872,7 @@ pub(crate) fn paint_in_preview(
     }
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// The demo's first media (color bars) in the Trimmer, its frames along
     /// the time bar, a part selected; the Mixing Console with the Preview
     /// Bus's channel (screen tests; the settings in memory).
@@ -2954,13 +2954,13 @@ impl BananaApp {
 
 /// Loop Playback: the preview of what the Trimmer shows played again from
 /// `t` (its time).
-pub(crate) fn play_again_from(app: &mut BananaApp, t: Tick) {
+pub(crate) fn play_again_from(app: &mut ConsLabApp, t: Tick) {
     app.engine.stop_media_preview();
     app.previews.playing = None;
     app.trimmer_play(t);
 }
 
-fn file_preview(ui: &mut egui::Ui, app: &mut BananaApp, info: &MediaInfo) {
+fn file_preview(ui: &mut egui::Ui, app: &mut ConsLabApp, info: &MediaInfo) {
     let full = ui.available_rect_before_wrap();
     let area = Rect::from_min_max(full.min, pos2(full.max.x, full.max.y - 22.0));
     let t = app.engine.media_preview_position().unwrap_or(Tick::ZERO);
@@ -2981,7 +2981,7 @@ fn file_preview(ui: &mut egui::Ui, app: &mut BananaApp, info: &MediaInfo) {
 /// off), stretched by `stretch` (Fit to Fill), the time it takes
 /// overwritten on its tracks with Enable Timeline Overwrite — one undo.
 fn add_from_trimmer(
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     id: MediaId,
     at: Tick,
     range: TimeRange,
@@ -3035,7 +3035,7 @@ fn add_from_trimmer(
 /// The waveform of the media's sound (its stream shown), over the part the
 /// time bar shows: a lane per channel of the pair shown (all of a mono or
 /// stereo sound).
-fn paint_waveform(ui: &egui::Ui, app: &BananaApp, show: &Showing, area: Rect, shown: TimeRange) {
+fn paint_waveform(ui: &egui::Ui, app: &ConsLabApp, show: &Showing, area: Rect, shown: TimeRange) {
     let info = &show.info;
     let painter = ui.painter().with_clip_rect(area);
     painter.rect_filled(area, 0.0, Color32::from_gray(46));
@@ -3090,7 +3090,7 @@ fn paint_waveform(ui: &egui::Ui, app: &BananaApp, show: &Showing, area: Rect, sh
 }
 
 /// Runs a Trimmer command.
-pub(crate) fn run(app: &mut BananaApp, op: TrimmerOp) {
+pub(crate) fn run(app: &mut ConsLabApp, op: TrimmerOp) {
     if let TrimmerOp::NextMedia(dir) = op {
         let media = &app.project().media;
         if media.is_empty() {
@@ -3478,7 +3478,7 @@ pub(crate) fn run(app: &mut BananaApp, op: TrimmerOp) {
     st.cursor = st.cursor.clamp(Tick::ZERO, length);
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// The Trimmer's Copy: part `range` of media `id` (a subclip: of its
     /// parent) as events of its streams, which Paste puts on the timeline.
     fn copy_trimmer_part(&mut self, id: MediaId, range: TimeRange, streams: Streams) {
@@ -3537,7 +3537,7 @@ pub(crate) fn tests_wav(path: &std::path::Path, seconds: u32) {
     tests::wav(path, seconds);
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// The Trimmer open on the project's media `index` with a part
     /// selected, Enable Timeline Overwrite on and the time bar zoomed in
     /// (screen tests).
@@ -3623,10 +3623,10 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("take.wav");
         wav(&path, 6);
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         let id = app.import_paths(std::slice::from_ref(&path))[0];
         app.trimmer.open(id);
-        let markers = |app: &BananaApp| app.project().media(id).unwrap().markers.clone();
+        let markers = |app: &ConsLabApp| app.project().media(id).unwrap().markers.clone();
         assert!(markers(&app).is_empty());
 
         // M: a marker at the cursor, named at once (the preference).
@@ -3691,12 +3691,12 @@ mod tests {
     #[test]
     fn drags_on_the_picture_and_the_picture_in_the_preview() {
         let ctx = egui::Context::default();
-        let mut app = BananaApp::new(ctx.clone());
+        let mut app = ConsLabApp::new(ctx.clone());
         app.settings = crate::settings::UiSettings::in_memory();
         app.load_demo();
         let bars = app.project().media[0].id;
         app.trimmer.open(bars);
-        let frame = |app: &mut BananaApp, events: Vec<egui::Event>| {
+        let frame = |app: &mut ConsLabApp, events: Vec<egui::Event>| {
             let raw = egui::RawInput {
                 screen_rect: Some(Rect::from_min_size(
                     pos2(0.0, 0.0),
@@ -3787,7 +3787,7 @@ mod tests {
 
     #[test]
     fn keyboard_commands_mark_and_add_the_selection() {
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.load_demo();
         // Color bars: generated video, no audio.
         let bars = app.project().media[0].id;
@@ -3804,7 +3804,7 @@ mod tests {
         run(&mut app, TrimmerOp::GoToIn);
         assert_eq!(app.trimmer.cursor, Tick::from_seconds(1));
 
-        let clips = |app: &BananaApp| app.project().clips().count();
+        let clips = |app: &ConsLabApp| app.project().clips().count();
         let before = clips(&app);
         app.cursor = Tick::from_seconds(20);
         // Shift+A: the two marked seconds end at the timeline cursor.
@@ -3852,7 +3852,7 @@ mod tests {
     #[test]
     fn fit_to_fill_overwrite_and_the_selection_from_the_timeline() {
         let s = Tick::from_seconds;
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.load_demo();
         let bars = app.project().media[0].id;
         app.trimmer.open(bars);
@@ -3904,14 +3904,14 @@ mod tests {
 
     #[test]
     fn the_history_sorts_clears_and_streams_cycle() {
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.load_demo();
         let ids: Vec<MediaId> = app.project().media.iter().map(|m| m.id).collect();
         for &id in &ids {
             app.trimmer.open(id);
         }
         run(&mut app, TrimmerOp::SortHistory(false));
-        let names = |app: &BananaApp| -> Vec<String> {
+        let names = |app: &ConsLabApp| -> Vec<String> {
             app.trimmer
                 .history
                 .iter()
@@ -3947,7 +3947,7 @@ mod tests {
     #[test]
     fn the_loop_region_selects_loops_and_copies() {
         let s = Tick::from_seconds;
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.load_demo();
         let bars = app.project().media[0].id;
         app.trimmer.open(bars);
@@ -3994,7 +3994,7 @@ mod tests {
     #[test]
     fn a_subclip_opens_alone_and_its_parent_on_request() {
         let s = Tick::from_seconds;
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.load_demo();
         let parent = app.project().media[0].id;
         let sub = app
@@ -4027,7 +4027,7 @@ mod tests {
     /// Project Frame Rate.
     #[test]
     fn times_follow_the_trimmers_format() {
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.settings = crate::settings::UiSettings::in_memory();
         app.load_demo();
         let info = app.project().media[0].clone();

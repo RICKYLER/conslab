@@ -20,7 +20,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::app::{BananaApp, Tool};
+use crate::app::{ConsLabApp, Tool};
 use crate::dock::Tab;
 use crate::egui::{self, RichText, vec2};
 use crate::i18n::tr;
@@ -60,7 +60,7 @@ pub struct ModsDialog {
 impl ModsDialog {
     /// Draws the window; `false` once it is closed. A box switched applies
     /// and is saved at once.
-    pub fn show(&mut self, ctx: &egui::Context, app: &mut BananaApp) -> bool {
+    pub fn show(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) -> bool {
         let mut open = true;
         let mut close = false;
         let mut mods = app.settings.mods;
@@ -208,7 +208,7 @@ fn fold_arrow(ui: &mut egui::Ui, open: bool, name: &str) -> egui::Response {
     resp.on_hover_text(tip)
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Options › ConsLab Mods….
     pub(crate) fn open_mods(&mut self) {
         if self.menu_dialogs.more.mods.is_none() {
@@ -286,7 +286,7 @@ mod tests {
     fn the_window_turns_mods_on_and_off() {
         use egui_kittest::kittest::Queryable;
         crate::i18n::set_language(crate::i18n::Language::English);
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.welcome_for_review("closed");
         app.settings = app.settings.unsaved();
         app.set_mods(Mods::default());
@@ -296,7 +296,7 @@ mod tests {
             .with_size(vec2(1600.0, 960.0))
             .with_step_dt(1.0 / 60.0)
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     crate::apply_theme(ui.ctx());
                     app.frame(ui);
                 },

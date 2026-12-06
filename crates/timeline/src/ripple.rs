@@ -213,7 +213,7 @@ impl Project {
         }
     }
 
-    /// What a Track Select tool picks with a press at `at` (a BananaV mod,
+    /// What a Track Select tool picks with a press at `at` (a ConsLab mod,
     /// as other editors' tools): every event reaching past `at` — or, with
     /// `back`, starting before it —, on track `track` only or on all tracks
     /// (`None`); with `grouped`, their groups' members too. Sorted.

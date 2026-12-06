@@ -2,9 +2,9 @@
 //! one OpenTimelineIO's reading makes, so [`crate::otio::build`] turns it
 //! into a project once its media are found (File › Import's "Final Cut Pro
 //! X (*.fcpxml)"). Clips of files come in, at their constant speeds;
-//! crossfades as overlaps; titles as BananaV's Titles & Text saying their
+//! crossfades as overlaps; titles as ConsLab's Titles & Text saying their
 //! text; compound clips and multicam clips (their active angles) laid out
-//! in their place, its roles naming the tracks. What a clip of BananaV
+//! in their place, its roles naming the tracks. What a clip of ConsLab
 //! cannot be (other generators, effects, speeds that change or reverse) is
 //! counted as left out, for the report. Final Cut Pro 7's XML is
 //! [`crate::xmeml`]'s.
@@ -41,10 +41,10 @@ pub(crate) fn track(kind: TrackKind, events: Vec<DocEvent>) -> DocTrack {
     }
 }
 
-/// BananaV's Titles & Text plug-in (`bv_effects::TITLES_ID`).
+/// ConsLab's Titles & Text plug-in (`bv_effects::TITLES_ID`).
 pub const TITLES_PLUGIN: &str = "org.bananav.TitlesText";
 
-/// A title saying `text`: BananaV's Titles & Text in 12 points (a
+/// A title saying `text`: ConsLab's Titles & Text in 12 points (a
 /// twentieth of the frame's height and a bit), its other settings at
 /// their defaults.
 pub(crate) fn title(text: &str) -> MediaRefSource {
@@ -195,7 +195,7 @@ struct Walk<'a> {
 
 /// A clip's retiming (its `timeMap`): the media time at its local time
 /// `start`, its speed, whether it holds a frame, and whether it was more
-/// than BananaV keeps (a speed that changes or reverses).
+/// than ConsLab keeps (a speed that changes or reverses).
 fn retime(item: &Element, start: Tick) -> (Tick, f64, bool, bool) {
     let points: Vec<(Tick, Tick)> = item
         .child("timeMap")

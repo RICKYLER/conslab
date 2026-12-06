@@ -16,7 +16,7 @@ use bv_core::Tick;
 use bv_engine::track::{Mode, Precision};
 use bv_timeline::{ClipId, MotionTrack, PluginFx, TrackKind, motion_tracks::Quad};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, Color32, Pos2, Rect, Sense, Stroke, pos2, vec2};
 use crate::i18n::tr;
 use crate::icons::Icon;
@@ -49,7 +49,7 @@ const BEZIER_ID: &str = "org.bananav.BezierMasking";
 /// ConsLab's Picture In Picture.
 const PIP_ID: &str = "org.bananav.PictureInPicture";
 
-impl BananaApp {
+impl ConsLabApp {
     /// Tools › Video › Motion Tracking: the window on the picked video
     /// event (on `clip` when given).
     pub(crate) fn open_motion_tracking(&mut self, clip: Option<ClipId>) {
@@ -167,12 +167,12 @@ impl BananaApp {
 }
 
 /// An event's name: its active take's.
-fn event_name(app: &BananaApp, clip: ClipId) -> String {
+fn event_name(app: &ConsLabApp, clip: ClipId) -> String {
     let (names, i) = crate::takes::take_names(app, clip);
     names.get(i).cloned().unwrap_or_default()
 }
 
-fn window_ui(ui: &mut egui::Ui, app: &mut BananaApp) {
+fn window_ui(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     ui.spacing_mut().item_spacing.y = 6.0;
     let clip = app.motion.clip.and_then(|c| app.project().clip(c)).cloned();
     let Some(clip) = clip else {
@@ -457,7 +457,7 @@ pub(crate) fn values_at(
 /// The motion transfer menu: the events (the tracked one and those beside
 /// it in time), their effects (and a new Bézier Masking), their location
 /// parameters.
-fn transfer_menu(ui: &mut egui::Ui, app: &mut BananaApp, clip: &bv_timeline::Clip) {
+fn transfer_menu(ui: &mut egui::Ui, app: &mut ConsLabApp, clip: &bv_timeline::Clip) {
     let p = app.project();
     let span = clip.range();
     let mut events: Vec<ClipId> = vec![clip.id];
@@ -498,7 +498,7 @@ fn transfer_menu(ui: &mut egui::Ui, app: &mut BananaApp, clip: &bv_timeline::Cli
     }
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// The picked region's middle at each frame tracked, as keyframes of
     /// parameter `param` of effect `index` of event `target` (its times
     /// from that event's start).
@@ -645,7 +645,7 @@ impl BananaApp {
 /// drawn, `area` the preview's picture area: the region shows and is
 /// grabbed there too, past the frame's edges), its corners and inside
 /// dragged; its motion vectors when asked.
-pub(crate) fn overlay(ui: &mut egui::Ui, app: &mut BananaApp, frame: Rect, area: Rect) {
+pub(crate) fn overlay(ui: &mut egui::Ui, app: &mut ConsLabApp, frame: Rect, area: Rect) {
     let Some(clip) = app.motion.clip.and_then(|c| app.project().clip(c)).cloned() else {
         return;
     };
@@ -746,7 +746,7 @@ pub(crate) fn overlay(ui: &mut egui::Ui, app: &mut BananaApp, frame: Rect, area:
     }
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// The demo's first video event with a region tracked over its first
     /// thirty frames (moving to the right), the Motion Tracking window
     /// open on it, the cursor among them and the motion vectors shown
@@ -798,7 +798,7 @@ mod tests {
     /// where the effect puts them, and at each frame when it moves.
     #[test]
     fn a_region_comes_from_a_picture_in_picture() {
-        let mut app = BananaApp::new(crate::egui::Context::default());
+        let mut app = ConsLabApp::new(crate::egui::Context::default());
         app.load_demo();
         let Some(info) = bv_ofx::registry()
             .known()

@@ -30,7 +30,7 @@ use crate::{Preset, PresetValue};
 
 pub(crate) const ID: &CStr = c"org.bananav.Vignette";
 
-/// The parameters (BananaV's earlier Vignette's names, so its projects
+/// The parameters (ConsLab's earlier Vignette's names, so its projects
 /// open).
 const OUTER: &CStr = c"outerRadius";
 const INNER: &CStr = c"innerRadius";

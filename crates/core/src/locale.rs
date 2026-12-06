@@ -1,4 +1,4 @@
-//! The decimal separator of the interface's language, for numbers BananaV
+//! The decimal separator of the interface's language, for numbers ConsLab
 //! writes into pictures (a timecode's seconds): VEGAS's follow the
 //! computer's language the same way. The interface sets it when its
 //! language changes.

@@ -12,7 +12,7 @@ use std::path::PathBuf;
 use bv_engine::{DecodeChoice, GpuChoice, GpuStatus};
 use bv_timeline::{FadeCurve, KeyCurve};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::color_picker::{self, ColorPicker};
 use crate::egui::{self, Align2, Color32, Rect, RichText, Stroke, Ui, Vec2, pos2, vec2};
 use crate::i18n::{Language, tr, trc};
@@ -128,7 +128,7 @@ impl Draft {
         }
     }
 
-    fn of(app: &BananaApp) -> Draft {
+    fn of(app: &ConsLabApp) -> Draft {
         Draft {
             show_welcome: app.settings.show_welcome,
             language: app.settings.language,
@@ -138,7 +138,7 @@ impl Draft {
         }
     }
 
-    pub(crate) fn apply(&self, app: &mut BananaApp) {
+    pub(crate) fn apply(&self, app: &mut ConsLabApp) {
         app.settings.show_welcome = self.show_welcome;
         app.set_language(self.language);
         app.settings.video_gpu = self.gpu.clone();
@@ -498,7 +498,7 @@ pub(crate) fn swatch(ui: &mut Ui, rgba: [u8; 4], name: &str) -> egui::Response {
         Stroke::new(
             1.0,
             if lit {
-                theme::banana()
+                theme::accent()
             } else {
                 theme::separator()
             },
@@ -584,7 +584,7 @@ fn default_all(ui: &mut Ui) -> bool {
 }
 
 impl PreferencesDialog {
-    pub fn new(app: &BananaApp) -> PreferencesDialog {
+    pub fn new(app: &ConsLabApp) -> PreferencesDialog {
         // The graphics cards are looked up off the interface's thread.
         std::thread::spawn(bv_engine::gpu_adapters);
         PreferencesDialog {
@@ -607,7 +607,7 @@ impl PreferencesDialog {
     }
 
     /// Draws the window; `false` once it is closed.
-    pub fn show(&mut self, ctx: &egui::Context, app: &mut BananaApp) -> bool {
+    pub fn show(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) -> bool {
         let mut open = true;
         let mut close = false;
         // The interface brightness shows as its slider moves.
@@ -813,7 +813,7 @@ impl PreferencesDialog {
     }
 
     /// VEGAS's Video page.
-    fn video(&mut self, ui: &mut Ui, app: &BananaApp) {
+    fn video(&mut self, ui: &mut Ui, app: &ConsLabApp) {
         let cards = bv_engine::gpu_adapters();
         ui.spacing_mut().item_spacing.y = 6.0;
         // Memory for frames drawn ahead (Tools › Build Dynamic RAM
@@ -1202,7 +1202,7 @@ impl PreferencesDialog {
 impl PreferencesDialog {
     /// VEGAS's Preview Device page: the external monitor (the graphics
     /// card's display; the external hardware devices are to come).
-    fn preview_device(&mut self, ui: &mut Ui, app: &mut BananaApp) {
+    fn preview_device(&mut self, ui: &mut Ui, app: &mut ConsLabApp) {
         ui.spacing_mut().item_spacing.y = 6.0;
         ui.horizontal(|ui| {
             ui.label(tr("Device:"));
@@ -1510,7 +1510,7 @@ impl PreferencesDialog {
     }
 
     /// VEGAS's Audio Device page.
-    fn audio_device(&mut self, ui: &mut Ui, app: &BananaApp) {
+    fn audio_device(&mut self, ui: &mut Ui, app: &ConsLabApp) {
         ui.spacing_mut().item_spacing.y = 6.0;
         let devices = self.audio_devices.get_or_insert_with(AudioDevices::find);
         let p = &mut self.draft.prefs;
@@ -2103,7 +2103,7 @@ impl PreferencesDialog {
                     painter,
                     icon,
                     crate::icons::Icon::Folder,
-                    theme::banana_dim(),
+                    theme::accent_dim(),
                 );
                 crate::widgets::fit_text(
                     painter,
@@ -2362,7 +2362,7 @@ impl PreferencesDialog {
     }
 
     /// VEGAS's Editing page.
-    fn editing(&mut self, ui: &mut Ui, app: &BananaApp) {
+    fn editing(&mut self, ui: &mut Ui, app: &ConsLabApp) {
         let rate = app.frame_rate();
         let fps = crate::fmt::num(rate.as_f64(), 3);
         let frames = |seconds: f64| {
@@ -3014,7 +3014,7 @@ impl PreferencesDialog {
     /// VEGAS's External Control & Automation page: automation recording,
     /// the control surfaces and the fade types of new envelopes, fades and
     /// keyframes.
-    fn external_control(&mut self, ui: &mut Ui, app: &BananaApp) {
+    fn external_control(&mut self, ui: &mut Ui, app: &ConsLabApp) {
         ui.spacing_mut().item_spacing.y = 5.0;
         let p = &mut self.draft.prefs;
         crate::widgets::checkbox(
@@ -3259,7 +3259,7 @@ impl PreferencesDialog {
     /// The control surface's window (a double-click in Active control
     /// devices): the MIDI ports it talks through and the track its first
     /// strip controls.
-    fn device_window(&mut self, ctx: &egui::Context, app: &mut BananaApp) {
+    fn device_window(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) {
         let Some(i) = self.device_dialog else {
             return;
         };

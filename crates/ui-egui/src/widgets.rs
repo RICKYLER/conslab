@@ -9,7 +9,7 @@ use crate::theme;
 pub(crate) const BUTTON: egui::Vec2 = egui::Vec2::new(26.0, 24.0);
 
 /// Where the app keeps the joystick's push in the context's data (see
-/// `BananaApp::follow_joystick`).
+/// `ConsLabApp::follow_joystick`).
 pub const JOYSTICK: &str = "bv-joystick";
 
 /// Options › Preferences › General: "Enable joystick support": how far the
@@ -50,7 +50,7 @@ fn check_style(ui: &mut Ui) {
     w.inactive.fg_stroke = Stroke::new(2.0, theme::text());
     for v in [&mut w.hovered, &mut w.active] {
         v.bg_fill = theme::hover();
-        v.bg_stroke = Stroke::new(1.0, theme::banana());
+        v.bg_stroke = Stroke::new(1.0, theme::accent());
         v.fg_stroke = Stroke::new(2.0, theme::text_strong());
     }
 }
@@ -238,7 +238,7 @@ fn draw_button(ui: &Ui, rect: Rect, resp: &Response, icon: Icon, on: bool, enabl
         painter.rect_stroke(
             rect,
             3.0,
-            Stroke::new(1.0, fill.lerp_to_gamma(theme::banana(), 0.35)),
+            Stroke::new(1.0, fill.lerp_to_gamma(theme::accent(), 0.35)),
             egui::StrokeKind::Inside,
         );
     } else if resp.hovered() && enabled {
@@ -247,7 +247,7 @@ fn draw_button(ui: &Ui, rect: Rect, resp: &Response, icon: Icon, on: bool, enabl
     let color = if !enabled {
         theme::text_disabled()
     } else if on {
-        theme::banana()
+        theme::accent()
     } else {
         theme::text()
     };
@@ -328,7 +328,7 @@ pub fn pane_width(ui: &Ui, id: egui::Id, area: Rect, default: f32, min: f32, roo
         ui.data_mut(|d| d.insert_temp(id, w));
     }
     let color = if resp.hovered() || resp.dragged() {
-        theme::banana_dim()
+        theme::accent_dim()
     } else {
         theme::panel_dark()
     };
@@ -1120,7 +1120,7 @@ pub fn spin_box(
             let color = if !ui.is_enabled() {
                 theme::text_disabled()
             } else if resp.hovered() {
-                theme::banana()
+                theme::accent()
             } else {
                 theme::text_dim()
             };
@@ -1211,7 +1211,7 @@ pub(crate) fn mark_automation(ui: &egui::Ui, rect: egui::Rect) {
     ui.painter().circle_filled(
         rect.right_bottom() - egui::vec2(3.5, 3.5),
         2.0,
-        crate::theme::banana(),
+        crate::theme::accent(),
     );
 }
 

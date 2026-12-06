@@ -15,7 +15,7 @@ use bv_core::Tick;
 use bv_timeline::{Clip, ClipId, Direction, OutTransition, PluginFx, Transition};
 
 use super::chooser::{self, Category, Plugin};
-use crate::app::{BananaApp, MediaDrag};
+use crate::app::{ConsLabApp, MediaDrag};
 use crate::egui::{
     self, Align2, Color32, ColorImage, FontId, Painter, Rect, Shape, TextureHandle, TextureOptions,
     pos2, vec2,
@@ -140,7 +140,7 @@ pub fn paint_preview(painter: &Painter, r: Rect, t: Transition, p: f32) {
 
 /// Define a transição de entrada dos clipes; se não houver fade nem
 /// sobreposição, cria um fade de entrada de 1 s para ela aparecer.
-pub fn apply(app: &mut BananaApp, clips: &[ClipId], t: Transition) {
+pub fn apply(app: &mut ConsLabApp, clips: &[ClipId], t: Transition) {
     apply_with(app, clips, move |c| {
         c.transition = t;
         c.transition_fx = None;
@@ -149,7 +149,7 @@ pub fn apply(app: &mut BananaApp, clips: &[ClipId], t: Transition) {
 
 /// An OFX plug-in's transition for the events (ConsLab's own stays, and
 /// stands in where the plug-in is missing).
-pub fn apply_plugin(app: &mut BananaApp, clips: &[ClipId], fx: &PluginFx) {
+pub fn apply_plugin(app: &mut ConsLabApp, clips: &[ClipId], fx: &PluginFx) {
     let fx = fx.clone();
     apply_with(app, clips, move |c| {
         c.transition_fx = Some(Box::new(fx.clone()));
@@ -160,7 +160,7 @@ pub fn apply_plugin(app: &mut BananaApp, clips: &[ClipId], fx: &PluginFx) {
 /// entrance transition of the event after it, where one starts there (a
 /// crossfade), else the transition `clip` goes out with, over its fade-out
 /// — a second long when it has none —, as VEGAS's.
-pub fn apply_at_end(app: &mut BananaApp, clip: ClipId, drag: &MediaDrag) {
+pub fn apply_at_end(app: &mut ConsLabApp, clip: ClipId, drag: &MediaDrag) {
     let p = app.project();
     let Some(c) = p.clip(clip) else {
         return;
@@ -192,7 +192,7 @@ pub fn apply_at_end(app: &mut BananaApp, clip: ClipId, drag: &MediaDrag) {
 
 /// Gives event `clip` the transition it goes out with (`set`), on, over
 /// its fade-out: a second long when it has none.
-fn apply_out(app: &mut BananaApp, clip: ClipId, set: impl FnOnce(&mut OutTransition)) {
+fn apply_out(app: &mut ConsLabApp, clip: ClipId, set: impl FnOnce(&mut OutTransition)) {
     app.modify(|p| {
         if let Some(c) = p.clip_mut(clip) {
             let o = c.out_transition.get_or_insert_with(Default::default);
@@ -206,7 +206,7 @@ fn apply_out(app: &mut BananaApp, clip: ClipId, set: impl FnOnce(&mut OutTransit
 }
 
 /// Gives the events their transition with `set`, making room for it.
-fn apply_with(app: &mut BananaApp, clips: &[ClipId], set: impl Fn(&mut Clip)) {
+fn apply_with(app: &mut ConsLabApp, clips: &[ClipId], set: impl Fn(&mut Clip)) {
     let ids = clips.to_vec();
     let (before, after) = app.settings.prefs.cut_overlap_split();
     app.modify(|p| {
@@ -340,7 +340,7 @@ fn categories() -> [Category; 8] {
         packages: false,
     };
     [
-        c("Banana Split", true),
+        c("ConsLab Pack", true),
         c(tr("3D Effects"), true),
         c(tr("Reveals"), true),
         c(tr("Wipes"), true),
@@ -357,7 +357,7 @@ fn categories() -> [Category; 8] {
     ]
 }
 
-/// The window's index of the Banana Split category.
+/// The window's index of the ConsLab Pack category.
 const BANANA_SPLIT: usize = 0;
 
 /// The window's index of the Third Party category (OFX plug-ins).
@@ -366,7 +366,7 @@ const THIRD_PARTY: usize = 7;
 /// The category of one of ConsLab's own transitions, by its grouping
 /// ("ConsLab/Wipes").
 fn own_category(info: &bv_ofx::PluginInfo) -> usize {
-    if bv_engine::plugins::is_banana_split(info) {
+    if bv_engine::plugins::is_conslab_pack(info) {
         return BANANA_SPLIT;
     }
     match info.grouping.rsplit('/').next().unwrap_or("") {
@@ -387,7 +387,7 @@ enum Pick {
 }
 
 /// The transition for the selected events.
-fn apply_selected(app: &mut BananaApp, t: &Pick) {
+fn apply_selected(app: &mut ConsLabApp, t: &Pick) {
     let sel = app.selected();
     if sel.is_empty() {
         app.notify(tr("Select a clip on the timeline to apply the transition."));
@@ -451,7 +451,7 @@ fn paint_plugin(painter: &Painter, rect: Rect, previews: &mut Previews, fx: &Plu
 
 /// Transitions: VEGAS's plug-in window. A preset's picture shows the
 /// transition halfway; under the pointer it plays.
-pub fn ui(ui: &mut egui::Ui, app: &mut BananaApp) {
+pub fn ui(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     let mut state = std::mem::take(&mut app.choosers.transitions);
     state.keys = app.browse.take(crate::dock::Tab::Transitions);
     let categories = categories();
@@ -536,7 +536,7 @@ pub fn ui(ui: &mut egui::Ui, app: &mut BananaApp) {
                 let p = &mine[i - kinds.len()];
                 let mut presets = crate::presets::builtin_plugin(&p.identifier);
                 // The pack's defaults, where none of its presets is them.
-                if bv_engine::plugins::is_banana_split(p)
+                if bv_engine::plugins::is_conslab_pack(p)
                     && presets.iter().all(|(_, values)| !values.is_empty())
                 {
                     presets.insert(0, (tr("(Default)").to_string(), Default::default()));

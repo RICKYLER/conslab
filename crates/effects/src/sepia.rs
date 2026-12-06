@@ -25,7 +25,7 @@ use crate::{Preset, PresetValue};
 
 pub(crate) const ID: &CStr = c"org.bananav.Sepia";
 
-/// The parameters (BananaV's earlier Sepia's names, so its projects open).
+/// The parameters (ConsLab's earlier Sepia's names, so its projects open).
 const COLOR: &CStr = c"color";
 const STRENGTH: &CStr = c"blendingStrength";
 const FALLOFF: &CStr = c"blendingFalloff";
@@ -33,7 +33,7 @@ const FALLOFF: &CStr = c"blendingFalloff";
 /// Color at first: VEGAS's, 166, 166, 0.
 const COLOR_AT_FIRST: [f64; 3] = [166.0 / 255.0, 166.0 / 255.0, 0.0];
 
-/// How far under the exact value BananaV's results come: a 32nd of an
+/// How far under the exact value ConsLab's results come: a 32nd of an
 /// 8-bit step, so their halves round down as VEGAS's do.
 const TIE: f32 = 1.0 / (32.0 * 255.0);
 

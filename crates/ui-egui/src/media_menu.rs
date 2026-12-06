@@ -15,7 +15,7 @@ use bv_core::{Tick, TimeRange};
 use bv_engine::Engine;
 use bv_timeline::{ClipId, MediaId, MediaInfo, MediaRotation, MediaSource, TrackKind};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::commands::Cmd;
 use crate::dock::Tab;
 use crate::egui::{self, Ui};
@@ -28,7 +28,7 @@ use crate::tabs::media::BinChoice;
 
 /// The media a command takes: the picked ones when `id` is one of them
 /// (it first), else `id` alone.
-fn targets(app: &BananaApp, id: MediaId) -> Vec<MediaId> {
+fn targets(app: &ConsLabApp, id: MediaId) -> Vec<MediaId> {
     let picked = &app.media_window.picked;
     if picked.len() > 1 && picked.contains(&id) {
         std::iter::once(id)
@@ -40,7 +40,7 @@ fn targets(app: &BananaApp, id: MediaId) -> Vec<MediaId> {
 }
 
 /// The file of media `id` (a subclip's parent's), if it is one.
-fn file_of(app: &BananaApp, id: MediaId) -> Option<PathBuf> {
+fn file_of(app: &ConsLabApp, id: MediaId) -> Option<PathBuf> {
     let p = app.project();
     let id = p.subclip(id).map_or(id, |s| s.parent);
     match &p.media(id)?.source {
@@ -51,7 +51,7 @@ fn file_of(app: &BananaApp, id: MediaId) -> Option<PathBuf> {
 
 /// The menu of media `m`, right-clicked in Project Media; `at` is where
 /// (Rename's box goes there).
-pub(crate) fn media_menu(ui: &mut Ui, app: &mut BananaApp, m: &MediaInfo, at: egui::Pos2) {
+pub(crate) fn media_menu(ui: &mut Ui, app: &mut ConsLabApp, m: &MediaInfo, at: egui::Pos2) {
     let id = m.id;
     let sub = app.project().subclip(id).cloned();
     let subclip = sub.is_some();
@@ -288,7 +288,7 @@ pub(crate) fn media_menu(ui: &mut Ui, app: &mut BananaApp, m: &MediaInfo, at: eg
     }
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Swap Video Files (and Project Media's Swap Media button): a folder
     /// asked for, then the project's video files swapped for those there.
     pub(crate) fn swap_video_files_dialog(&mut self) {
@@ -605,7 +605,7 @@ pub(crate) struct MediaScenes {
     streams: (bool, bool),
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Detect Scenes on media `id`: `part` of it (all of it: `None`)
     /// looked through in the background, then `after`.
     pub(crate) fn detect_media_scenes(
@@ -702,7 +702,7 @@ impl BananaApp {
 impl MediaScenes {
     /// Its window while the media is looked through; `false` once done or
     /// cancelled.
-    pub(crate) fn show(&mut self, ctx: &egui::Context, app: &mut BananaApp) -> bool {
+    pub(crate) fn show(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) -> bool {
         let Some(progress) = app
             .engine
             .scene_progress()
@@ -749,7 +749,7 @@ impl MediaScenes {
 /// elsewhere) keeps the name, Esc leaves it; `false` once closed.
 pub(crate) fn rename_box(
     ctx: &egui::Context,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     (id, text, at): &mut (MediaId, String, egui::Pos2),
 ) -> bool {
     let mut done = None;
@@ -787,7 +787,7 @@ mod tests {
     use bv_timeline::Generator;
 
     /// A video file not found on disk: its name and picture, ten seconds.
-    fn offline_video(app: &mut BananaApp, path: &Path) -> MediaId {
+    fn offline_video(app: &mut ConsLabApp, path: &Path) -> MediaId {
         let settings = app.project().settings;
         let mut info = MediaInfo::generated(Generator::ColorBars, &settings);
         info.source = MediaSource::File {
@@ -809,7 +809,7 @@ mod tests {
         let (own, other) = (dir.join("own"), dir.join("swap"));
         std::fs::create_dir_all(&own).unwrap();
         std::fs::create_dir_all(&other).unwrap();
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         let id = offline_video(&mut app, &own.join("take.mp4"));
         crate::tabs::trimmer::tests_wav(&other.join("take.wav"), 2);
         crate::tabs::trimmer::tests_wav(&other.join("other.wav"), 2);
@@ -827,7 +827,7 @@ mod tests {
         let settings = app.project().settings;
         let bars =
             app.modify(|p| p.add_media(MediaInfo::generated(Generator::ColorBars, &settings)));
-        let size = |app: &BananaApp| {
+        let size = |app: &ConsLabApp| {
             let v = app.project().media(bars).unwrap().video.unwrap();
             (v.width, v.height, v.reading.rotation)
         };
@@ -845,7 +845,7 @@ mod tests {
     #[test]
     fn scenes_become_events_or_subclips() {
         let s = Tick::from_seconds;
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.load_demo();
         let bars = app.project().media[0].id;
         let job = |after| MediaScenes {

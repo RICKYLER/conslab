@@ -19,7 +19,7 @@ use bv_timeline::{
     AlphaChannel, ColorSpace, MediaId, MediaInfo, MediaRotation, MediaSource, PixelAspect,
 };
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, RichText, Stroke, Ui, vec2};
 use crate::i18n::{tr, trc};
 use crate::project_properties::{choice, field_orders, fixed_choice, pixel_aspects};
@@ -100,7 +100,7 @@ impl std::fmt::Debug for MediaPropertiesDialog {
 
 impl MediaPropertiesDialog {
     /// The window for media `id`, when the project has it.
-    pub fn new(app: &BananaApp, id: MediaId) -> Option<MediaPropertiesDialog> {
+    pub fn new(app: &ConsLabApp, id: MediaId) -> Option<MediaPropertiesDialog> {
         let m = app.project().media(id)?;
         let about = match &m.source {
             MediaSource::File { path } => Some(bv_engine::describe_file(path)),
@@ -140,7 +140,7 @@ impl MediaPropertiesDialog {
 
     /// The window for several media (the video ones among `ids`, at least
     /// two; else as `new` for the first).
-    pub fn new_many(app: &BananaApp, ids: &[MediaId]) -> Option<MediaPropertiesDialog> {
+    pub fn new_many(app: &ConsLabApp, ids: &[MediaId]) -> Option<MediaPropertiesDialog> {
         let p = app.project();
         let video: Vec<&MediaInfo> = ids
             .iter()
@@ -166,7 +166,7 @@ impl MediaPropertiesDialog {
     }
 
     /// Draws the window; `false` once it is closed.
-    pub fn show(&mut self, ctx: &egui::Context, app: &mut BananaApp) -> bool {
+    pub fn show(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) -> bool {
         let Some(m) = app.project().media(self.media).cloned() else {
             return false;
         };
@@ -271,7 +271,7 @@ impl MediaPropertiesDialog {
 
     /// Several media: the settings they can share, each with "(differing
     /// values)" when they do not.
-    fn many_tab(&mut self, ui: &mut Ui, app: &BananaApp) {
+    fn many_tab(&mut self, ui: &mut Ui, app: &ConsLabApp) {
         let n = self.others.len() + 1;
         row(ui, tr("File name:"), |ui| {
             ui.label(trn!(n, "{} file", "{} files", n));
@@ -312,7 +312,7 @@ impl MediaPropertiesDialog {
 
     /// The changes, as one undo; `false` while the timecode typed cannot
     /// be read.
-    pub(crate) fn apply(&mut self, app: &mut BananaApp, m: &MediaInfo) -> bool {
+    pub(crate) fn apply(&mut self, app: &mut ConsLabApp, m: &MediaInfo) -> bool {
         if !self.others.is_empty() {
             let ids: Vec<MediaId> = std::iter::once(self.media)
                 .chain(self.others.iter().copied())
@@ -390,7 +390,7 @@ impl MediaPropertiesDialog {
     }
 
     /// The Media tab (an event's Properties show it too).
-    pub(crate) fn media_tab(&mut self, ui: &mut Ui, app: &BananaApp, m: &MediaInfo) {
+    pub(crate) fn media_tab(&mut self, ui: &mut Ui, app: &ConsLabApp, m: &MediaInfo) {
         let soon = tr("Coming soon to ConsLab");
         let path = match &m.source {
             MediaSource::File { path } => path.clone(),
@@ -920,7 +920,7 @@ mod tests {
 
     /// A video file of the project (its kind: an `.mp4` 1920×1080 at the
     /// project's rate).
-    fn video(app: &mut BananaApp, name: &str, order: bv_core::FieldOrder) -> MediaId {
+    fn video(app: &mut ConsLabApp, name: &str, order: bv_core::FieldOrder) -> MediaId {
         let mut info =
             MediaInfo::generated(bv_timeline::Generator::ColorBars, &app.project().settings);
         info.source = MediaSource::File {
@@ -937,7 +937,7 @@ mod tests {
     /// its Background color and Limited kept in its reading.
     #[test]
     fn rotation_alpha_and_range_are_kept() {
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         let id = video(&mut app, "phone", bv_core::FieldOrder::Progressive);
         let before = app.project().media(id).unwrap().video.unwrap();
         let mut d = MediaPropertiesDialog::new(&app, id).expect("a dialog");
@@ -975,7 +975,7 @@ mod tests {
     #[test]
     fn several_media_and_profiles() {
         use bv_core::FieldOrder;
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         let a = video(&mut app, "a", FieldOrder::UpperFirst);
         let b = video(&mut app, "b", FieldOrder::Progressive);
         let mut d = MediaPropertiesDialog::new_many(&app, &[a, b]).expect("a dialog");

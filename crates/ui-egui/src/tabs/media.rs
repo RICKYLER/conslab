@@ -12,7 +12,7 @@ use crate::i18n::tr;
 use bv_core::{Tick, TimeRange, timecode};
 use bv_timeline::{BinId, ClipId, MediaId, MediaInfo, MediaSource, TrackKind};
 
-use crate::app::{BananaApp, MediaDrag};
+use crate::app::{ConsLabApp, MediaDrag};
 use crate::dock::Tab;
 use crate::egui::{self, Align2, Color32, FontId, Rect, Sense, Stroke, Ui, UiBuilder, pos2, vec2};
 use crate::icons::{self, Icon};
@@ -233,7 +233,7 @@ fn info_lines(m: &MediaInfo) -> [String; 2] {
     }
 }
 
-pub fn ui(ui: &mut egui::Ui, app: &mut BananaApp) {
+pub fn ui(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     // No drag going on: none to move out of where it came from.
     if app.media_drag.is_none() {
         app.media_window.drag_from = None;
@@ -311,7 +311,7 @@ pub fn ui(ui: &mut egui::Ui, app: &mut BananaApp) {
     ui.allocate_rect(area, Sense::hover());
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Project Media's Select Timeline Events: the events playing the
     /// media (their active takes; a subclip's, those of its parent's part)
     /// picked — added to what is with `add` (Ctrl or Shift held) —, the
@@ -472,7 +472,7 @@ impl BananaApp {
 /// Swap Media, Capture Video, Extract Audio from CD, Remove Selected Media,
 /// Properties, Media FX, the previews, Views, Search and Bypass Hover
 /// Scrub.
-fn toolbar(ui: &mut Ui, app: &mut BananaApp) {
+fn toolbar(ui: &mut Ui, app: &mut ConsLabApp) {
     let selected = app
         .selected_media
         .filter(|&id| app.project().media(id).is_some());
@@ -710,14 +710,14 @@ struct RowResponse {
 
 /// Whether something ConsLab drags is over `rect` of this window (files
 /// dragged in from the system have the system's pointer).
-fn dragged_here(ui: &Ui, app: &BananaApp, rect: Rect) -> bool {
+fn dragged_here(ui: &Ui, app: &ConsLabApp, rect: Rect) -> bool {
     app.media_drag.is_some() && app.os_drag.is_none() && ui.rect_contains_pointer(rect)
 }
 
 #[allow(clippy::too_many_arguments)]
 fn bin_row(
     ui: &mut Ui,
-    app: &BananaApp,
+    app: &ConsLabApp,
     depth: usize,
     name: &str,
     icon: Icon,
@@ -754,7 +754,7 @@ fn bin_row(
         painter.rect_stroke(
             rect,
             2.0,
-            Stroke::new(1.5, theme::banana()),
+            Stroke::new(1.5, theme::accent()),
             egui::StrokeKind::Inside,
         );
     } else if selected {
@@ -797,7 +797,7 @@ fn bin_row(
         vec2(15.0, 15.0),
     );
     let icon_color = match (icon, ready) {
-        (Icon::Folder, true) => theme::banana(),
+        (Icon::Folder, true) => theme::accent(),
         _ => color,
     };
     icons::paint(painter, ir, icon, icon_color);
@@ -828,7 +828,7 @@ fn bin_row(
 /// The bins: All Media, Media By Type, Tagged Media, Custom Bins (the
 /// user's, made with the menu, filled by dragging media onto them), Smart
 /// Bins and Storyboard Bins.
-fn bins_ui(ui: &mut Ui, app: &mut BananaApp) {
+fn bins_ui(ui: &mut Ui, app: &mut ConsLabApp) {
     ui.spacing_mut().item_spacing.y = 0.0;
     let w = &app.media_window;
     let all = bin_row(
@@ -973,7 +973,7 @@ fn bins_ui(ui: &mut Ui, app: &mut BananaApp) {
 
 /// Whether media dragged have been held over `row` for a moment (once
 /// each time they come over it); `key` names the row.
-fn dwelt(ui: &Ui, app: &mut BananaApp, row: &RowResponse, key: u64) -> bool {
+fn dwelt(ui: &Ui, app: &mut ConsLabApp, row: &RowResponse, key: u64) -> bool {
     let Some(resp) = &row.response else {
         return false;
     };
@@ -1002,7 +1002,7 @@ fn dwelt(ui: &Ui, app: &mut BananaApp, row: &RowResponse, key: u64) -> bool {
     false
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// `media` let go on storyboard `to`: out of the custom bin or the
     /// other storyboard they were dragged from, unless `copy` (Ctrl).
     pub(crate) fn moved_into_storyboard(&mut self, to: BinId, copy: bool, media: &[MediaId]) {
@@ -1034,7 +1034,7 @@ impl BananaApp {
 /// Storyboard Bins' storyboards: the Main Timeline's, then the project's
 /// (renamed, deleted, dragged onto the timeline whole; media let go on
 /// one go to its end).
-fn storyboard_bins(ui: &mut Ui, app: &mut BananaApp) {
+fn storyboard_bins(ui: &mut Ui, app: &mut ConsLabApp) {
     let sel = app.media_window.bin == BinChoice::MainTimeline;
     let main = bin_row(
         ui,
@@ -1112,7 +1112,7 @@ fn storyboard_bins(ui: &mut Ui, app: &mut BananaApp) {
 /// Smart Bins: searches kept, each showing what it finds now; Edit Search,
 /// Rename and Delete in their menus. Then the last search's results, to
 /// keep as a bin or a smart bin.
-fn smart_bins(ui: &mut Ui, app: &mut BananaApp) {
+fn smart_bins(ui: &mut Ui, app: &mut ConsLabApp) {
     let bins: Vec<(BinId, String)> = app
         .project()
         .smart_bins
@@ -1172,7 +1172,7 @@ fn smart_bins(ui: &mut Ui, app: &mut BananaApp) {
 }
 
 /// The last search's results, at the tree's end while there are any.
-fn results_bin(ui: &mut Ui, app: &mut BananaApp) {
+fn results_bin(ui: &mut Ui, app: &mut ConsLabApp) {
     let Some(search) = app.media_window.results.clone() else {
         return;
     };
@@ -1230,7 +1230,7 @@ fn results_bin(ui: &mut Ui, app: &mut BananaApp) {
 /// it when done. Whether it is.
 fn renamed(
     ui: &mut Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     id: BinId,
     depth: usize,
     rename: impl FnOnce(&mut bv_timeline::Project, &str),
@@ -1264,7 +1264,7 @@ fn renamed(
 }
 
 /// A new bin in `parent`, named "New Bin", ready to be renamed.
-fn new_bin(app: &mut BananaApp, parent: Option<BinId>) {
+fn new_bin(app: &mut ConsLabApp, parent: Option<BinId>) {
     let name = tr("New Bin");
     if let Ok(id) = app.modify(|p| p.add_bin(parent, name)) {
         if let Some(p) = parent {
@@ -1277,7 +1277,7 @@ fn new_bin(app: &mut BananaApp, parent: Option<BinId>) {
 }
 
 /// The custom bins in `parent`, and the bins in each that is open.
-fn custom_bins(ui: &mut Ui, app: &mut BananaApp, parent: Option<BinId>, depth: usize) {
+fn custom_bins(ui: &mut Ui, app: &mut ConsLabApp, parent: Option<BinId>, depth: usize) {
     let bins: Vec<(BinId, String, bool)> = app
         .project()
         .bins_in(parent)
@@ -1357,7 +1357,7 @@ fn custom_bins(ui: &mut Ui, app: &mut BananaApp, parent: Option<BinId>, depth: u
 }
 
 /// The media of the chosen bin, in the project's order.
-fn shown(app: &BananaApp) -> Vec<MediaInfo> {
+fn shown(app: &ConsLabApp) -> Vec<MediaInfo> {
     let w = &app.media_window;
     let p = app.project();
     // A tag's, a smart bin's or the results' media.
@@ -1399,7 +1399,7 @@ fn shown(app: &BananaApp) -> Vec<MediaInfo> {
 /// The keys while Project Media has them (`crate::browse`): a name's
 /// letters, the arrows, Home, End and the pages select a media as a click
 /// does (opening it in the Trimmer), and it scrolls into view.
-fn media_keys(app: &mut BananaApp, list: Rect) {
+fn media_keys(app: &mut ConsLabApp, list: Rect) {
     let keys = app.browse.take(crate::dock::Tab::ProjectMedia);
     if keys.is_empty() {
         return;
@@ -1442,7 +1442,7 @@ fn media_keys(app: &mut BananaApp, list: Rect) {
 }
 
 /// Scrolls to `rect`, media `id`'s, when the keys picked it.
-fn reveal(ui: &Ui, app: &mut BananaApp, id: MediaId, rect: Rect) {
+fn reveal(ui: &Ui, app: &mut ConsLabApp, id: MediaId, rect: Rect) {
     if app.media_window.reveal == Some(id) {
         app.media_window.reveal = None;
         ui.scroll_to_rect(rect, None);
@@ -1450,7 +1450,7 @@ fn reveal(ui: &Ui, app: &mut BananaApp, id: MediaId, rect: Rect) {
 }
 
 /// The chosen bin's media, as the view says.
-fn list_ui(ui: &mut Ui, app: &mut BananaApp) {
+fn list_ui(ui: &mut Ui, app: &mut ConsLabApp) {
     let media = shown(app);
     let view = app.media_window.view;
     egui::ScrollArea::vertical()
@@ -1536,7 +1536,7 @@ fn details_header(ui: &mut Ui) {
 /// A line of the List and Details views.
 fn paint_row(
     ui: &Ui,
-    app: &BananaApp,
+    app: &ConsLabApp,
     m: &MediaInfo,
     rect: Rect,
     resp: &egui::Response,
@@ -1622,7 +1622,7 @@ fn has_parts(m: &MediaInfo) -> bool {
 
 /// A thumbnail's part: a drag across the picture picks it or moves an
 /// end, the picture showing the frame there. Whether the drag was taken.
-fn part_drag(app: &mut BananaApp, m: &MediaInfo, pic: Rect, resp: &egui::Response) -> bool {
+fn part_drag(app: &mut ConsLabApp, m: &MediaInfo, pic: Rect, resp: &egui::Response) -> bool {
     use super::thumb_part;
     if !has_parts(m) {
         return false;
@@ -1653,7 +1653,7 @@ fn part_drag(app: &mut BananaApp, m: &MediaInfo, pic: Rect, resp: &egui::Respons
     true
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// I and O while the pointer is over a thumbnail (last frame's): its
     /// part starts or ends there.
     pub(crate) fn media_part_keys(
@@ -1683,14 +1683,14 @@ impl BananaApp {
 }
 
 /// Media `id` (its thumbnail's part, when one is picked) placed at `at`.
-fn place_part(app: &mut BananaApp, id: MediaId, at: Tick) {
+fn place_part(app: &mut ConsLabApp, id: MediaId, at: Tick) {
     let part = app.media_window.parts.get(&id).copied();
     app.place_media_range(id, at, part, None);
 }
 
 /// A media of the Thumbnail view: its picture (scrubbing through the video
 /// under the pointer; a part picked lighter) and its name.
-fn thumbnail_cell(ui: &mut Ui, app: &mut BananaApp, m: &MediaInfo) {
+fn thumbnail_cell(ui: &mut Ui, app: &mut ConsLabApp, m: &MediaInfo) {
     let (rect, resp) =
         ui.allocate_exact_size(vec2(THUMB.x, THUMB.y + 32.0), Sense::click_and_drag());
     reveal(ui, app, m.id, rect);
@@ -1757,7 +1757,7 @@ fn thumbnail_cell(ui: &mut Ui, app: &mut BananaApp, m: &MediaInfo) {
         if scrub && resp.hovered() && m.duration > Tick::ZERO {
             let k = at.0 as f32 / m.duration.0 as f32;
             let x = pic.left() + pic.width() * k;
-            painter.vline(x, pic.y_range(), Stroke::new(1.0, theme::banana()));
+            painter.vline(x, pic.y_range(), Stroke::new(1.0, theme::accent()));
         }
         let galley = painter.layout(
             crate::i18n::media_name(m).to_string(),
@@ -1775,7 +1775,7 @@ fn thumbnail_cell(ui: &mut Ui, app: &mut BananaApp, m: &MediaInfo) {
 }
 
 /// Start Preview on media `id` (a subclip: its part of its parent).
-fn preview(app: &mut BananaApp, id: bv_timeline::MediaId) {
+fn preview(app: &mut ConsLabApp, id: bv_timeline::MediaId) {
     match app.project().subclip(id).cloned() {
         Some(s) => app.preview_media(s.parent, s.range.start),
         None => app.preview_media(id, bv_core::Tick::ZERO),
@@ -1786,7 +1786,7 @@ fn preview(app: &mut BananaApp, id: bv_timeline::MediaId) {
 /// places it (its thumbnail's part) at the cursor, or in the Trimmer;
 /// dragging takes it to the timeline or into a bin, unless `taken` (a
 /// part picked on its thumbnail); the menu.
-fn media_interactions(app: &mut BananaApp, m: &MediaInfo, resp: egui::Response, taken: bool) {
+fn media_interactions(app: &mut ConsLabApp, m: &MediaInfo, resp: egui::Response, taken: bool) {
     if resp.clicked() {
         // Ctrl one more or less, Shift the run from the one selected.
         let mods = resp.ctx.input(|i| i.modifiers);
@@ -1866,7 +1866,7 @@ fn media_interactions(app: &mut BananaApp, m: &MediaInfo, resp: egui::Response, 
     resp.context_menu(|ui| crate::media_menu::media_menu(ui, app, m, at));
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Project Media's Delete key: the media picked (or selected) removed
     /// from the project, as its menu's Remove from Project.
     pub(crate) fn media_delete_key(&mut self, ctx: &egui::Context) {
@@ -1894,7 +1894,7 @@ pub(crate) mod tests {
     use egui_kittest::Harness;
 
     /// A video of ten seconds, offline (its thumbnail an icon).
-    pub(crate) fn offline_video(app: &mut BananaApp, name: &str) -> MediaId {
+    pub(crate) fn offline_video(app: &mut ConsLabApp, name: &str) -> MediaId {
         let settings = app.project().settings;
         let mut info = MediaInfo::generated(bv_timeline::Generator::ColorBars, &settings);
         info.source = MediaSource::File {
@@ -1906,12 +1906,12 @@ pub(crate) mod tests {
         app.modify(|p| p.add_media(info))
     }
 
-    fn harness(app: BananaApp) -> Harness<'static, BananaApp> {
+    fn harness(app: ConsLabApp) -> Harness<'static, ConsLabApp> {
         let mut h = Harness::builder()
             .with_size(vec2(1600.0, 960.0))
             .with_step_dt(1.0 / 60.0)
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     crate::apply_theme(ui.ctx());
                     app.frame(ui);
                 },
@@ -1921,7 +1921,7 @@ pub(crate) mod tests {
         h
     }
 
-    fn button(h: &mut Harness<'_, BananaApp>, at: egui::Pos2, pressed: bool) {
+    fn button(h: &mut Harness<'_, ConsLabApp>, at: egui::Pos2, pressed: bool) {
         h.event(Event::PointerButton {
             pos: at,
             button: PointerButton::Primary,
@@ -1937,7 +1937,7 @@ pub(crate) mod tests {
     #[test]
     fn letters_and_arrows_select_media() {
         crate::i18n::set_language(crate::i18n::Language::English);
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.welcome_for_review("closed");
         let names = ["apple", "banana", "berry", "cherry"];
         let ids: Vec<MediaId> = names.iter().map(|n| offline_video(&mut app, n)).collect();
@@ -1946,7 +1946,7 @@ pub(crate) mod tests {
         app.keys_tab = Some(Tab::ProjectMedia);
         let mut h = harness(app);
         let order: Vec<MediaId> = shown(h.state()).iter().map(|m| m.id).collect();
-        let type_in = |h: &mut Harness<'_, BananaApp>, text: &str| {
+        let type_in = |h: &mut Harness<'_, ConsLabApp>, text: &str| {
             for c in text.chars() {
                 let key = egui::Key::from_name(&c.to_string()).expect("key");
                 h.event(Event::Key {
@@ -2000,7 +2000,7 @@ pub(crate) mod tests {
     #[test]
     fn thumbnails_pick_parts_across_and_with_i_and_o() {
         crate::i18n::set_language(crate::i18n::Language::English);
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.welcome_for_review("closed");
         let id = offline_video(&mut app, "clip");
         app.media_window.view = MediaView::Thumbnail;
@@ -2060,7 +2060,7 @@ pub(crate) mod tests {
     /// (one undo) and Match Project Video Settings.
     #[test]
     fn project_media_selects_adds_at_the_project_rate_and_matches() {
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.load_demo();
         let p = app.project();
         let media = p.clips().next().map(|(_, c)| c.media).expect("an event");

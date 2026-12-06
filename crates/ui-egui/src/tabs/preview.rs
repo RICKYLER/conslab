@@ -10,7 +10,7 @@ use bv_engine::{Channel, PreviewLook};
 use bv_timeline::RenderQuality;
 use serde::{Deserialize, Serialize};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{
     self, Color32, ColorImage, Pos2, Rect, Stroke, TextureHandle, TextureOptions, pos2, vec2,
 };
@@ -234,7 +234,7 @@ impl Default for PreviewState {
 /// Expanded Edit Mode on a video track: the events on either side of the
 /// edit point, with the times to show (the last frame before it, the first
 /// after it).
-fn edit_point_sides(app: &BananaApp) -> Option<[Option<(bv_timeline::ClipId, Tick)>; 2]> {
+fn edit_point_sides(app: &ConsLabApp) -> Option<[Option<(bv_timeline::ClipId, Tick)>; 2]> {
     let e = app.timeline.edge_trim.filter(|e| e.expanded)?;
     let p = app.project();
     if p.track(e.track)?.kind != bv_timeline::TrackKind::Video {
@@ -265,7 +265,7 @@ fn edit_point_sides(app: &BananaApp) -> Option<[Option<(bv_timeline::ClipId, Tic
 /// after it on the right, each fitting its half of `area`.
 fn paint_split(
     ui: &mut egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     area: Rect,
     sides: [Option<(bv_timeline::ClipId, Tick)>; 2],
 ) {
@@ -420,7 +420,7 @@ impl PreviewState {
     }
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// The middle of the Video Preview's frame area (as last drawn), for
     /// screen tests.
     pub fn preview_spot_for_review(&self) -> Pos2 {
@@ -467,7 +467,7 @@ impl std::fmt::Debug for PreviewState {
     }
 }
 
-fn save_snapshot(app: &mut BananaApp) {
+fn save_snapshot(app: &mut ConsLabApp) {
     let t = app.display_time();
     if let Some(path) = rfd::FileDialog::new()
         .set_title(crate::i18n::os_text(tr("Save Snapshot")))
@@ -513,7 +513,7 @@ fn place_frame(area: Rect, size: egui::Vec2, center: Pos2) -> (Rect, Pos2) {
 /// Split-Screen View) shows the whole frame at 100 % again. Read from the
 /// mouse itself: what is drawn over the frame (the Transform mode's box,
 /// a plug-in's controls) takes the left button only.
-fn navigate(ui: &egui::Ui, app: &mut BananaApp, nav: &egui::Response, area: Rect, fit: egui::Vec2) {
+fn navigate(ui: &egui::Ui, app: &mut ConsLabApp, nav: &egui::Response, area: Rect, fit: egui::Vec2) {
     let p = &mut app.preview;
     let middle = egui::PointerButton::Middle;
     if ui.rect_contains_pointer(nav.rect) {
@@ -585,7 +585,7 @@ fn view_cursor(dragging: bool, larger: bool, over: bool) -> Option<crate::cursor
 /// The 360° View's mouse: dragging (with either button) turns the camera,
 /// the mouse wheel zooms (a tenth of the view a notch, a hundredth with
 /// Ctrl) and a double-click looks ahead again.
-fn navigate_360(ui: &egui::Ui, app: &mut BananaApp, nav: &egui::Response, width: f32) {
+fn navigate_360(ui: &egui::Ui, app: &mut ConsLabApp, nav: &egui::Response, width: f32) {
     let look = &mut app.preview.look;
     if nav.hovered() {
         let (notches, fine) = ui.input(|i| crate::widgets::wheel_notches(&i.events));
@@ -610,7 +610,7 @@ fn navigate_360(ui: &egui::Ui, app: &mut BananaApp, nav: &egui::Response, width:
 /// "Adjust Size and Quality for Optimal Playback": how many times to halve
 /// the frames. Each second playback shows fewer than nine in ten of the
 /// project's frames, once more (twice at most); none once it stops.
-fn keep_up(app: &mut BananaApp) -> u8 {
+fn keep_up(app: &mut ConsLabApp) -> u8 {
     use std::time::{Duration, Instant};
     // A display shows 60 frames a second, whatever the project's rate.
     let rate = app.frame_rate().as_f64().min(60.0);
@@ -646,14 +646,14 @@ fn keep_up(app: &mut BananaApp) -> u8 {
     p.slow
 }
 
-fn open_preferences(app: &mut BananaApp, tab: crate::preferences::PrefTab) {
+fn open_preferences(app: &mut ConsLabApp, tab: crate::preferences::PrefTab) {
     let mut d = crate::preferences::PreferencesDialog::new(app);
     d.tab = tab;
     app.menu_dialogs.more.preferences = Some(d);
 }
 
 /// The window's shortcut menu (a right-click on it), as VEGAS's.
-fn context_menu(ui: &mut egui::Ui, app: &mut BananaApp) {
+fn context_menu(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     if ui.button(tr("Video Output Color Grading")).clicked() {
         super::color::open_at(app, super::color::Level::VideoOutput);
         ui.close();
@@ -765,14 +765,14 @@ pub(crate) fn text_arrow(ui: &mut egui::Ui, text: &str, tip: &str) -> egui::Resp
 }
 
 /// Preview Quality: Draft, Preview, Good and Best, each with its sizes.
-fn quality_menu(ui: &mut egui::Ui, app: &mut BananaApp) {
+fn quality_menu(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     let q = app.settings.preview.quality;
     let button = text_arrow(ui, &q.label(), tr("Preview Quality"));
     egui::Popup::menu(&button).show(|ui| quality_items(ui, app));
 }
 
 /// The quality's levels, each a submenu of its sizes.
-fn quality_items(ui: &mut egui::Ui, app: &mut BananaApp) {
+fn quality_items(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     let q = app.settings.preview.quality;
     let mut chosen = None;
     for level in RenderQuality::ALL {
@@ -794,7 +794,7 @@ fn quality_items(ui: &mut egui::Ui, app: &mut BananaApp) {
 }
 
 /// The zoom: typed in, or from its menu.
-fn zoom_box(ui: &mut egui::Ui, app: &mut BananaApp) {
+fn zoom_box(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     let (out_w, _) = app.project().settings.output_size();
     let p = &mut app.preview;
     let mut text = p
@@ -860,7 +860,7 @@ fn zoom_box(ui: &mut egui::Ui, app: &mut BananaApp) {
 }
 
 /// Overlays: the button shows them; its menu chooses which.
-fn overlays_menu(ui: &mut egui::Ui, app: &mut BananaApp) {
+fn overlays_menu(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     let p = &mut app.preview;
     if icon_toggle(ui, Icon::Grid, p.overlays, tr("Overlays")).clicked() {
         p.overlays = !p.overlays;
@@ -915,7 +915,7 @@ fn overlays_menu(ui: &mut egui::Ui, app: &mut BananaApp) {
 
 /// Split-Screen View: the button turns it on; its menu chooses what it
 /// shows and where. Whether it changed.
-fn split_menu(ui: &mut egui::Ui, app: &mut BananaApp) -> bool {
+fn split_menu(ui: &mut egui::Ui, app: &mut ConsLabApp) -> bool {
     let p = &mut app.preview;
     let mut changed = false;
     if icon_toggle(ui, Icon::SplitScreen, p.split.on, tr("Split-Screen View")).clicked() {
@@ -980,7 +980,7 @@ fn dashed_rect(painter: &egui::Painter, r: Rect, stroke: Stroke) {
     painter.extend(egui::Shape::dashed_line(&corners, stroke, 4.0, 3.0));
 }
 
-pub fn ui(ui: &mut egui::Ui, app: &mut BananaApp) {
+pub fn ui(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     let bars = &app.settings.preview;
     let (toolbar, status_bar, transport_bar) = (
         !bars.hide_toolbar,
@@ -1459,7 +1459,7 @@ pub fn ui(ui: &mut egui::Ui, app: &mut BananaApp) {
 
 /// The transport bar: the buttons Edit Visible Button Set ticks (VEGAS's:
 /// loop, play, pause, stop) and More, with the others.
-fn transport_ui(ui: &mut egui::Ui, app: &mut BananaApp, transport: Rect) {
+fn transport_ui(ui: &mut egui::Ui, app: &mut ConsLabApp, transport: Rect) {
     use crate::transport_buttons::{Bar, TransportButton as B};
     let mut shown = app.transport_shown(Bar::Preview);
     let mut hidden = app.transport_hidden(Bar::Preview);
@@ -1532,7 +1532,7 @@ fn transport_ui(ui: &mut egui::Ui, app: &mut BananaApp, transport: Rect) {
 /// preview's (while playing, the rate it keeps up with), the frame and
 /// the display's size — the frame fitting the window, whatever the zoom
 /// (orange while it is not the preview's).
-fn status_ui(ui: &mut egui::Ui, app: &mut BananaApp, full: Rect, status_h: f32, fit: egui::Vec2) {
+fn status_ui(ui: &mut egui::Ui, app: &mut ConsLabApp, full: Rect, status_h: f32, fit: egui::Vec2) {
     let ppp = ui.ctx().pixels_per_point();
     let status = Rect::from_min_max(pos2(full.min.x, full.max.y - status_h), full.max);
     let (fw, fh) = app.preview.last_frame_size;
@@ -1745,7 +1745,7 @@ mod tests {
     fn wheel_zooms_and_pans(transform: bool) {
         use egui_kittest::Harness;
         crate::i18n::set_language(crate::i18n::Language::English);
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.load_demo();
         if transform {
             app.settings = app.settings.unsaved();
@@ -1761,7 +1761,7 @@ mod tests {
             .with_size(egui::vec2(1600.0, 900.0))
             .with_step_dt(1.0 / 60.0)
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     crate::apply_theme(ui.ctx());
                     app.frame(ui);
                 },

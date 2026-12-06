@@ -17,7 +17,7 @@
 //! row, a perspective one's per pixel in blocks of columns — between four
 //! pixels, nothing past the picture; then the eye's floating window, an
 //! opaque black band in 16,384ths of a pixel, its last column partly.
-//! BananaV's projects are not stereoscopic yet: the picture is the left
+//! ConsLab's projects are not stereoscopic yet: the picture is the left
 //! eye's, as VEGAS draws a project in 2D, and Auto correct — VEGAS's
 //! features followed from the left eye's picture to the right eye's and
 //! the vertical offset, zoom, keystone and rotation that line them up,
@@ -54,7 +54,7 @@ const WINDOW_RIGHT: &CStr = c"FloatingWindowRight";
 
 const FLIPS: [&CStr; 4] = [c"Off", c"Left", c"Right", c"Both"];
 
-/// The eye BananaV draws (0 the left): its projects are not stereoscopic
+/// The eye ConsLab draws (0 the left): its projects are not stereoscopic
 /// yet, and VEGAS draws a project in 2D as the left eye.
 const EYE: usize = 0;
 

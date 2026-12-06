@@ -97,7 +97,7 @@ pub fn tiff(img: &Image<'_>, bits: u16, deflate: bool) -> Vec<u8> {
         b.extend_from_slice(&1u32.to_le_bytes());
         extra(&mut out, &b)
     };
-    let software_at = extra(&mut out, b"BananaV\0");
+    let software_at = extra(&mut out, b"ConsLab\0");
 
     // (tag, type, count, value or offset)
     let mut entries: Vec<(u16, u16, u32, u32)> = vec![

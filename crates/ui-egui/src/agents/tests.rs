@@ -407,19 +407,19 @@ fn an_mcp_client_edits_a_project() {
 /// agent's answer.
 #[test]
 fn the_window_runs_agents_calls_and_asks_first() {
-    use crate::app::BananaApp;
+    use crate::app::ConsLabApp;
     crate::i18n::set_language(crate::i18n::Language::English);
     let dir = std::env::temp_dir().join(format!("bv-agents-window-{}", std::process::id()));
     let _ = std::fs::create_dir_all(&dir);
     let address = dir.join("agents.json");
     let ctx = crate::egui::Context::default();
-    let mut app = BananaApp::new(ctx.clone());
+    let mut app = ConsLabApp::new(ctx.clone());
     app.welcome_for_review("closed");
     app.settings = app.settings.unsaved();
     app.load_demo();
     app.agents.address = Some(address.clone());
     app.settings.mods.agents = true;
-    let frame = |app: &mut BananaApp| {
+    let frame = |app: &mut ConsLabApp| {
         let raw = crate::egui::RawInput {
             screen_rect: Some(crate::egui::Rect::from_min_size(
                 crate::egui::Pos2::ZERO,

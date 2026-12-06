@@ -1,13 +1,13 @@
-//! Banana Split's effects drawn on the card: their steps
-//! (`bv_banana::graph`) run on the pictures where they are, which never
+//! ConsLab Pack's effects drawn on the card: their steps
+//! (`bv_conslab::graph`) run on the pictures where they are, which never
 //! leave it.
 
 use std::hash::{Hash as _, Hasher as _};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use bv_banana::Canvas;
-use bv_banana::graph::{Graph, Slot};
+use bv_conslab::Canvas;
+use bv_conslab::graph::{Graph, Slot};
 use bv_core::{Tick, VideoFrame};
 use bv_effects::accel;
 use bv_media::{Ask, Picture, VideoPool, Want};
@@ -307,7 +307,7 @@ impl Compositor {
             full: [f64::from(call.full_size.0), f64::from(call.full_size.1)],
         };
         let others = self.other_frames(enc, plugins, call, img, &values, at);
-        let Some(graph) = bv_banana::effect_graph(
+        let Some(graph) = bv_conslab::effect_graph(
             &call.fx.id,
             accel::Values(&values),
             canvas,
@@ -344,7 +344,7 @@ impl Compositor {
         values: &[(String, accel::Value)],
         at: accel::Moment,
     ) -> Vec<Img> {
-        let times = bv_banana::other_frames(&call.fx.id, accel::Values(values), at);
+        let times = bv_conslab::other_frames(&call.fx.id, accel::Values(values), at);
         if times.is_empty() {
             return Vec::new();
         }
@@ -605,7 +605,7 @@ impl Compositor {
             size: [from.w, from.h],
             full: [f64::from(call.full_size.0), f64::from(call.full_size.1)],
         };
-        let graph = bv_banana::transition_graph(
+        let graph = bv_conslab::transition_graph(
             &call.fx.id,
             accel::Values(&values),
             canvas,
@@ -651,7 +651,7 @@ impl Compositor {
             size: [w, h],
             full: [f64::from(full.0), f64::from(full.1)],
         };
-        let graph = bv_banana::generator_graph(&fx.id, accel::Values(&values), canvas, at)?;
+        let graph = bv_conslab::generator_graph(&fx.id, accel::Values(&values), canvas, at)?;
         Some(self.banana(enc, &graph, &[]))
     }
 }
@@ -660,8 +660,8 @@ impl Compositor {
 #[allow(clippy::print_stdout)]
 mod tests {
     use super::*;
-    use bv_banana::cpu::{Picture, run};
-    use bv_banana::fx::{Frame, Kind, V};
+    use bv_conslab::cpu::{Picture, run};
+    use bv_conslab::fx::{Frame, Kind, V};
     use bv_core::ImageRgbaF32;
 
     use crate::{Gpu, GpuError};
@@ -740,7 +740,7 @@ mod tests {
     /// asked.
     fn drawn(
         c: &mut Compositor,
-        fx: &bv_banana::fx::Fx,
+        fx: &bv_conslab::fx::Fx,
         v: &V<'_>,
         too: bool,
     ) -> (ImageRgbaF32, Option<Picture>) {
@@ -793,7 +793,7 @@ mod tests {
         let Some(mut c) = compositor() else { return };
         let mut differing = Vec::new();
         let mut worst = (0.0f64, String::new());
-        for fx in bv_banana::all() {
+        for fx in bv_conslab::all() {
             for n in std::iter::once(None).chain((0..fx.presets.len()).map(Some)) {
                 let v = V::of(fx, |p| {
                     let values = fx.presets.get(n?)?.values;
@@ -834,10 +834,10 @@ mod tests {
     /// a card spreads as black.
     #[test]
     fn settings_at_their_ends_draw_numbers_on_the_card() {
-        use bv_banana::fx::Shape;
+        use bv_conslab::fx::Shape;
         let Some(mut c) = compositor() else { return };
         let mut wrong = Vec::new();
-        for fx in bv_banana::all() {
+        for fx in bv_conslab::all() {
             for high in [false, true] {
                 let v = V::of(fx, |p| {
                     Some(match p.shape {

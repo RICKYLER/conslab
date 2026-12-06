@@ -1,7 +1,7 @@
 //! The optical flow effects, as VEGAS 2026's Help describes them: Slow
 //! Motion (the frames between the media's made along the optical flow,
 //! Playback Rate animatable, Blend or Nearest Frame, Show Optical Flow
-//! Field, and Adjust Event Length, which asks the host through BananaV's
+//! Field, and Adjust Event Length, which asks the host through ConsLab's
 //! `kBananaVParamPropEventLength`), Motion Blur (VEGAS's panel and math,
 //! `motion_blur.rs`: the moving areas within Motion Threshold's range
 //! blurred along the frame's mean motion, with its visualizations) and

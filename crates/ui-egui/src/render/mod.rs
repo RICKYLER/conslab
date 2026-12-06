@@ -13,7 +13,7 @@ use bv_core::{Tick, TimeRange};
 use bv_engine::{Availability, Category, FileFormat, RenderSettings};
 use serde::{Deserialize, Serialize};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{
     self, Align, Align2, Color32, FontId, Layout, Rect, RichText, Sense, Stroke, Ui, pos2, vec2,
 };
@@ -127,7 +127,7 @@ fn builtin() -> &'static [Template] {
 }
 
 /// Every template: ConsLab's and the user's.
-pub(crate) fn all_templates(app: &BananaApp) -> Vec<Template> {
+pub(crate) fn all_templates(app: &ConsLabApp) -> Vec<Template> {
     let mut v: Vec<Template> = builtin().to_vec();
     v.extend(app.settings.render.custom.iter().map(Template::from));
     v
@@ -220,7 +220,7 @@ fn estimate(t: &Template, p: &bv_timeline::ProjectSettings, seconds: f64) -> f64
 /// put on new tracks — a video and an audio one, as the file has them —
 /// at the time it was rendered from, its events picked. A canceled or
 /// failed render adds nothing.
-pub(crate) fn place_new_track(app: &mut BananaApp) {
+pub(crate) fn place_new_track(app: &mut ConsLabApp) {
     let Some(at) = app.new_track_render else {
         return;
     };
@@ -296,7 +296,7 @@ pub enum Outcome {
 }
 
 impl RenderDialog {
-    pub fn new(app: &BananaApp) -> RenderDialog {
+    pub fn new(app: &ConsLabApp) -> RenderDialog {
         let p = app.project();
         let folder = app
             .settings
@@ -360,7 +360,7 @@ impl RenderDialog {
     /// put on new tracks once rendered — the soloed tracks mixed, or all
     /// of the project as the Master bus plays it, over the time selection
     /// or the whole project.
-    pub fn to_new_track(app: &BananaApp) -> RenderDialog {
+    pub fn to_new_track(app: &ConsLabApp) -> RenderDialog {
         let mut d = RenderDialog::new(app);
         d.to_new_track = true;
         d.name = format!("{} {}", d.name, tr("Mixdown"));
@@ -378,7 +378,7 @@ impl RenderDialog {
     }
 
     /// The templates the middle shows.
-    fn listed(&self, app: &BananaApp, all: &[Template]) -> Vec<Template> {
+    fn listed(&self, app: &ConsLabApp, all: &[Template]) -> Vec<Template> {
         let prefs = &app.settings.render;
         let settings = &app.project().settings;
         let query = self.search.trim().to_lowercase();
@@ -408,7 +408,7 @@ impl RenderDialog {
         out
     }
 
-    pub fn show(&mut self, ctx: &egui::Context, app: &mut BananaApp) -> Outcome {
+    pub fn show(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) -> Outcome {
         let mut open = true;
         let mut action = Action::None;
         let all = all_templates(app);
@@ -515,7 +515,7 @@ impl RenderDialog {
     }
 
     /// The dialog's choices go into the settings.
-    fn remember(&self, app: &mut BananaApp) {
+    fn remember(&self, app: &mut ConsLabApp) {
         let prefs = &mut app.settings.render;
         if self.selected.is_some() {
             prefs.last_template = self.selected.clone();
@@ -535,7 +535,7 @@ impl RenderDialog {
     }
 
     /// The selected template's render settings.
-    fn settings(&self, app: &BananaApp, all: &[Template]) -> Option<RenderSettings> {
+    fn settings(&self, app: &ConsLabApp, all: &[Template]) -> Option<RenderSettings> {
         let t = all.iter().find(|t| Some(&t.id) == self.selected.as_ref())?;
         if t.availability() != Availability::Ready {
             return None;
@@ -570,7 +570,7 @@ impl RenderDialog {
     }
 
     /// Starts the render; returns its file.
-    fn start(&mut self, app: &mut BananaApp, s: RenderSettings) -> PathBuf {
+    fn start(&mut self, app: &mut ConsLabApp, s: RenderSettings) -> PathBuf {
         self.started_at = Some(s.range.start);
         self.remember(app);
         app.engine.set_project(app.history.current());
@@ -584,7 +584,7 @@ impl RenderDialog {
     }
 
     /// "Replace the file?"; the file of the render it started, if any.
-    fn confirm_window(&mut self, ctx: &egui::Context, app: &mut BananaApp) -> Option<PathBuf> {
+    fn confirm_window(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) -> Option<PathBuf> {
         let (settings, name) = self.confirm.clone()?;
         let mut answer = None;
         crate::floating::Window::new(tr("Render"))
@@ -618,7 +618,7 @@ impl RenderDialog {
         }
     }
 
-    fn top_bar(&mut self, ui: &mut Ui, app: &mut BananaApp) {
+    fn top_bar(&mut self, ui: &mut Ui, app: &mut ConsLabApp) {
         ui.horizontal(|ui| {
             ui.label(RichText::new(tr("Render:")).strong());
             let project = app
@@ -669,7 +669,7 @@ impl RenderDialog {
         popup.show(menu);
     }
 
-    fn filter_button(&mut self, ui: &mut Ui, app: &mut BananaApp) {
+    fn filter_button(&mut self, ui: &mut Ui, app: &mut ConsLabApp) {
         let prefs = &mut app.settings.render;
         Self::menu_icon(
             ui,
@@ -727,7 +727,7 @@ impl RenderDialog {
         );
     }
 
-    fn view_button(&mut self, ui: &mut Ui, app: &mut BananaApp) {
+    fn view_button(&mut self, ui: &mut Ui, app: &mut ConsLabApp) {
         let prefs = &mut app.settings.render;
         Self::menu_icon(
             ui,
@@ -833,7 +833,7 @@ impl RenderDialog {
         (resp, toggled)
     }
 
-    fn tree(&mut self, ui: &mut Ui, app: &mut BananaApp) {
+    fn tree(&mut self, ui: &mut Ui, app: &mut ConsLabApp) {
         let area = ui.max_rect();
         ui.painter().rect(
             area,
@@ -891,7 +891,7 @@ impl RenderDialog {
     }
 
     /// The tree's branches and what is in the open ones.
-    fn branches(&mut self, ui: &mut Ui, app: &BananaApp) {
+    fn branches(&mut self, ui: &mut Ui, app: &ConsLabApp) {
         ui.scope(|ui| {
             ui.spacing_mut().item_spacing.y = 0.0;
             let searching = !self.search.trim().is_empty();
@@ -995,7 +995,7 @@ impl RenderDialog {
         });
     }
 
-    fn right(&mut self, ui: &mut Ui, app: &mut BananaApp, all: &[Template]) {
+    fn right(&mut self, ui: &mut Ui, app: &mut ConsLabApp, all: &[Template]) {
         let area = ui.max_rect();
         let details_h = 200.0;
         let list = Rect::from_min_max(
@@ -1079,7 +1079,7 @@ impl RenderDialog {
 
     /// One template in the list: page, name, and the star when it is the
     /// selected or hovered one (or a favorite).
-    fn template_cell(&mut self, ui: &mut Ui, app: &mut BananaApp, rect: Rect, t: &Template) {
+    fn template_cell(&mut self, ui: &mut Ui, app: &mut ConsLabApp, rect: Rect, t: &Template) {
         let id = ui.id().with(("template", &t.id));
         let resp = ui.interact(rect, id, Sense::click());
         let selected = self.selected.as_ref() == Some(&t.id);
@@ -1120,7 +1120,7 @@ impl RenderDialog {
         );
         if selected || resp.hovered() || favorite {
             let c = if favorite {
-                theme::banana()
+                theme::accent()
             } else {
                 theme::text_dim()
             };
@@ -1154,7 +1154,7 @@ impl RenderDialog {
     }
 
     /// Templates flowing down in columns, scrolled sideways (VEGAS's list).
-    fn column_list(&mut self, ui: &mut Ui, app: &mut BananaApp, listed: &[Template]) {
+    fn column_list(&mut self, ui: &mut Ui, app: &mut ConsLabApp, listed: &[Template]) {
         if listed.is_empty() {
             ui.centered_and_justified(|ui| {
                 ui.label(RichText::new(tr("No template matches.")).color(theme::text_dim()));
@@ -1186,7 +1186,7 @@ impl RenderDialog {
     }
 
     /// The details view: a table to compare templates.
-    fn details_table(&mut self, ui: &mut Ui, app: &mut BananaApp, listed: &[Template]) {
+    fn details_table(&mut self, ui: &mut Ui, app: &mut ConsLabApp, listed: &[Template]) {
         let p = app.project().settings;
         let w = ui.available_width();
         let cols = [0.0, w * 0.40, w * 0.55, w * 0.80];
@@ -1256,7 +1256,7 @@ impl RenderDialog {
             });
     }
 
-    fn details(&mut self, ui: &mut Ui, app: &mut BananaApp, all: &[Template]) {
+    fn details(&mut self, ui: &mut Ui, app: &mut ConsLabApp, all: &[Template]) {
         let p = app.project().settings;
         let t = all
             .iter()
@@ -1457,7 +1457,7 @@ impl RenderDialog {
             });
     }
 
-    fn footer(&mut self, ui: &mut Ui, app: &mut BananaApp, all: &[Template]) -> Action {
+    fn footer(&mut self, ui: &mut Ui, app: &mut ConsLabApp, all: &[Template]) -> Action {
         let mut action = Action::None;
         ui.add_space(6.0);
         ui.horizontal(|ui| {
@@ -1542,7 +1542,7 @@ impl RenderDialog {
         action
     }
 
-    fn options_button(&mut self, ui: &mut Ui, app: &mut BananaApp, format: Option<FileFormat>) {
+    fn options_button(&mut self, ui: &mut Ui, app: &mut ConsLabApp, format: Option<FileFormat>) {
         // The path reference: kept by the files ConsLab writes itself, of
         // a project saved.
         let saved = app.project_path.is_some();
@@ -1778,7 +1778,7 @@ mod tests {
     #[test]
     fn render_to_new_track_puts_the_file_on_new_tracks() {
         crate::i18n::set_language(crate::i18n::Language::English);
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.load_demo();
         let dir = std::env::temp_dir().join(format!("bv-new-track-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();

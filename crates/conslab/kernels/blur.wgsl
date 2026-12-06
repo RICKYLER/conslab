@@ -1,4 +1,4 @@
-// Banana Split's blurs, defocuses and sharpening.
+// ConsLab Pack's blurs, defocuses and sharpening.
 
 // Along a line. f0-1: the whole way in pixels, centered but for f2 (-0.5
 // to 0.5 of it); i.x: the edges, i.y: how many samples.

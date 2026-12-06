@@ -11,7 +11,7 @@ use std::collections::HashMap;
 use bv_timeline::PluginFx;
 
 use super::chooser::{self, Category, Plugin};
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{
     self, Color32, ColorImage, Rect, TextureHandle, TextureId, TextureOptions, pos2,
 };
@@ -58,7 +58,7 @@ fn plugins(list: &[std::sync::Arc<bv_ofx::PluginInfo>]) -> Vec<Plugin> {
 }
 
 /// A compositor's presets: its defaults, ConsLab's and the user's.
-fn presets(app: &mut BananaApp, p: &bv_ofx::PluginInfo) -> Vec<(String, PluginFx)> {
+fn presets(app: &mut ConsLabApp, p: &bv_ofx::PluginInfo) -> Vec<(String, PluginFx)> {
     let mut v = vec![(tr("(Default)").to_string(), crate::ofx::plugin_fx(p))];
     for (name, values) in crate::presets::builtin_plugin(&p.identifier) {
         let mut fx = crate::ofx::plugin_fx(p);
@@ -142,15 +142,15 @@ fn paint_preset(
     }
 }
 
-/// Gives the compositor to its track (see [`BananaApp::compositor_target`]).
-fn apply(app: &mut BananaApp, fx: &PluginFx) {
+/// Gives the compositor to its track (see [`ConsLabApp::compositor_target`]).
+fn apply(app: &mut ConsLabApp, fx: &PluginFx) {
     match app.compositor_target() {
         Some((track, parent)) => app.apply_compositor(track, parent, fx.clone()),
         None => app.notify(tr("Select a video track to give it the compositor.")),
     }
 }
 
-pub fn ui(ui: &mut egui::Ui, app: &mut BananaApp) {
+pub fn ui(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     let mut state = std::mem::take(&mut app.choosers.compositors);
     state.keys = app.browse.take(crate::dock::Tab::Compositors);
     let categories = categories();

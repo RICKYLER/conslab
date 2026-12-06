@@ -10,18 +10,18 @@
 use std::path::PathBuf;
 use std::time::Duration;
 
-use bv_ui_egui::{BananaApp, Language, apply_theme, egui, install_system_fonts, set_language, tr};
+use bv_ui_egui::{ConsLabApp, Language, apply_theme, egui, install_system_fonts, set_language, tr};
 use egui_kittest::Harness;
 use egui_kittest::kittest::{self, Queryable};
 
-fn settle(h: &mut Harness<'_, BananaApp>) {
+fn settle(h: &mut Harness<'_, ConsLabApp>) {
     for _ in 0..20 {
         h.step();
         std::thread::sleep(Duration::from_millis(40));
     }
 }
 
-fn snap(h: &mut Harness<'_, BananaApp>, name: &str) {
+fn snap(h: &mut Harness<'_, ConsLabApp>, name: &str) {
     settle(h);
     let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../target/telas");
     std::fs::create_dir_all(&dir).expect("output folder");
@@ -30,7 +30,7 @@ fn snap(h: &mut Harness<'_, BananaApp>, name: &str) {
         .expect("save");
 }
 
-fn harness(app: BananaApp, lang: Language) -> Harness<'static, BananaApp> {
+fn harness(app: ConsLabApp, lang: Language) -> Harness<'static, ConsLabApp> {
     let h = Harness::builder()
         .with_size(egui::vec2(1600.0, 960.0))
         // BV_TELAS_PPP=2 draws at twice the size, to look at letters closely.
@@ -42,7 +42,7 @@ fn harness(app: BananaApp, lang: Language) -> Harness<'static, BananaApp> {
         )
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -87,7 +87,7 @@ fn captura_idiomas_parciais() {
             continue;
         }
         let tag = lang.code().to_lowercase();
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         set_language(lang);
         app.load_demo();
         app.welcome_for_review("closed");
@@ -121,7 +121,7 @@ fn captura_idiomas_parciais() {
     // The welcome screen's Language page, in English (in this test: the
     // language is one setting for the whole program, and tests run side
     // by side).
-    let mut app = BananaApp::new(egui::Context::default());
+    let mut app = ConsLabApp::new(egui::Context::default());
     set_language(Language::English);
     app.welcome_for_review("new");
     let mut h = harness(app, Language::English);

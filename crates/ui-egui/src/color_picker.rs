@@ -504,7 +504,7 @@ fn tool_frame(ui: &Ui, rect: &Rect, r: &egui::Response, on: bool) {
         Stroke::new(
             1.0,
             if on {
-                theme::banana()
+                theme::accent()
             } else {
                 theme::separator()
             },

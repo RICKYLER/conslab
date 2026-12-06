@@ -17,7 +17,7 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 use std::time::{Duration, Instant, SystemTime};
 
-use crate::app::{BananaApp, MediaDrag};
+use crate::app::{ConsLabApp, MediaDrag};
 use crate::dock::Tab;
 use crate::egui::{self, Align2, Color32, FontId, Rect, Sense, Stroke, Ui, UiBuilder, pos2, vec2};
 use crate::icons::{self, Icon};
@@ -523,7 +523,7 @@ fn node_name(p: &Path) -> String {
 const ROW_H: f32 = 22.0;
 const TREE_W: f32 = 255.0;
 
-pub fn ui(ui: &mut egui::Ui, app: &mut BananaApp) {
+pub fn ui(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     if app.explorer.loaded.as_ref() != Some(&app.explorer.dir) {
         app.explorer.load();
     }
@@ -660,7 +660,7 @@ enum Act {
 
 /// VEGAS's toolbar: the address bar with back, forward and up in it and
 /// its places at the end; Refresh, Auto Preview and Views.
-fn toolbar(ui: &mut Ui, app: &mut BananaApp) {
+fn toolbar(ui: &mut Ui, app: &mut ConsLabApp) {
     // Previews: the selected file alone through the preview bus.
     let file = app
         .explorer
@@ -1049,8 +1049,8 @@ fn tree_row(
         vec2(16.0, 16.0),
     );
     let icon_color = match icon {
-        Icon::Folder => theme::banana(),
-        Icon::StarFilled => theme::banana(),
+        Icon::Folder => theme::accent(),
+        Icon::StarFilled => theme::accent(),
         _ => color,
     };
     icons::paint(painter, ir, icon, icon_color);
@@ -1073,7 +1073,7 @@ fn tree_row(
 /// The keys while the Explorer has them (`crate::browse`): a name's
 /// letters, the arrows, Home, End and the pages pick an entry as a click
 /// does (previewing it with Auto Preview), and it scrolls into view.
-fn keys_ui(app: &mut BananaApp, list: Rect, thumbnails: bool, auto_preview: bool) -> Option<Act> {
+fn keys_ui(app: &mut ConsLabApp, list: Rect, thumbnails: bool, auto_preview: bool) -> Option<Act> {
     let keys = app.browse.take(crate::dock::Tab::Explorer);
     let st = &mut app.explorer;
     if keys.is_empty() || st.entries.is_empty() {
@@ -1160,7 +1160,7 @@ fn contents_ui(
             glyph.paint(
                 &painter,
                 Rect::from_min_size(rect.min + vec2(6.0, 3.0), vec2(16.0, 16.0)),
-                if e.is_dir { theme::banana() } else { color },
+                if e.is_dir { theme::accent() } else { color },
             );
             let columns = columns(rect.width());
             let name_room = if details {
@@ -1321,7 +1321,7 @@ fn row_acts(
 
 /// Add to Timeline of several files: imported and placed one after
 /// another at the cursor (one undo); one alone as a double-click adds it.
-fn add_files(app: &mut BananaApp, paths: Vec<PathBuf>) {
+fn add_files(app: &mut ConsLabApp, paths: Vec<PathBuf>) {
     if let [one] = paths.as_slice() {
         add_file(app, one.clone(), false);
         return;
@@ -1334,7 +1334,7 @@ fn add_files(app: &mut BananaApp, paths: Vec<PathBuf>) {
     });
 }
 
-fn add_file(app: &mut BananaApp, p: PathBuf, trim: bool) {
+fn add_file(app: &mut ConsLabApp, p: PathBuf, trim: bool) {
     use crate::media_files::FileKind;
     if matches!(
         crate::media_files::kind_of(&p),
@@ -1366,7 +1366,7 @@ const THUMB: egui::Vec2 = vec2(144.0, 81.0);
 /// and Trim.
 fn thumbnails_ui(
     ui: &mut Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     favorites: &[PathBuf],
     auto_preview: bool,
 ) -> Option<Act> {
@@ -1440,7 +1440,7 @@ fn thumbnails_ui(
                                 &painter,
                                 Rect::from_center_size(pic.center(), vec2(32.0, 32.0)),
                                 if e.is_dir {
-                                    theme::banana()
+                                    theme::accent()
                                 } else {
                                     theme::text_dim()
                                 },
@@ -1597,7 +1597,7 @@ fn entry_menu(
     act
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// The Explorer's Delete: asks, then sends `paths` to the Recycle Bin.
     pub(crate) fn ask_recycle(&mut self, paths: Vec<PathBuf>) {
         let text = match paths.as_slice() {
@@ -1649,7 +1649,7 @@ impl BananaApp {
 }
 
 /// The selected file's media information (read once).
-fn selected_info(app: &mut BananaApp) -> Option<(PathBuf, MediaInfo)> {
+fn selected_info(app: &mut ConsLabApp) -> Option<(PathBuf, MediaInfo)> {
     let path = app
         .explorer
         .selected
@@ -1665,7 +1665,7 @@ fn selected_info(app: &mut BananaApp) -> Option<(PathBuf, MediaInfo)> {
 
 /// Views › Regions: the selected file's regions, each dragged to the
 /// timeline as an event of that part.
-fn regions_panel(ui: &mut Ui, app: &mut BananaApp) {
+fn regions_panel(ui: &mut Ui, app: &mut ConsLabApp) {
     ui.painter()
         .rect_filled(ui.max_rect(), 2.0, theme::panel_dark());
     ui.label(egui::RichText::new(tr("Regions")).strong());
@@ -1716,7 +1716,7 @@ fn regions_panel(ui: &mut Ui, app: &mut BananaApp) {
 }
 
 /// Views › Summary: a short description of the selected file.
-fn summary_panel(ui: &mut Ui, app: &mut BananaApp) {
+fn summary_panel(ui: &mut Ui, app: &mut ConsLabApp) {
     ui.painter()
         .rect_filled(ui.max_rect(), 2.0, theme::panel_dark());
     ui.label(egui::RichText::new(tr("Summary")).strong());
@@ -1768,7 +1768,7 @@ fn summary_panel(ui: &mut Ui, app: &mut BananaApp) {
     }
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// The Explorer on `dir` in Thumbnails with Regions and Summary shown
     /// for `selected`, its files read at once (screen tests).
     pub fn explorer_for_review(&mut self, dir: &Path, selected: &Path) {
@@ -1824,7 +1824,7 @@ mod tests {
         std::fs::create_dir_all(&dir).expect("a folder");
         let other = dir.join("Other.bvproj");
         std::fs::write(&other, bv_timeline::Project::default().to_json()).expect("written");
-        let mut app = BananaApp::new(crate::egui::Context::default());
+        let mut app = ConsLabApp::new(crate::egui::Context::default());
         app.load_demo();
         app.modify(|p| {
             p.add_marker(bv_core::Tick::from_seconds(1));
@@ -1838,7 +1838,7 @@ mod tests {
             Some(&crate::app::Pending::OpenPath(other))
         );
         // The same from File › Import › VEG Project.
-        let mut app = BananaApp::new(crate::egui::Context::default());
+        let mut app = ConsLabApp::new(crate::egui::Context::default());
         app.load_demo();
         app.modify(|p| {
             p.add_marker(bv_core::Tick::from_seconds(1));

@@ -660,7 +660,7 @@ fn addresses_in_any_script_are_read() {
 /// muted, its speed.
 type Shape = (i64, i64, i64, bool, f64);
 
-/// A title of BananaV's saying `text`.
+/// A title of ConsLab's saying `text`.
 fn title(p: &mut Project, text: &str) -> MediaId {
     let mut params = std::collections::BTreeMap::new();
     params.insert(
@@ -680,7 +680,7 @@ fn title(p: &mut Project, text: &str) -> MediaId {
     p.add_media(m)
 }
 
-/// A project of BananaV's written and read back: its events in their
+/// A project of ConsLab's written and read back: its events in their
 /// places with their crossfades, fades and their curves, speeds, mutes,
 /// levels, streams and channels, groups, titles and colors, markers and
 /// regions.
@@ -824,7 +824,7 @@ fn a_project_comes_back_as_it_went() {
         shows(ts[0]),
         MediaSource::Generated(Generator::Plugin(fx)) if fx.params["text"].value == PluginValue::Text("Olá & <bem-vindo>".into())
     ));
-    // As BananaV's Solid Color draws it.
+    // As ConsLab's Solid Color draws it.
     assert!(matches!(
         shows(rs[0]),
         MediaSource::Generated(Generator::Plugin(fx)) if fx.id == "org.bananav.SolidColor"

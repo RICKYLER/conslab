@@ -26,7 +26,7 @@ use bv_timeline::{
 };
 
 use super::{Layout, TimelineView};
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::cursors::{self, Cursor};
 use crate::egui::{self, Align2, Color32, FontId, Pos2, Rect, Sense, Stroke, pos2, vec2};
 use crate::i18n::tr;
@@ -669,7 +669,7 @@ pub(crate) fn hit(
 pub(crate) fn interact(
     view: &mut TimelineView,
     ui: &mut egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     l: &Layout,
 ) {
     view.ofx_spot = None;
@@ -755,7 +755,7 @@ pub(crate) fn interact(
 fn drag_to(
     view: &mut TimelineView,
     ui: &egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     l: &Layout,
     d: OfxDrag,
     p: Pos2,
@@ -808,7 +808,7 @@ fn param_text(line: &Line, v: f64) -> String {
 
 /// "Set to…": a small box where a point's value is typed (Enter or OK
 /// sets it, Escape or Cancel leaves it).
-fn set_to_ui(view: &mut TimelineView, ui: &egui::Ui, app: &mut BananaApp) {
+fn set_to_ui(view: &mut TimelineView, ui: &egui::Ui, app: &mut ConsLabApp) {
     let Some(s) = &mut view.ofx_set_to else {
         return;
     };
@@ -856,7 +856,7 @@ fn set_to_ui(view: &mut TimelineView, ui: &egui::Ui, app: &mut BananaApp) {
 pub(crate) fn paint(
     view: &mut TimelineView,
     ui: &egui::Ui,
-    app: &BananaApp,
+    app: &ConsLabApp,
     l: &Layout,
     project: &Project,
 ) {
@@ -904,7 +904,7 @@ pub(crate) fn paint(
                         pos2(x - d, mid),
                     ],
                     if on {
-                        theme::banana()
+                        theme::accent()
                     } else {
                         theme::text_dim()
                     },
@@ -1014,7 +1014,7 @@ pub(crate) fn headers_ui(
             let r = Rect::from_min_size(pos2(head.left(), y), vec2(head.width(), LINE_H));
             let resp = ui.interact(r, ui.id().with(("ofx-keys", track.id, n)), Sense::click());
             let on = picked == Some(n);
-            let color = if on { theme::banana() } else { theme::text() };
+            let color = if on { theme::accent() } else { theme::text() };
             ui.painter().text(
                 pos2(r.left() + 18.0, r.center().y),
                 Align2::LEFT_CENTER,
@@ -1028,7 +1028,7 @@ pub(crate) fn headers_ui(
                 dot,
                 3.5,
                 if on {
-                    theme::banana()
+                    theme::accent()
                 } else {
                     Color32::TRANSPARENT
                 },
@@ -1055,7 +1055,7 @@ pub(crate) fn headers_ui(
 /// A point's or a line's menu, as VEGAS's: Add Point (at the cursor),
 /// Set to… (a point's value), the curves (a point's, or a line's point
 /// before the pointer), Flip, Thin, Reset and Delete (a point).
-pub(crate) fn menu(ui: &mut egui::Ui, view: &mut TimelineView, app: &mut BananaApp, h: &OfxHit) {
+pub(crate) fn menu(ui: &mut egui::Ui, view: &mut TimelineView, app: &mut ConsLabApp, h: &OfxHit) {
     ui.label(egui::RichText::new(&h.line.label).color(h.line.color));
     ui.separator();
     let line = h.line.clone();
@@ -1126,7 +1126,7 @@ pub(crate) fn menu(ui: &mut egui::Ui, view: &mut TimelineView, app: &mut BananaA
 pub(crate) fn area_menu(
     ui: &mut egui::Ui,
     view: &mut TimelineView,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     track: TrackId,
 ) {
     let prefs = app.settings.prefs.clone();
@@ -1403,7 +1403,7 @@ fn reset(p: &mut Project, line: &Line, at: Tick) {
     param.keys.clear();
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// The demo's video track with an animated plug-in effect, its track
     /// keyframes area open and View › Show OFX Effect Envelopes (Beta) on
     /// (screen tests).
@@ -1487,7 +1487,7 @@ mod tests {
 
     /// The review envelope's project and line.
     fn review() -> (Project, Line) {
-        let mut app = BananaApp::new(crate::egui::Context::default());
+        let mut app = ConsLabApp::new(crate::egui::Context::default());
         app.load_demo();
         assert!(app.ofx_envelopes_for_review());
         let p = app.project().clone();
@@ -1619,7 +1619,7 @@ mod tests {
         use crate::egui::{Event, Modifiers, PointerButton};
         use egui_kittest::Harness;
         crate::i18n::set_language(crate::i18n::Language::English);
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.welcome_for_review("closed");
         app.load_demo();
         assert!(app.ofx_envelopes_for_review());
@@ -1627,7 +1627,7 @@ mod tests {
             .with_size(vec2(1600.0, 960.0))
             .with_step_dt(1.0 / 60.0)
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     crate::apply_theme(ui.ctx());
                     app.frame(ui);
                 },
@@ -1635,13 +1635,13 @@ mod tests {
             );
         h.run_steps(4);
         // ConsLab's pointer the last frame asked for (`None`: the system's).
-        let shown = |h: &Harness<'_, BananaApp>| {
+        let shown = |h: &Harness<'_, ConsLabApp>| {
             let img = h.output().platform_output.cursor_image.clone()?;
             Cursor::ALL
                 .into_iter()
                 .find(|&c| std::sync::Arc::ptr_eq(&img.rgba, &cursors::image(c, img.size[0]).rgba))
         };
-        let button = |h: &mut Harness<'_, BananaApp>, at: Pos2, pressed: bool| {
+        let button = |h: &mut Harness<'_, ConsLabApp>, at: Pos2, pressed: bool| {
             h.event(Event::PointerButton {
                 pos: at,
                 button: PointerButton::Primary,
@@ -1671,7 +1671,7 @@ mod tests {
         assert_eq!(shown(&h), Some(Cursor::ResizeEw), "its time dragged");
         button(&mut h, to, false);
         h.run_steps(2);
-        let times = |h: &Harness<'_, BananaApp>| {
+        let times = |h: &Harness<'_, ConsLabApp>| {
             let p = h.state().project();
             let t = p
                 .tracks

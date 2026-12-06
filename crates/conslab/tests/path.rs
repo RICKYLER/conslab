@@ -1,9 +1,9 @@
-//! Lightning's path on the preview, through BananaV's OpenFX host: places
+//! Lightning's path on the preview, through ConsLab's OpenFX host: places
 //! put in, dragged and taken out, with their keys, and asked for by number.
 
 use std::sync::{Arc, OnceLock};
 
-use bv_banana::fx::POINTS;
+use bv_conslab::fx::POINTS;
 use bv_ofx::interact::{ALT, CONTROL, set_modifiers};
 use bv_ofx::{
     Animation, Binary, ChangeReason, Context, Instance, Interp, Mark, PenAction, Plugin, Setup,
@@ -17,9 +17,9 @@ fn plugin() -> &'static Arc<Plugin> {
     PLUGINS
         .get_or_init(|| {
             let bin = Binary::built_in(
-                bv_banana::BINARY,
-                bv_banana::number_of_plugins,
-                bv_banana::get_plugin,
+                bv_conslab::BINARY,
+                bv_conslab::number_of_plugins,
+                bv_conslab::get_plugin,
                 None,
             );
             let (plugins, failures) = bin.plugins().expect("the pack loads");
@@ -158,7 +158,7 @@ fn a_path_s_places_are_put_in_dragged_and_taken_out() {
     inst.set_values(&[("point1".into(), a)]);
     // Twice on the line between the start and the first place.
     std::thread::sleep(std::time::Duration::from_millis(600));
-    let g = bv_banana::bolt::Guide::through(
+    let g = bv_conslab::bolt::Guide::through(
         &[
             [0.1 * 16.0 / 9.0, 0.5],
             [0.45 * 16.0 / 9.0, 0.75],

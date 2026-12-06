@@ -1,6 +1,6 @@
-# Captures BananaV's own OS windows (main window and dialogs) to PNG files,
+# Captures ConsLab's own OS windows (main window and dialogs) to PNG files,
 # to check native dialog windows, which the headless tests embed instead.
-# It starts a new BananaV process, never touches the mouse or keyboard,
+# It starts a new ConsLab process, never touches the mouse or keyboard,
 # captures only that process's windows and then closes it.
 #
 #   ./tools/capture_windows.ps1 -Exe target/release/conslab.exe `

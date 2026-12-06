@@ -2,7 +2,7 @@
 //! table: LAB Adjust, Soft Contrast, Gradient Map, Fill Light, Lens Flare,
 //! Starburst, Glint, Light Rays, Film Effects, Film Grain, Newsprint, TV
 //! Simulator, Bump Map, Denoise and Looks (after VEGAS's AutoLooks, with
-//! looks of BananaV's own) — their settings, as VEGAS's Help describes
+//! looks of ConsLab's own) — their settings, as VEGAS's Help describes
 //! them, their presets and their pictures, which follow the Help's words
 //! until VEGAS's pictures of them are measured. Where VEGAS's control is a
 //! list of its own (Gradient Map's control points, Film Effects' particle
@@ -947,7 +947,7 @@ pub(crate) const DENOISE: &[Spec] = &[
     Spec::GroupEnd,
 ];
 /// Looks' list, as VEGAS's AutoLooks' starts: none, then the looks —
-/// BananaV's own.
+/// ConsLab's own.
 const LOOK_NAMES: &[&CStr] = &[
     c"none",
     c"Restored",
@@ -1370,7 +1370,7 @@ pub(crate) fn soft_contrast_plan(s: &Vals) -> crate::accel::Plan {
     }
 }
 
-/// VEGAS's Rays (BananaV's math: VEGAS draws them on the card in code of
+/// VEGAS's Rays (ConsLab's math: VEGAS draws them on the card in code of
 /// its own): the lights — the picture's brightness, or its alpha, past
 /// Threshold — streaming away from Position for Amount of the way, as
 /// bright as Boost says up to Peak, uneven by Noise, colored by Hue along
@@ -1880,7 +1880,7 @@ pub(crate) fn flare_spots(v: [f64; 11], w: usize, h: usize, par: f64) -> Vec<Fla
         .collect()
 }
 
-/// The star rays' lengths around a turn (BananaV's 64 values: VEGAS's
+/// The star rays' lengths around a turn (ConsLab's 64 values: VEGAS's
 /// table is not known yet).
 fn ray_length(k: u32) -> f32 {
     0.35 + 0.65 * (film_hash(k, 0x5ca7, 0x1e75) & 0xffff) as f32 / 65535.0
@@ -1888,7 +1888,7 @@ fn ray_length(k: u32) -> f32 {
 
 /// How strong a shape is at `u`, `v` (−1 to 1 across its box), `d` from
 /// its middle: VEGAS's shapes — a disc, a ring, a halo, the diaphragm's
-/// ring, its glow, the star's rays — their profiles BananaV's where
+/// ring, its glow, the star's rays — their profiles ConsLab's where
 /// VEGAS's are not known yet.
 pub(crate) fn flare_shape(shape: u32, u: f32, v: f32, d: f32) -> f32 {
     if d >= 1.0 {
@@ -2315,7 +2315,7 @@ fn starburst(s: &Vals, g: &Grid, src: &Buf) -> Buf {
     )
 }
 
-/// VEGAS's Glint (BananaV's math: VEGAS draws it on the card in code of
+/// VEGAS's Glint (ConsLab's math: VEGAS draws it on the card in code of
 /// its own): the highlights past Threshold, brightened by Boost, streaked
 /// along Streaks lines through each — their reach Horizontal and Vertical
 /// radius, turned by Orientation —, the streaks' color from gray toward
@@ -2801,7 +2801,7 @@ fn light_rays(s: &Vals, g: &Grid, src: &Buf, time: f64) -> Buf {
     })
 }
 
-/// A mark of old film over the picture (BananaV's, VEGAS's particles
+/// A mark of old film over the picture (ConsLab's, VEGAS's particles
 /// not being known yet): a speck of dust, a
 /// hair (an arc) or a scratch (a vertical line), in the frame's pixels
 /// (rows from the top), its gray and how opaque.
@@ -2904,7 +2904,7 @@ impl Mark {
 }
 
 /// Film Effects' numbers at a frame `w` × `h`: VEGAS's grain, tint and
-/// grayscale, and the frame's particles (BananaV's): the picture's shake
+/// grayscale, and the frame's particles (ConsLab's): the picture's shake
 /// in whole pixels, the light's flicker and the marks.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct Film {
@@ -3099,7 +3099,7 @@ pub(crate) fn film_hash(x: u32, y: u32, seed: u32) -> u32 {
 }
 
 /// Film Effects: VEGAS's grain, tint and grayscale over the frame, with
-/// BananaV's particles.
+/// ConsLab's particles.
 fn film_effects(s: &Vals, g: &Grid, src: &Buf, time: f64) -> Buf {
     let (left, bottom, w, h) = frame_pixels(g);
     let film = Film::new(film_numbers(s), w, h, time);
@@ -3494,15 +3494,15 @@ fn newsprint(s: &Vals, g: &Grid, src: &Buf) -> Buf {
     })
 }
 
-/// The scanlines' profile over one cycle (BananaV's: VEGAS's ten values
+/// The scanlines' profile over one cycle (ConsLab's: VEGAS's ten values
 /// are not known yet).
 const SCANLINE: [f32; 10] = [
     1.0, 0.905, 0.655, 0.345, 0.095, 0.0, 0.095, 0.345, 0.655, 0.905,
 ];
-/// The scan phasing band's profile, top to bottom (BananaV's).
+/// The scan phasing band's profile, top to bottom (ConsLab's).
 const BAND: [f32; 5] = [1.0, 1.2, 1.4, 1.2, 1.0];
 /// The aperture grill's red, green and blue stripes and the gap after
-/// them, the first again to close the cycle (BananaV's).
+/// them, the first again to close the cycle (ConsLab's).
 const GRILL: [[f32; 3]; 5] = [
     [1.0, 0.24, 0.24],
     [0.24, 1.0, 0.24],
@@ -3515,7 +3515,7 @@ const GRILL: [[f32; 3]; 5] = [
 /// picture rolled down (Vertical sync), its rows torn across (Line sync),
 /// the aperture grill's stripes and the scanlines — Detail zoom their size
 /// — mixed in, the scan phasing band rolling down, the static over the
-/// stripes and the phosphors' curves. Their profiles are BananaV's
+/// stripes and the phosphors' curves. Their profiles are ConsLab's
 /// ([`SCANLINE`], [`BAND`], [`GRILL`]).
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct Tv {
@@ -4113,7 +4113,7 @@ fn denoise(s: &Vals, src: &Buf) -> Buf {
     }
 }
 
-/// Look `i`'s picture of a color (BananaV's own looks).
+/// Look `i`'s picture of a color (ConsLab's own looks).
 fn look(i: i32, c: [f32; 3]) -> [f32; 3] {
     let l = luma3(c);
     let saturated = |c: [f32; 3], k: f32| c.map(|v| l + (v - l) * k);

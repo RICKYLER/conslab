@@ -6,7 +6,7 @@ use bv_timeline::{ChannelMap, EnvelopeKind, RippleScope};
 
 use crate::app::actions::LayoutPreset;
 use crate::app::more_actions::Script;
-use crate::app::{BananaApp, Pending, Tool};
+use crate::app::{ConsLabApp, Pending, Tool};
 use crate::commands::Cmd;
 use crate::dock::Tab;
 use crate::egui::{self, Atom, Button, Id, Ui, vec2};
@@ -17,14 +17,14 @@ use crate::timefmt::{GridSpacing, RulerFormat};
 const ICON: f32 = 16.0;
 
 /// A menu item for `c`, with its icon (or check mark) column and shortcut.
-pub(crate) fn cmd(ui: &mut Ui, app: &mut BananaApp, c: Cmd) {
+pub(crate) fn cmd(ui: &mut Ui, app: &mut ConsLabApp, c: Cmd) {
     let label = c.label(app);
     cmd_as(ui, app, c, &label);
 }
 
 /// [`cmd`] under another label: a shortcut menu's wording ("Insert Video
 /// Track" where the Insert menu says "Video Track").
-pub(crate) fn cmd_as(ui: &mut Ui, app: &mut BananaApp, c: Cmd, label: &str) {
+pub(crate) fn cmd_as(ui: &mut Ui, app: &mut ConsLabApp, c: Cmd, label: &str) {
     let enabled = c.enabled(app);
     let checked = c.checked(app);
     let id = Id::new(("menu-icone", format!("{c:?}")));
@@ -214,7 +214,7 @@ pub(crate) fn sub(ui: &mut Ui, label: &str, enabled: bool, content: impl FnOnce(
     });
 }
 
-fn file_menu(ui: &mut Ui, app: &mut BananaApp) {
+fn file_menu(ui: &mut Ui, app: &mut ConsLabApp) {
     cmd(ui, app, Cmd::New);
     cmd(ui, app, Cmd::Welcome);
     cmd(ui, app, Cmd::Open);
@@ -291,7 +291,7 @@ fn file_menu(ui: &mut Ui, app: &mut BananaApp) {
     cmd(ui, app, Cmd::Exit);
 }
 
-fn edit_menu(ui: &mut Ui, app: &mut BananaApp) {
+fn edit_menu(ui: &mut Ui, app: &mut ConsLabApp) {
     cmd(ui, app, Cmd::Undo);
     cmd(ui, app, Cmd::Redo);
     ui.separator();
@@ -427,7 +427,7 @@ fn edit_menu(ui: &mut Ui, app: &mut BananaApp) {
 /// menu's (`event`: its wording) for its kind.
 pub(crate) fn switches_items(
     ui: &mut Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     kind: Option<bv_timeline::TrackKind>,
     event: bool,
 ) {
@@ -497,7 +497,7 @@ pub(crate) fn switches_items(
 
 /// The Take submenu: VEGAS's take commands, then event `clip`'s takes, the
 /// active one checked (a click plays another).
-pub(crate) fn take_items(ui: &mut Ui, app: &mut BananaApp, clip: Option<bv_timeline::ClipId>) {
+pub(crate) fn take_items(ui: &mut Ui, app: &mut ConsLabApp, clip: Option<bv_timeline::ClipId>) {
     cmd(ui, app, Cmd::TakeRenameActive);
     cmd(ui, app, Cmd::TakeChooseActive);
     ui.separator();
@@ -523,7 +523,7 @@ pub(crate) fn take_items(ui: &mut Ui, app: &mut BananaApp, clip: Option<bv_timel
 }
 
 /// The Group submenu.
-pub(crate) fn group_items(ui: &mut Ui, app: &mut BananaApp) {
+pub(crate) fn group_items(ui: &mut Ui, app: &mut ConsLabApp) {
     cmd(ui, app, Cmd::GroupNew);
     ui.separator();
     cmd(ui, app, Cmd::GroupRemove);
@@ -535,7 +535,7 @@ pub(crate) fn group_items(ui: &mut Ui, app: &mut BananaApp) {
     cmd(ui, app, Cmd::GroupDelete);
 }
 
-fn view_menu(ui: &mut Ui, app: &mut BananaApp) {
+fn view_menu(ui: &mut Ui, app: &mut ConsLabApp) {
     cmd(ui, app, Cmd::Toolbar);
     cmd(ui, app, Cmd::StatusBar);
     ui.separator();
@@ -634,7 +634,7 @@ fn view_menu(ui: &mut Ui, app: &mut BananaApp) {
 
 /// The menus, in the title bar (`title_bar.rs`), spaced as VEGAS's; the
 /// right edge of the last.
-pub fn menu_bar(ui: &mut Ui, app: &mut BananaApp) -> f32 {
+pub fn menu_bar(ui: &mut Ui, app: &mut ConsLabApp) -> f32 {
     let style = |style: &mut egui::Style| {
         egui::containers::menu::menu_style(style);
         style.spacing.button_padding = vec2(5.0, 2.0);
@@ -656,7 +656,7 @@ pub fn menu_bar(ui: &mut Ui, app: &mut BananaApp) -> f32 {
         .inner
 }
 
-fn insert_menu(ui: &mut Ui, app: &mut BananaApp) {
+fn insert_menu(ui: &mut Ui, app: &mut ConsLabApp) {
     sub(ui, tr("Audio Envelopes"), true, |ui| {
         cmd(ui, app, Cmd::AudioEnvelope(EnvelopeKind::Mute));
         cmd(ui, app, Cmd::AudioEnvelope(EnvelopeKind::Volume));
@@ -713,7 +713,7 @@ fn insert_menu(ui: &mut Ui, app: &mut BananaApp) {
     cmd(ui, app, Cmd::InsertCommand);
 }
 
-fn tools_menu(ui: &mut Ui, app: &mut BananaApp) {
+fn tools_menu(ui: &mut Ui, app: &mut ConsLabApp) {
     sub(ui, tr("Audio"), true, |ui| {
         cmd(ui, app, Cmd::OpenInAudioEditor);
         cmd(ui, app, Cmd::OpenCopyInAudioEditor);
@@ -808,7 +808,7 @@ fn tools_menu(ui: &mut Ui, app: &mut BananaApp) {
     }
 }
 
-fn options_menu(ui: &mut Ui, app: &mut BananaApp) {
+fn options_menu(ui: &mut Ui, app: &mut ConsLabApp) {
     sub(ui, tr("Frame Quantization"), true, |ui| {
         cmd(ui, app, Cmd::Quantize);
         cmd(ui, app, Cmd::ShowUnquantized);
@@ -915,7 +915,7 @@ fn shift_at_opening(ui: &Ui, id: Id) -> bool {
     shift
 }
 
-fn help_menu(ui: &mut Ui, app: &mut BananaApp) {
+fn help_menu(ui: &mut Ui, app: &mut ConsLabApp) {
     cmd(ui, app, Cmd::HelpContents);
     soon(ui, tr("What's This?"), "Shift+F1");
     cmd(ui, app, Cmd::KeyboardShortcuts);
@@ -938,7 +938,7 @@ fn help_menu(ui: &mut Ui, app: &mut BananaApp) {
     }
 }
 
-pub fn toolbar(ui: &mut Ui, app: &mut BananaApp) {
+pub fn toolbar(ui: &mut Ui, app: &mut ConsLabApp) {
     // Right-click on the toolbar: customize it, like VEGAS.
     let bg = ui.interact(
         ui.available_rect_before_wrap(),
@@ -967,7 +967,7 @@ pub fn toolbar(ui: &mut Ui, app: &mut BananaApp) {
             ui.label(
                 egui::RichText::new("ConsLab")
                     .strong()
-                    .color(crate::theme::banana()),
+                    .color(crate::theme::accent()),
             );
         });
     });

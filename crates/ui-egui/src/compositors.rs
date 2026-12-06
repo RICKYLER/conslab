@@ -6,7 +6,7 @@
 
 use bv_timeline::{CompositeMode, PluginFx, TrackId, TrackKind};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::dock::Tab;
 use crate::egui;
 use crate::i18n::tr;
@@ -19,7 +19,7 @@ pub(crate) struct CompositorWindow {
     pub parent: bool,
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Custom picked in a track's compositing menu: with a compositor, the
     /// track composites through it and its settings open; without one, the
     /// Compositors window opens to pick one for it.

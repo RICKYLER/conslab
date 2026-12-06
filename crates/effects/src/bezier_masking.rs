@@ -6,7 +6,7 @@
 //! and softened by its Feather (in percent of the frame's shorter side,
 //! into the shape, out of it or both ways); the masks add up. The General
 //! Options are Invert, Mask FX — the effects before it in the chain show
-//! only inside the masks: the rest is the chain's input, which BananaV's
+//! only inside the masks: the rest is the chain's input, which ConsLab's
 //! host gives on the optional "Original" clip — and Blend, which brings
 //! back what the masks leave out.
 //!
@@ -799,7 +799,7 @@ fn describe_in_context(fx: Fx) {
     let comps = [kOfxImageComponentRGBA, kOfxImageComponentRGB];
     fx.define_clip(kOfxImageEffectSimpleSourceClipName, &comps);
     fx.define_clip(kOfxImageEffectOutputClipName, &[kOfxImageComponentRGBA]);
-    // The chain's input, for Mask FX (BananaV's host connects it).
+    // The chain's input, for Mask FX (ConsLab's host connects it).
     let original = fx.define_clip(ORIGINAL, &comps);
     original.set_int(kOfxImageClipPropOptional, 1);
 

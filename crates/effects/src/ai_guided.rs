@@ -1,6 +1,6 @@
 //! AI Smoothen, AI Sharpen and AI Dehaze, with VEGAS's panels — Details
 //! (Low, Medium, High) and Amount, AI Dehaze's Artifact Reduction group
-//! (Border, Gain, Offset) — and the frame BananaV puts around the work: the
+//! (Border, Gain, Offset) — and the frame ConsLab puts around the work: the
 //! alpha set aside; the picture framed by a reflected margin of Border ×
 //! its shorter side (0.25 for the two without the group, their
 //! processor's), taken as `(x + 0.1 Offset) Gain` (1 and 0 without the
@@ -11,7 +11,7 @@
 //! 3 × 3 means, ε 10⁻⁴) of the small guide to the small result, averaged
 //! again and enlarged corners aligned, applied to the full picture —;
 //! then Amount of the way from the picture to that, held within 0 and its
-//! alpha, the alpha kept. Where trained networks would work, BananaV
+//! alpha, the alpha kept. Where trained networks would work, ConsLab
 //! works the small copy out itself: Smoothen a binomial 5 × 5,
 //! Sharpen its difference from a binomial 3 × 3 twice over, Dehaze the
 //! dark channel's way (He, Sun and Tang's: the air light the mean color
@@ -250,7 +250,7 @@ fn air_light(x: &[[f32; 3]], size: [usize; 2]) -> [f32; 3] {
     sum.map(|v| v / n.max(1.0))
 }
 
-/// What BananaV works out on the small copy (VEGAS's network's place).
+/// What ConsLab works out on the small copy (VEGAS's network's place).
 fn worked(kind: Kind, x: &[[f32; 3]], size: [usize; 2]) -> Vec<[f32; 3]> {
     let [w, _] = size;
     let air = if kind == Kind::Dehaze {

@@ -9,7 +9,7 @@
 use bv_core::Tick;
 use bv_timeline::{MediaId, MediaMarker};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::dock::Tab;
 use crate::egui::{self, RichText};
 use crate::i18n::tr;
@@ -42,7 +42,7 @@ fn same_place(a: Tick, b: Tick) -> bool {
     (a.0 - b.0).abs() < Tick::from_seconds_f64(0.005).0
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Beat Detection on `media` (an event's menu, Project Media's, the
     /// Trimmer's button): it opens in the Trimmer, its sound read in the
     /// background.

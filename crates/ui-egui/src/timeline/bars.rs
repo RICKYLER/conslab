@@ -6,7 +6,7 @@ use bv_core::{FrameRate, Tick, TimeRange};
 use bv_timeline::{MarkerId, Project};
 
 use super::{Layout, TimelineView};
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::cursors::{self, Cursor};
 use crate::egui::{self, Align2, FontId, Rect, Sense, Shape, Stroke, pos2};
 use crate::theme;
@@ -185,7 +185,7 @@ fn on_loop(drag: &Option<BarDrag>) -> bool {
 pub(crate) fn interact(
     view: &mut TimelineView,
     ui: &mut egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     l: &Layout,
 ) {
     let project = app.project_snapshot();
@@ -663,7 +663,7 @@ pub(crate) fn beat_steps(view: &TimelineView, tempo: &bv_timeline::Tempo) -> (i6
 pub(crate) fn paint(
     view: &TimelineView,
     ui: &egui::Ui,
-    app: &BananaApp,
+    app: &ConsLabApp,
     l: &Layout,
     project: &Project,
     prerendered: &[TimeRange],
@@ -1050,7 +1050,7 @@ mod tests {
 
     #[test]
     fn a_double_click_on_the_loop_bar_takes_the_region_away() {
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.load_demo();
         let all = TimeRange::new(Tick::ZERO, app.project().duration());
         // Any region goes, the whole project's too.
@@ -1070,16 +1070,16 @@ mod tests {
     }
 
     /// The demonstration project in a window, its timeline drawn.
-    fn demo() -> egui_kittest::Harness<'static, BananaApp> {
+    fn demo() -> egui_kittest::Harness<'static, ConsLabApp> {
         crate::i18n::set_language(crate::i18n::Language::English);
-        let mut app = BananaApp::new(crate::egui::Context::default());
+        let mut app = ConsLabApp::new(crate::egui::Context::default());
         app.welcome_for_review("closed");
         app.load_demo();
         let mut h = egui_kittest::Harness::builder()
             .with_size(crate::egui::vec2(1600.0, 960.0))
             .with_step_dt(1.0 / 60.0)
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     crate::apply_theme(ui.ctx());
                     app.frame(ui);
                 },
@@ -1089,7 +1089,7 @@ mod tests {
         h
     }
 
-    fn button(h: &egui_kittest::Harness<'_, BananaApp>, pos: egui::Pos2, pressed: bool) {
+    fn button(h: &egui_kittest::Harness<'_, ConsLabApp>, pos: egui::Pos2, pressed: bool) {
         h.event(crate::egui::Event::PointerButton {
             pos,
             button: crate::egui::PointerButton::Primary,
@@ -1098,7 +1098,7 @@ mod tests {
         });
     }
 
-    fn double_click(h: &mut egui_kittest::Harness<'_, BananaApp>, at: egui::Pos2) {
+    fn double_click(h: &mut egui_kittest::Harness<'_, ConsLabApp>, at: egui::Pos2) {
         h.event(crate::egui::Event::PointerMoved(at));
         for _ in 0..2 {
             button(h, at, true);
@@ -1115,7 +1115,7 @@ mod tests {
         let mut p = Project::default();
         // No marker: nothing without a project, the whole of one.
         assert_eq!(between_markers(&p, s(3)), None);
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.load_demo();
         let mut demo = app.project().clone();
         demo.markers.clear();
@@ -1262,14 +1262,14 @@ mod tests {
     fn a_press_on_the_ruler_brings_the_needle_at_once() {
         use egui_kittest::Harness;
         crate::i18n::set_language(crate::i18n::Language::English);
-        let mut app = BananaApp::new(crate::egui::Context::default());
+        let mut app = ConsLabApp::new(crate::egui::Context::default());
         app.welcome_for_review("closed");
         app.load_demo();
         let mut h = Harness::builder()
             .with_size(crate::egui::vec2(1600.0, 960.0))
             .with_step_dt(1.0 / 60.0)
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     crate::apply_theme(ui.ctx());
                     app.frame(ui);
                 },

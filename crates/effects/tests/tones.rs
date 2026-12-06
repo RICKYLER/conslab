@@ -1,4 +1,4 @@
-//! Black and White, Invert and Sepia through BananaV's OpenFX host, as any
+//! Black and White, Invert and Sepia through ConsLab's OpenFX host, as any
 //! host runs them: described as VEGAS's, their presets in VEGAS's order,
 //! and a color through each.
 
@@ -20,7 +20,7 @@ fn plugin(id: &str) -> &'static Arc<Plugin> {
                 bv_effects::get_plugin,
                 None,
             );
-            let (plugins, failures) = bin.plugins().expect("BananaV's effects load");
+            let (plugins, failures) = bin.plugins().expect("ConsLab's effects load");
             assert!(failures.is_empty(), "{failures:?}");
             plugins
         })

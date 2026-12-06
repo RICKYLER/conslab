@@ -11,7 +11,7 @@
 use bv_engine::Engine;
 use bv_engine::LiveLoudness;
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, Align2, Color32, FontId, Rect, Sense, Stroke, pos2, vec2};
 use crate::i18n::tr;
 use crate::theme;
@@ -58,7 +58,7 @@ fn text_of(v: f64, target: f64, absolute: bool) -> String {
     }
 }
 
-pub fn ui(ui: &mut egui::Ui, app: &mut BananaApp) {
+pub fn ui(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     let prefs = app.settings.loudness;
     let (target, limit) = prefs.targets();
     let (lo, hi) = prefs.range();
@@ -341,7 +341,7 @@ pub fn ui(ui: &mut egui::Ui, app: &mut BananaApp) {
 }
 
 /// Options › Loudness Meters, and the window's shortcut menu.
-pub(crate) fn options_items(ui: &mut egui::Ui, app: &mut BananaApp) {
+pub(crate) fn options_items(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     if crate::menus::item(ui, tr("Reset Clip")) {
         Engine::reset_true_peak_clip();
         ui.close();

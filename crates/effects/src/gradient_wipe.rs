@@ -4,7 +4,7 @@
 //! pixels — a picture file Search… picks (the host hands it over on a clip
 //! of its own, BananaV's `kBananaVParamPropPicture`, and it is kept small in
 //! the transition's settings), cut to the frame's shape and enlarged when
-//! Maintain aspect ratio, else stretched; or one of BananaV's own shapes —,
+//! Maintain aspect ratio, else stretched; or one of ConsLab's own shapes —,
 //! its darkest step made black and its lightest white (Auto contrast
 //! stretch), flipped and mirrored, and blurred by VEGAS's blur over
 //! Gradient blur's reach. Each step's share of the first picture at a
@@ -44,7 +44,7 @@ const STEREO: &CStr = c"stereoscopicDepth";
 /// The clip the gradient's picture arrives on.
 const CLIP: &CStr = c"Gradient";
 
-/// The gradients: the picture's, or one of BananaV's own shapes.
+/// The gradients: the picture's, or one of ConsLab's own shapes.
 const SHAPES: [&CStr; 7] = [
     c"Image",
     c"Linear",
@@ -110,7 +110,7 @@ impl Map {
         })
     }
 
-    /// One of BananaV's shapes (1–6 of [`SHAPES`]) for a frame `aspect`
+    /// One of ConsLab's shapes (1–6 of [`SHAPES`]) for a frame `aspect`
     /// wide for 1 high, kept small.
     #[cfg(test)]
     fn shape(kind: usize, aspect: f64) -> Map {
@@ -134,7 +134,7 @@ impl Map {
     }
 }
 
-/// BananaV's shape `kind` (1–6 of [`SHAPES`]) at `u`, `v` (0–1 from the
+/// ConsLab's shape `kind` (1–6 of [`SHAPES`]) at `u`, `v` (0–1 from the
 /// frame's top left) of a frame `aspect` wide for 1 high: 0 dark to 1
 /// light.
 fn shape_value(kind: usize, u: f64, v: f64, aspect: f64) -> f64 {
@@ -698,7 +698,7 @@ pub(crate) fn plan(
 }
 
 /// Gradient Wipe's factory presets: its defaults first ("Default", as
-/// VEGAS names it there), then BananaV's shapes.
+/// VEGAS names it there), then ConsLab's shapes.
 pub(crate) fn presets() -> Vec<Preset> {
     let num = |v: f64| PresetValue::Num(vec![v]);
     let p = |name: &'static str, values: Vec<(&'static str, PresetValue)>| Preset { name, values };

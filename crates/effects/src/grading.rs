@@ -657,7 +657,7 @@ impl Wheel {
 }
 
 /// A LUT row's table: a `.cube` file's, read straight or by tetrahedra,
-/// or the Apple Log curve BananaV knows (to Rec. 709's linear light, or
+/// or the Apple Log curve ConsLab knows (to Rec. 709's linear light, or
 /// to its video).
 #[derive(Clone, Debug)]
 pub enum LutTable {

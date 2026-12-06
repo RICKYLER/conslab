@@ -24,7 +24,7 @@
 //! (in 32-bit projects VEGAS's effects keep what passes white or black;
 //! 8-bit projects hold each effect's result within 0–1).
 //! Colors are taken unpremultiplied, on the values the host hands over
-//! (encoded in BananaV's 8-bit projects, as VEGAS's).
+//! (encoded in ConsLab's 8-bit projects, as VEGAS's).
 //!
 //! The wheels are parameters of two numbers, the angle and the magnitude,
 //! with an interface of their own drawn with the draw suite

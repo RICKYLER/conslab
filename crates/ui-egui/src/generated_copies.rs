@@ -7,7 +7,7 @@
 
 use bv_timeline::{ClipId, MediaSource, Project};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui;
 use crate::i18n::tr;
 
@@ -40,7 +40,7 @@ fn shared_copies(p: &Project, mark: u64) -> Vec<ClipId> {
         .collect()
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// After an edit that placed events (their ids from `mark` on, the
     /// project's id counter before it): asks about those showing
     /// generated media another event shows too.

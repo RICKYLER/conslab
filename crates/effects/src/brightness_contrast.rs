@@ -5,12 +5,12 @@
 //!
 //! VEGAS's math, measured on the calibration card through each of its
 //! presets (8-bit, the card's every color and ramp): each channel — of the
-//! values the host hands over (in BananaV's 8-bit projects, as VEGAS's,
+//! values the host hands over (in ConsLab's 8-bit projects, as VEGAS's,
 //! the encoded ones), the same curve for the three — first moved by
 //! Brightness, then spread from Contrast center by 1 + Contrast below 0
 //! and 1 ⁄ (1 − Contrast) above it: `center + (v + brightness − center)
 //! × k`. VEGAS's 8-bit results round their halves down (Brighter's +25.5
-//! is +25, Darker's −25.5 is −26): BananaV's come a 32nd of a step under
+//! is +25, Darker's −25.5 is −26): ConsLab's come a 32nd of a step under
 //! the exact value, which the conversion to 8 bits rounds the same way —
 //! every preset's 2048 values then match VEGAS's but 8, a step apart.
 //! Negatives are clipped, what passes white is kept (8-bit projects hold
@@ -84,7 +84,7 @@ impl Mode {
         }
     }
 
-    /// What Calculate asks the host to measure (BananaV's
+    /// What Calculate asks the host to measure (ConsLab's
     /// `kBananaVParamPropAnalysis`): nothing for the frame at the cursor,
     /// which the plug-in measures itself.
     fn analysis(self) -> &'static CStr {
@@ -100,7 +100,7 @@ impl Mode {
 const MINIMUM_AT_FIRST: f64 = 15.0 / 255.0;
 const MAXIMUM_AT_FIRST: f64 = 235.0 / 255.0;
 
-/// How far under the exact value BananaV's results come: a 32nd of an
+/// How far under the exact value ConsLab's results come: a 32nd of an
 /// 8-bit step, so their halves round down as VEGAS's do.
 const TIE: f32 = 1.0 / (32.0 * 255.0);
 

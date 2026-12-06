@@ -19,7 +19,7 @@ use bv_timeline::{EnvelopeKind, EnvelopeOwner, KeyCurve, Project, Strip};
 
 use super::headers::{MAX_GAIN, MUTE_ON, STRIP_W, Thumb, automation_tip, letter_button, slider};
 use super::{Layout, TimelineView};
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::automation::{AutoOwner, TrackControl};
 use crate::cursors::{self, Cursor};
 use crate::egui::{self, Align2, Color32, FontId, Rect, Sense, Stroke, pos2, vec2};
@@ -135,7 +135,7 @@ pub(crate) fn height_of(view: &TimelineView, t: BusTrack) -> f32 {
 }
 
 /// Its color band's color: VEGAS's busses and chains apart.
-fn band_color(app: &BananaApp, project: &Project, s: Strip) -> Color32 {
+fn band_color(app: &ConsLabApp, project: &Project, s: Strip) -> Color32 {
     let k = match s {
         Strip::Bus(id) => project.bus_index(id).unwrap_or(0),
         Strip::Chain(id) => {
@@ -155,7 +155,7 @@ fn band_color(app: &BananaApp, project: &Project, s: Strip) -> Color32 {
 pub(crate) fn ui(
     view: &mut TimelineView,
     ui: &mut egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     l: &Layout,
     project: &Project,
 ) {
@@ -247,7 +247,7 @@ fn splitter(view: &mut TimelineView, ui: &egui::Ui, l: &Layout) {
 fn header(
     view: &mut TimelineView,
     ui: &mut egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     l: &Layout,
     project: &Project,
     row: &BusRow,
@@ -351,7 +351,7 @@ fn header(
         id("solo"),
         ch.solo,
         "S",
-        theme::banana(),
+        theme::accent(),
         solo_tip,
     ) {
         app.modify(move |p| {
@@ -367,7 +367,7 @@ fn header(
         id("fx"),
         !ch.effects.is_empty(),
         "fx",
-        theme::banana(),
+        theme::accent(),
         fx_tip,
     ) {
         app.clip_windows.fx_target = Some(target);
@@ -498,7 +498,7 @@ fn header(
 fn video_header(
     view: &mut TimelineView,
     ui: &mut egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     l: &Layout,
     project: &Project,
     row: &BusRow,
@@ -595,7 +595,7 @@ fn video_header(
     // window.
     let has = project.video_output_fx.iter().any(|e| e.enabled);
     let fx = tr("Video Output FX");
-    if letter_button(ui, fx_rect, id("fx"), has, "fx", theme::banana(), fx) {
+    if letter_button(ui, fx_rect, id("fx"), has, "fx", theme::accent(), fx) {
         app.clip_windows.fx_target = Some(FxTarget::VideoOutput);
     }
     let name_rect = Rect::from_min_max(
@@ -726,7 +726,7 @@ fn bottom_edge(view: &mut TimelineView, ui: &egui::Ui, r: Rect, track: BusTrack,
 fn header_menu(
     ui: &mut egui::Ui,
     view: &mut TimelineView,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     track: BusTrack,
     (fx, target): (&str, FxTarget),
     area: f32,
@@ -840,7 +840,7 @@ fn envelope_pointer(dragged: bool, held_on_line: bool) -> Option<Cursor> {
 fn lane(
     view: &mut TimelineView,
     ui: &egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     l: &Layout,
     project: &Project,
     row: &BusRow,
@@ -965,7 +965,7 @@ fn lane(
 /// A bus track's envelope menu, as a track's: the point's curve, Delete
 /// Point (not the first) or Add Point, Thin and Flip (all of it, or within
 /// the time selection), Reset All Points and Remove Envelope.
-fn envelope_menu(ui: &mut egui::Ui, view: &mut TimelineView, app: &mut BananaApp) {
+fn envelope_menu(ui: &mut egui::Ui, view: &mut TimelineView, app: &mut ConsLabApp) {
     let Some(BusPoint { track, hit: h }) = view.bus_point else {
         ui.close();
         return;
@@ -1084,12 +1084,12 @@ fn paint_value(
 }
 
 /// The edit cursor and the playback position through the bus tracks.
-fn needles(ui: &egui::Ui, app: &BananaApp, view: &TimelineView, l: &Layout) {
+fn needles(ui: &egui::Ui, app: &ConsLabApp, view: &TimelineView, l: &Layout) {
     let painter = ui.painter().with_clip_rect(l.bus_lanes);
     let x = view.x_of(l, app.cursor);
     match app.playhead {
         Some(play) => {
-            painter.vline(x, l.bus_lanes.y_range(), Stroke::new(1.5, theme::banana()));
+            painter.vline(x, l.bus_lanes.y_range(), Stroke::new(1.5, theme::accent()));
             let x = view.x_of(l, play);
             painter.vline(x, l.bus_lanes.y_range(), Stroke::new(1.0, theme::cursor()));
         }

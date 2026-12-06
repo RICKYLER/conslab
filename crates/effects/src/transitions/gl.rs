@@ -7,7 +7,7 @@
 //! `kParamBool0`, `kParamVec20`, `kParamIVec20`, `kParamVec40` and `41`)
 //! show those controls, with the defaults and slider ranges their comments
 //! give (`// = 0.5; [0, 1]`) and the names their `…Name` settings hold.
-//! Run by BananaV's GLSL interpreter on the processor ([`crate::glsl`]) and
+//! Run by ConsLab's GLSL interpreter on the processor ([`crate::glsl`]) and
 //! as a kernel on the graphics card (`glsl::wgsl`); the pictures read as
 //! VEGAS's textures — bilinearly, repeated past their edges —, each pixel
 //! held within 0–1. The collection's authors and license are in

@@ -9,7 +9,7 @@
 //! content under a clear title bar); the system sizes the window and has
 //! no window menu.
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{
     self, Align2, Color32, CursorIcon, FontId, Rect, Sense, Shape, Stroke, StrokeKind, UiBuilder,
     pos2, vec2,
@@ -38,7 +38,7 @@ enum Button {
 }
 
 /// The bar, in `ui` (a panel as tall as `HEIGHT` across the window).
-pub(crate) fn ui(ui: &mut egui::Ui, app: &mut BananaApp) {
+pub(crate) fn ui(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     let ctx = ui.ctx().clone();
     let bar = ui.max_rect();
     let maximized = ctx.input(|i| i.viewport().maximized.unwrap_or(false));
@@ -142,7 +142,7 @@ pub(crate) fn ui(ui: &mut egui::Ui, app: &mut BananaApp) {
 
 /// Always-visible status pill in the title bar (`Up to date`, `Checking…`,
 /// `Update vX.Y.Z`, `Updating %`, or `Restart to update`); returns its left x edge.
-fn update_pill(ui: &mut egui::Ui, app: &mut BananaApp, right_edge: f32, bar: Rect) -> f32 {
+fn update_pill(ui: &mut egui::Ui, app: &mut ConsLabApp, right_edge: f32, bar: Rect) -> f32 {
     use crate::updates::UpdateBadge;
 
     let badge = app
@@ -174,7 +174,7 @@ fn update_pill(ui: &mut egui::Ui, app: &mut BananaApp, right_edge: f32, bar: Rec
         UpdateBadge::Checking => (
             tr("Checking…").to_string(),
             false,
-            Some(theme::banana()),
+            Some(theme::accent()),
             tr("Looking for software updates"),
         ),
         UpdateBadge::UpToDate => (
@@ -208,9 +208,9 @@ fn update_pill(ui: &mut egui::Ui, app: &mut BananaApp, right_edge: f32, bar: Rec
     let hot = resp.hovered() || resp.is_pointer_button_down_on();
     let fill = if highlight {
         if hot {
-            theme::banana().gamma_multiply(1.12)
+            theme::accent().gamma_multiply(1.12)
         } else {
-            theme::banana()
+            theme::accent()
         }
     } else if hot {
         theme::hover()
@@ -260,7 +260,7 @@ fn update_pill(ui: &mut egui::Ui, app: &mut BananaApp, right_edge: f32, bar: Rec
 }
 
 /// Profile icon button + dropdown menu (Log in, Switch account, Cancel, Log out).
-fn profile_button(ui: &mut egui::Ui, app: &mut BananaApp, r: Rect) {
+fn profile_button(ui: &mut egui::Ui, app: &mut ConsLabApp, r: Rect) {
     if app.account.poll(&mut app.settings) {
         let _ = app.settings.save();
     }
@@ -277,7 +277,7 @@ fn profile_button(ui: &mut egui::Ui, app: &mut BananaApp, r: Rect) {
     let center = r.center();
     let radius = 9.5;
     if let Some(session) = &app.account.session {
-        painter.circle_filled(center, radius, theme::banana());
+        painter.circle_filled(center, radius, theme::accent());
         let initial = session
             .name
             .chars()
@@ -298,7 +298,7 @@ fn profile_button(ui: &mut egui::Ui, app: &mut BananaApp, r: Rect) {
         painter.circle_stroke(dot, 3.2, Stroke::new(1.0, theme::panel()));
     } else {
         let color = if app.account.is_waiting() {
-            theme::banana()
+            theme::accent()
         } else {
             theme::text()
         };

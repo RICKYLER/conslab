@@ -6,14 +6,14 @@ use serde_json::{Value, json};
 
 use super::{Args, Kind, Tool, arg};
 use crate::agents::{Outcome, Output, patch};
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::i18n::tr;
 
 fn done(v: Value) -> Outcome {
     Ok(Output::value(v))
 }
 
-fn undo(app: &mut BananaApp, _: &Args<'_>) -> Outcome {
+fn undo(app: &mut ConsLabApp, _: &Args<'_>) -> Outcome {
     if !app.history.can_undo() {
         return Err(tr("There is nothing to undo.").into());
     }
@@ -22,7 +22,7 @@ fn undo(app: &mut BananaApp, _: &Args<'_>) -> Outcome {
     done(json!({"undone": what, "can_undo": app.history.can_undo()}))
 }
 
-fn redo(app: &mut BananaApp, _: &Args<'_>) -> Outcome {
+fn redo(app: &mut ConsLabApp, _: &Args<'_>) -> Outcome {
     if !app.history.can_redo() {
         return Err(tr("There is nothing to redo.").into());
     }
@@ -32,18 +32,18 @@ fn redo(app: &mut BananaApp, _: &Args<'_>) -> Outcome {
 }
 
 /// The project's model as JSON.
-fn model(app: &BananaApp) -> Result<Value, String> {
+fn model(app: &ConsLabApp) -> Result<Value, String> {
     serde_json::from_str(&app.project().to_json()).map_err(|e| e.to_string())
 }
 
-fn project_json(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
+fn project_json(app: &mut ConsLabApp, a: &Args<'_>) -> Outcome {
     let doc = model(app)?;
     let pointer = a.opt_str("pointer")?.unwrap_or("");
     let part = patch::get(&doc, pointer).map_err(|e| trf!("The pointer finds nothing: {}", e))?;
     done(json!({"pointer": pointer, "value": part}))
 }
 
-fn patch_project(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
+fn patch_project(app: &mut ConsLabApp, a: &Args<'_>) -> Outcome {
     let Some(ops) = a.get("patch") else {
         return Err(trf!("The argument \"{}\" is missing.", "patch"));
     };
@@ -73,7 +73,7 @@ fn commands() -> Vec<&'static crate::keymap::KeyCommand> {
         .collect()
 }
 
-fn list_commands(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
+fn list_commands(app: &mut ConsLabApp, a: &Args<'_>) -> Outcome {
     let search = a.opt_str("search")?.map(str::to_lowercase);
     let list: Vec<Value> = commands()
         .into_iter()
@@ -97,7 +97,7 @@ fn list_commands(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
     done(json!({"commands": list}))
 }
 
-fn run_command(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
+fn run_command(app: &mut ConsLabApp, a: &Args<'_>) -> Outcome {
     let id = a.str("id")?;
     let c = commands()
         .into_iter()

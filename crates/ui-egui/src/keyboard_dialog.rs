@@ -2,7 +2,7 @@
 //! context tabs, the command list with its shortcuts, key capture with
 //! Add / Replace / Remove, and what the captured keys are assigned to.
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, Align2, FontId, RichText, Sense, Stroke, StrokeKind, pos2, vec2};
 use crate::i18n::tr;
 use crate::keymap::{
@@ -33,7 +33,7 @@ pub struct KeyboardDialog {
 }
 
 impl KeyboardDialog {
-    pub fn new(app: &BananaApp) -> KeyboardDialog {
+    pub fn new(app: &ConsLabApp) -> KeyboardDialog {
         KeyboardDialog {
             map: app.keymap.active.clone(),
             bindings: app.keymap.bindings.clone(),
@@ -75,7 +75,7 @@ impl KeyboardDialog {
     }
 
     /// Draws the window; returns `false` when it closed.
-    pub fn show(&mut self, ctx: &egui::Context, app: &mut BananaApp) -> bool {
+    pub fn show(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) -> bool {
         let mut open = true;
         let mut close = false;
         crate::floating::Window::new(tr("Customize Keyboard"))
@@ -94,7 +94,7 @@ impl KeyboardDialog {
         open && !close
     }
 
-    fn contents(&mut self, ui: &mut egui::Ui, app: &mut BananaApp) -> bool {
+    fn contents(&mut self, ui: &mut egui::Ui, app: &mut ConsLabApp) -> bool {
         let mut close = false;
         // Keyboard map.
         ui.label(tr("Keyboard map:"));
@@ -309,7 +309,7 @@ impl KeyboardDialog {
         }
     }
 
-    fn list(&mut self, ui: &mut egui::Ui, app: &BananaApp) {
+    fn list(&mut self, ui: &mut egui::Ui, app: &ConsLabApp) {
         let rows = self.rows();
         let names = compact_names(rows.iter().map(|(i, _)| registry()[*i].id.as_str()));
         // Room left for the key capture, the assignments box and OK/Cancel.

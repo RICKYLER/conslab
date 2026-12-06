@@ -2,7 +2,7 @@
 //! metadata commands on the timeline's command bar — a command (one of
 //! [`COMMANDS`] or one typed in), the argument it passes (a web address,
 //! a caption's text), a comment for whoever edits the project — that
-//! players of streaming files act on when playback reaches them. BananaV
+//! players of streaming files act on when playback reaches them. ConsLab
 //! keeps them in the project, on the command bar and in Edit Details'
 //! Commands; writing them into rendered files is still to come.
 

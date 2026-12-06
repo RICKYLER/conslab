@@ -1459,7 +1459,7 @@ impl MaskEditor {
                 let c = sp.screen64((a.at[0], a.at[1]));
                 let r = Rect::from_center_size(c, vec2(6.0, 6.0));
                 let (fill, edge) = if self.anchors.contains(&(i, k)) {
-                    (crate::theme::banana(), Color32::WHITE)
+                    (crate::theme::accent(), Color32::WHITE)
                 } else if picked {
                     (Color32::BLACK, Color32::WHITE)
                 } else {
@@ -1580,7 +1580,7 @@ impl MaskEditor {
     }
 }
 
-impl crate::app::BananaApp {
+impl crate::app::ConsLabApp {
     /// The picked event with Pan/Crop masks — a feathered oval, positive,
     /// and a rectangle cut out of it at 60 % — and its Pan/Crop window on
     /// the Mask row, the oval and its first anchor picked, its box showing

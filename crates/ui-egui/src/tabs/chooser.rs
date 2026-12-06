@@ -635,7 +635,7 @@ fn list_ui(
                     );
                     let favorite = favorites.contains(&p.key);
                     if favorite {
-                        icons::paint(painter, star, Icon::StarFilled, theme::banana());
+                        icons::paint(painter, star, Icon::StarFilled, theme::accent());
                     } else if resp.hovered() && p.ready {
                         icons::paint(painter, star, Icon::Star, color);
                     }

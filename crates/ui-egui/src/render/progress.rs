@@ -8,7 +8,7 @@
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{
     self, Align, Align2, FontId, Layout, Rect, RichText, Sense, Stroke, Ui, pos2, vec2,
 };
@@ -238,7 +238,7 @@ impl ProgressWindow {
     }
 
     /// Shows the window; false when it closes.
-    pub fn show(&mut self, ctx: &egui::Context, app: &mut BananaApp) -> bool {
+    pub fn show(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) -> bool {
         let Some(p) = app.engine.render_progress() else {
             self.taskbar(None);
             return false;
@@ -524,7 +524,7 @@ impl ProgressWindow {
     }
 
     /// "Cancel Warning": Yes cancels the render (and loses what it made).
-    fn cancel_warning(&mut self, ctx: &egui::Context, app: &mut BananaApp) {
+    fn cancel_warning(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) {
         let mut answer = None;
         crate::floating::Window::new(cancel_warning_title())
             .id(Self::ids()[1])
@@ -627,7 +627,7 @@ mod tests {
     /// processor and the graphics card go to the render.
     #[test]
     fn a_render_stops_playback() {
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.welcome_for_review("closed");
         app.load_demo();
         app.toggle_play();

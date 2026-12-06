@@ -99,7 +99,7 @@ impl Project {
 
     /// Input bus `id`'s send to an assignable effects chain (VEGAS's Help:
     /// an input bus sends to chains, or to busses that play to hardware
-    /// outputs, which BananaV has not); one at no level, from after the
+    /// outputs, which ConsLab has not); one at no level, from after the
     /// volume, is taken away.
     pub fn set_input_bus_send(&mut self, id: InputBusId, send: crate::busses::Send) -> bool {
         let crate::busses::SendTo::Fx(chain) = send.to else {

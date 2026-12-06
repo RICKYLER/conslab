@@ -6,8 +6,8 @@
 
 use std::collections::HashSet;
 
-use bv_banana::cpu::{Picture, run};
-use bv_banana::fx::{Frame, Fx, Kind, Param, Shape, V, common};
+use bv_conslab::cpu::{Picture, run};
+use bv_conslab::fx::{Frame, Fx, Kind, Param, Shape, V, common};
 
 fn threads(data: &mut [[f32; 4]], width: usize, f: &(dyn Fn(usize, &mut [[f32; 4]]) + Sync)) {
     let n = std::thread::available_parallelism().map_or(4, |n| n.get());
@@ -156,7 +156,7 @@ fn finite(p: &Picture) -> bool {
 fn the_effects_are_described_well() {
     let mut ids = HashSet::new();
     let mut names = HashSet::new();
-    for fx in bv_banana::all() {
+    for fx in bv_conslab::all() {
         assert!(ids.insert(fx.id), "{} twice", fx.id);
         assert!(names.insert(fx.name), "{} twice", fx.name);
         assert!(
@@ -230,7 +230,7 @@ fn the_effects_are_described_well() {
             }
         }
         for h in &fx.handles {
-            use bv_banana::fx::Handle;
+            use bv_conslab::fx::Handle;
             let names: Vec<&str> = match *h {
                 Handle::Point(a) => vec![a],
                 Handle::Line(a, b) | Handle::Ring(a, b) | Handle::Path(a, b) => vec![a, b],
@@ -256,7 +256,7 @@ fn the_texts_name_no_other_program() {
     let refused = [
         "vegas", "sapphire", "boris", "mocha", "magix", "sony", "adobe",
     ];
-    for fx in bv_banana::all() {
+    for fx in bv_conslab::all() {
         let mut texts = vec![fx.name, fx.about];
         for p in &fx.params {
             texts.extend([p.label, p.hint]);
@@ -274,7 +274,7 @@ fn the_texts_name_no_other_program() {
 
 #[test]
 fn every_preset_draws_numbers_on_any_picture() {
-    for fx in bv_banana::all() {
+    for fx in bv_conslab::all() {
         for n in std::iter::once(None).chain((0..fx.presets.len()).map(Some)) {
             let v = V::of(fx, |p| {
                 n.and_then(|n| preset_value(fx.presets[n].values, p))
@@ -298,7 +298,7 @@ fn every_preset_draws_numbers_on_any_picture() {
 /// Settings at their ends, and values no setting has, never break a frame.
 #[test]
 fn settings_at_their_ends_draw_numbers() {
-    for fx in bv_banana::all() {
+    for fx in bv_conslab::all() {
         for high in [false, true] {
             let v = V::of(fx, |p| {
                 Some(match p.shape {
@@ -330,7 +330,7 @@ fn settings_at_their_ends_draw_numbers() {
 
 #[test]
 fn transitions_begin_and_end_with_their_pictures() {
-    for fx in bv_banana::all()
+    for fx in bv_conslab::all()
         .iter()
         .filter(|f| f.kind == Kind::Transition)
     {
@@ -363,7 +363,7 @@ fn transitions_begin_and_end_with_their_pictures() {
 #[test]
 fn no_mix_leaves_the_picture_and_the_mask_holds_the_effect() {
     let (w, h) = (64, 36);
-    for fx in bv_banana::all()
+    for fx in bv_conslab::all()
         .iter()
         .filter(|f| f.kind != Kind::Transition)
     {
@@ -398,7 +398,7 @@ fn no_mix_leaves_the_picture_and_the_mask_holds_the_effect() {
 #[test]
 fn every_setting_matters() {
     let mut dead = Vec::new();
-    for fx in bv_banana::all() {
+    for fx in bv_conslab::all() {
         // The states tried: the defaults, the presets, and everything that
         // is off at first turned on.
         let mut states: Vec<Vec<(&str, [f64; 3])>> = vec![Vec::new()];
@@ -565,7 +565,7 @@ fn every_setting_matters() {
 fn a_smaller_preview_shows_the_same() {
     let (w, h) = (960, 520);
     let mut off = Vec::new();
-    for fx in bv_banana::all() {
+    for fx in bv_conslab::all() {
         let v = defaults(fx);
         let mut f = at(w, h, 0.5);
         let whole = pictures(fx, &v, &mut f);
@@ -633,7 +633,7 @@ fn motion_is_smooth() {
         "MuzzleFlash",
         "LaserBeam",
     ];
-    for fx in bv_banana::all() {
+    for fx in bv_conslab::all() {
         if fx.kind == Kind::Transition || fx.is_temporal() || jumpy.contains(&fx.id) {
             continue;
         }
@@ -652,12 +652,12 @@ fn motion_is_smooth() {
 }
 
 /// Every text of the pack the interface shows (and translates), one a
-/// line: `cargo test -p bv-banana --test pack texts -- --ignored --nocapture`.
+/// line: `cargo test -p bv-conslab --test pack texts -- --ignored --nocapture`.
 #[test]
 #[ignore = "prints"]
 fn the_packs_texts() {
     let mut texts: Vec<(String, &str)> = Vec::new();
-    for fx in bv_banana::all() {
+    for fx in bv_conslab::all() {
         texts.push((format!("name {}", fx.id), fx.name));
         texts.push((format!("about {}", fx.id), fx.about));
         texts.push(("group".into(), fx.group.name()));
@@ -718,7 +718,7 @@ fn filters_do_something() {
         "HueSaturation",
     ];
     let mut idle = Vec::new();
-    for fx in bv_banana::all() {
+    for fx in bv_conslab::all() {
         if fx.kind != Kind::Filter || quiet.contains(&fx.id) {
             continue;
         }
@@ -741,8 +741,8 @@ fn colors_change_alike_where_see_through() {
     // What lies over the picture as a whole, and what glows by its light.
     let over = ["Mist", "ColorFuse"];
     let mut wrong = Vec::new();
-    for fx in bv_banana::all() {
-        if fx.group != bv_banana::fx::Group::Color || over.contains(&fx.id) {
+    for fx in bv_conslab::all() {
+        if fx.group != bv_conslab::fx::Group::Color || over.contains(&fx.id) {
             continue;
         }
         for n in std::iter::once(None).chain((0..fx.presets.len()).map(Some)) {
@@ -776,7 +776,7 @@ fn colors_change_alike_where_see_through() {
 /// odd sizes too.
 #[test]
 fn blurs_keep_to_their_way_and_place() {
-    let (_, fx) = bv_banana::find("SoftBlur").expect("the blur");
+    let (_, fx) = bv_conslab::find("SoftBlur").expect("the blur");
     for (w, h) in [(321u32, 181u32), (320, 180), (257, 143)] {
         let mut f = at(w, h, 1.0 / 3.0);
         f.shape = w as f32 / h as f32;
@@ -818,7 +818,7 @@ fn blurs_keep_to_their_way_and_place() {
 /// Past the edges: held, mirrored or repeated as the setting says.
 #[test]
 fn edges_are_as_they_are_named() {
-    let (_, fx) = bv_banana::find("Transform").expect("the transform");
+    let (_, fx) = bv_conslab::find("Transform").expect("the transform");
     let edges = fx
         .params
         .iter()

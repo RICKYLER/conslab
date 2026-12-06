@@ -5,7 +5,7 @@
 
 use bv_timeline::{MediaId, TrackId};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui;
 use crate::i18n::tr;
 use crate::settings::Prefs;
@@ -64,7 +64,7 @@ pub(crate) struct Ask {
     pub check: Option<(&'static str, PrefSwitch)>,
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Draws the question being asked, if any, and does what "Yes" says.
     /// Asks `ask` now, or after the question being asked.
     pub(crate) fn ask_user(&mut self, ask: Ask) {
@@ -284,8 +284,8 @@ mod tests {
     use bv_core::{FrameRate, Tick};
     use bv_timeline::{MediaInfo, MediaSource, VideoStreamInfo};
 
-    fn app() -> BananaApp {
-        let mut app = BananaApp::new(egui::Context::default());
+    fn app() -> ConsLabApp {
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.load_demo();
         app
     }
@@ -351,7 +351,7 @@ mod tests {
         app.modify(|p| p.loop_region = None);
         app.set_fx_params(key, effects.clone(), chain, set);
         assert!(app.history.undo());
-        let now = |app: &BananaApp| app.project().clip(id).unwrap().effects[0].params[0];
+        let now = |app: &ConsLabApp| app.project().clip(id).unwrap().effects[0].params[0];
         assert_eq!(now(&app), 0.25);
         // On: one undo.
         app.settings.prefs.fx_undo = true;
@@ -364,7 +364,7 @@ mod tests {
 
     #[test]
     fn the_first_video_offers_its_settings() {
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         let rate = FrameRate::FPS_25;
         let info = MediaInfo {
             id: bv_timeline::MediaId(0),

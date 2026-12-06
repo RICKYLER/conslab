@@ -11,7 +11,7 @@ use bv_timeline::{
     Transition,
 };
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::dock::Tab;
 use crate::egui::{self, Color32, RichText};
 use crate::theme;
@@ -51,7 +51,7 @@ fn curve_name(c: FadeCurve) -> &'static str {
 }
 
 /// Edita uma cópia do clipe; se mudou, grava (agrupando arrastos).
-pub fn ui(ui: &mut egui::Ui, app: &mut BananaApp) {
+pub fn ui(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     let Some(id) = app.primary_clip() else {
         super::hint(
             ui,
@@ -89,7 +89,7 @@ pub fn ui(ui: &mut egui::Ui, app: &mut BananaApp) {
         .auto_shrink([false, false])
         .show(ui, |ui| {
             ui.horizontal(|ui| {
-                ui.label(RichText::new(&media_name).strong().color(theme::banana()));
+                ui.label(RichText::new(&media_name).strong().color(theme::accent()));
                 ui.label(
                     RichText::new(trf!("at {}", crate::i18n::track_name(track)))
                         .color(theme::text_dim()),
@@ -342,7 +342,7 @@ fn bv_mixer_gain_db(g: f32) -> f32 {
     if g <= 1e-4 { -60.0 } else { 20.0 * g.log10() }
 }
 
-fn apply_clip(app: &mut BananaApp, key: egui::Id, id: ClipId, c: Clip) {
+fn apply_clip(app: &mut ConsLabApp, key: egui::Id, id: ClipId, c: Clip) {
     // Propriedades que valem para o grupo inteiro (como no VEGAS): fades e travamento.
     let (fade_in, fade_out, locked, looped) = (c.fade_in, c.fade_out, c.locked, c.looped);
     app.modify_merged(key, |p: &mut Project| {
@@ -428,7 +428,7 @@ pub(crate) fn pan_crop(ui: &mut egui::Ui, t: &mut Transform) {
     });
 }
 
-fn effects_chain(ui: &mut egui::Ui, c: &mut Clip, app: &mut BananaApp, audio: bool) {
+fn effects_chain(ui: &mut egui::Ui, c: &mut Clip, app: &mut ConsLabApp, audio: bool) {
     ui.horizontal(|ui| {
         ui.label(RichText::new(tr("Clip Effects")).strong());
         if !audio && ui.small_button(tr("Catalog…")).clicked() {
@@ -444,7 +444,7 @@ fn effects_chain(ui: &mut egui::Ui, c: &mut Clip, app: &mut BananaApp, audio: bo
 /// The Pan/Crop keyframe controller of `clip`, under the framing's
 /// sliders, as the FX window's: its rows' keyframes made, moved and
 /// deleted, its needle the timeline's cursor while Sync Cursor is on.
-fn pan_crop_keys(ui: &mut egui::Ui, app: &mut BananaApp, clip: &Clip) {
+fn pan_crop_keys(ui: &mut egui::Ui, app: &mut ConsLabApp, clip: &Clip) {
     let rate = app.project().settings.frame_rate;
     let mut k = std::mem::take(&mut app.properties_keys);
     let last = (clip.duration - rate.frame_duration()).max(Tick::ZERO);
@@ -537,7 +537,7 @@ fn pan_crop_keys(ui: &mut egui::Ui, app: &mut BananaApp, clip: &Clip) {
 /// clocks that animate them, Animate for one animated as a whole, and its
 /// keyframe controller while it has keyframes. The effect changes in
 /// place; the controller's needle moves the cursor.
-fn plugin_settings(ui: &mut egui::Ui, app: &mut BananaApp, clip: ClipId, i: usize, e: &mut Effect) {
+fn plugin_settings(ui: &mut egui::Ui, app: &mut ConsLabApp, clip: ClipId, i: usize, e: &mut Effect) {
     let Some(fx) = e.plugin.clone() else {
         return;
     };
@@ -1022,7 +1022,7 @@ mod tests {
     fn properties_show_the_keyframe_controllers() {
         use bv_timeline::{KeyCurve, PluginFx, PluginKey, PluginParam, PluginValue};
         crate::i18n::set_language(crate::i18n::Language::English);
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.welcome_for_review("closed");
         app.load_demo();
         let clip = app.project().tracks[0].clips[0].id;
@@ -1053,7 +1053,7 @@ mod tests {
             .with_size(egui::vec2(1600.0, 1400.0))
             .with_step_dt(1.0 / 60.0)
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     crate::apply_theme(ui.ctx());
                     app.frame(ui);
                 },

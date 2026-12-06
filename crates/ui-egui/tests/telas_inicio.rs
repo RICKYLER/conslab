@@ -7,11 +7,11 @@
 use std::path::PathBuf;
 use std::time::Duration;
 
-use bv_ui_egui::{BananaApp, Language, apply_theme, egui, set_language};
+use bv_ui_egui::{ConsLabApp, Language, apply_theme, egui, set_language};
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;
 
-fn settle(h: &mut Harness<'_, BananaApp>) {
+fn settle(h: &mut Harness<'_, ConsLabApp>) {
     // The preview, thumbnails and waveforms arrive from other threads.
     for _ in 0..30 {
         h.step();
@@ -19,7 +19,7 @@ fn settle(h: &mut Harness<'_, BananaApp>) {
     }
 }
 
-fn snap(h: &mut Harness<'_, BananaApp>, name: &str) {
+fn snap(h: &mut Harness<'_, ConsLabApp>, name: &str) {
     settle(h);
     let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../target/telas");
     std::fs::create_dir_all(&dir).expect("output folder");
@@ -28,13 +28,13 @@ fn snap(h: &mut Harness<'_, BananaApp>, name: &str) {
         .expect("save");
 }
 
-fn harness(app: BananaApp) -> Harness<'static, BananaApp> {
+fn harness(app: ConsLabApp) -> Harness<'static, ConsLabApp> {
     Harness::builder()
         .with_size(egui::vec2(1920.0, 1035.0))
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -43,7 +43,7 @@ fn harness(app: BananaApp) -> Harness<'static, BananaApp> {
 }
 
 /// A click at `at`.
-fn click_at(h: &mut Harness<'_, BananaApp>, at: egui::Pos2) {
+fn click_at(h: &mut Harness<'_, ConsLabApp>, at: egui::Pos2) {
     h.event(egui::Event::PointerMoved(at));
     for pressed in [true, false] {
         h.event(egui::Event::PointerButton {
@@ -57,7 +57,7 @@ fn click_at(h: &mut Harness<'_, BananaApp>, at: egui::Pos2) {
 }
 
 /// The pointer on the widget named `label` (a preset: only it plays).
-fn hover(h: &mut Harness<'_, BananaApp>, label: &str) {
+fn hover(h: &mut Harness<'_, ConsLabApp>, label: &str) {
     let at = h.get_by_label(label).rect().center();
     h.event(egui::Event::PointerMoved(at));
     h.step();
@@ -67,7 +67,7 @@ fn hover(h: &mut Harness<'_, BananaApp>, label: &str) {
 #[ignore = "renders images for visual review"]
 fn captura_area_inicial() {
     // A new, empty project, as VEGAS starts.
-    let mut app = BananaApp::new(egui::Context::default());
+    let mut app = ConsLabApp::new(egui::Context::default());
     set_language(Language::English);
     app.welcome_for_review("closed");
     let mut h = harness(app);
@@ -75,7 +75,7 @@ fn captura_area_inicial() {
 
     // The demo project, each window of the left group in turn (the View ›
     // Window commands bring them to the front).
-    let mut app = BananaApp::new(egui::Context::default());
+    let mut app = ConsLabApp::new(egui::Context::default());
     set_language(Language::English);
     app.load_demo();
     app.welcome_for_review("closed");
@@ -118,7 +118,7 @@ fn captura_area_inicial() {
     let img = h.render().expect("render");
     img.save(dir.join("inicio_efeitos_sob_o_ponteiro.png"))
         .expect("save");
-    // Generators BananaV's plug-ins make: Credit Roll's presets (the one
+    // Generators ConsLab's plug-ins make: Credit Roll's presets (the one
     // under the pointer scrolling) and Noise Texture's.
     h.state_mut().show_tab_named("Media Generators");
     settle(&mut h);

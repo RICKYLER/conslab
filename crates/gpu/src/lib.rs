@@ -144,7 +144,7 @@ fn kind_of(t: wgpu::DeviceType) -> AdapterKind {
 
 /// Whether the card can run the compositor: compute shaders, enough
 /// buffers per kernel, and not a software renderer (slower than
-/// BananaV's own processor path).
+/// ConsLab's own processor path).
 fn usable(a: &wgpu::Adapter) -> bool {
     let info = a.get_info();
     let caps = a.get_downlevel_capabilities();
@@ -211,7 +211,7 @@ pub struct Gpu {
     queue: wgpu::Queue,
     adapter: Adapter,
     kernels: kernels::Kernels,
-    /// Banana Split's.
+    /// ConsLab Pack's.
     banana: conslab::Kernels,
     lost: Arc<AtomicBool>,
     /// The first error not caught by a frame (shown when one fails).
@@ -241,7 +241,7 @@ impl Gpu {
         .ok_or(GpuError::NoAdapter)?;
         let limits = adapter.limits();
         let (device, queue) = pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor {
-            label: Some("BananaV compositor"),
+            label: Some("ConsLab compositor"),
             required_features: wgpu::Features::empty(),
             // The card's own limits: frames of 4K and more need large
             // buffers.
@@ -288,7 +288,7 @@ impl Gpu {
         let trace = std::env::var_os("BV_GPU_TRACE").is_some();
         let next = AtomicUsize::new(0);
         let next_of_pack = AtomicUsize::new(0);
-        let pack: Vec<_> = bv_banana::kernels().collect();
+        let pack: Vec<_> = bv_conslab::kernels().collect();
         // The slowest to compile first: with them last, the transitions
         // using them waited seconds more after the program opened.
         let order: Vec<kernels::K> = kernels::K::SLOWEST
@@ -312,12 +312,12 @@ impl Gpu {
                     eprintln!("kernel {}: {} ms", k.entry(), start.elapsed().as_millis());
                 }
             }
-            // Banana Split's after BananaV's own.
+            // ConsLab Pack's after ConsLab's own.
             while let Some(&k) = pack.get(next_of_pack.fetch_add(1, Ordering::Relaxed)) {
                 let start = std::time::Instant::now();
                 let scope = self.device.push_error_scope(wgpu::ErrorFilter::Validation);
                 self.banana.pipeline(&self.device, k);
-                let name = bv_banana::kernel_name(k);
+                let name = bv_conslab::kernel_name(k);
                 if let Some(e) = pollster::block_on(scope.pop()) {
                     return Err(GpuError::Failed(format!("{name}: {e}")));
                 }

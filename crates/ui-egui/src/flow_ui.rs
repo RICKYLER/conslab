@@ -6,10 +6,10 @@
 use bv_core::Tick;
 use bv_timeline::scene::FxOwner;
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::i18n::tr;
 
-impl BananaApp {
+impl ConsLabApp {
     /// Each frame: an event length a button asked for, set.
     pub(crate) fn follow_event_length(&mut self) {
         let Some(ask) = self.ofx.take_length() else {

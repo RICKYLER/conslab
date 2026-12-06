@@ -1,6 +1,6 @@
 /* Calls into VST 3 plug-ins under Windows' structured exception handling:
    a crash in a plug-in (an access violation, a C++ exception it lets out,
-   a stack overflow) comes back to BananaV as the exception's code and
+   a stack overflow) comes back to ConsLab as the exception's code and
    address instead of ending the program. See guard.rs. */
 
 #include <malloc.h>

@@ -1,5 +1,5 @@
 //! What an effect draws: kernels run one after another on pictures, the
-//! same steps for the graphics card (`bv-gpu`'s `compositor/banana.rs`) and
+//! same steps for the graphics card (`bv-gpu`'s `compositor/conslab.rs`) and
 //! the processor ([`crate::cpu`]).
 
 use std::sync::Arc;

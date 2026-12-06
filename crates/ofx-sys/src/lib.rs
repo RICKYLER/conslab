@@ -14,7 +14,7 @@ use std::ffi::{c_char, c_double, c_float, c_int, c_uint, c_void};
 
 pub mod names;
 
-/// BananaV's additions to OpenFX's names, for what the specification
+/// ConsLab's additions to OpenFX's names, for what the specification
 /// announces and has not named yet. A host without them refuses them (a
 /// property it does not have), and plug-ins then do without.
 pub mod extensions {

@@ -1,7 +1,7 @@
 //! A project written as a `.veg`: the chunks in the order VEGAS Pro 23
-//! writes them, each structure with VEGAS's own defaults where BananaV has
+//! writes them, each structure with VEGAS's own defaults where ConsLab has
 //! nothing to say (the values a new project's have), so that it opens it.
-//! What this does not write of BananaV's (its audio effects' chains, its
+//! What this does not write of ConsLab's (its audio effects' chains, its
 //! older built-in generators…) is left out.
 
 use std::collections::HashMap;
@@ -24,10 +24,10 @@ pub struct WriteOptions<'a> {
     pub path: String,
     /// The user's documents folder (the header's).
     pub documents: String,
-    /// Each of BananaV's effects as another program's plug-in (`None`: it
+    /// Each of ConsLab's effects as another program's plug-in (`None`: it
     /// has none, and the effect is left out).
     pub effect: &'a dyn Fn(&Effect) -> Option<DocEffect>,
-    /// Each of BananaV's generators as another program's (an OpenFX
+    /// Each of ConsLab's generators as another program's (an OpenFX
     /// plug-in's settings, or a record of the file's own kind); `None`:
     /// its media is left out.
     pub generator: &'a dyn Fn(&crate::fx::PluginFx) -> Option<DocEffect>,
@@ -761,7 +761,7 @@ fn motion_chunk(
     d.0
 }
 
-/// A file's envelope number for BananaV's kind on a track, and its
+/// A file's envelope number for ConsLab's kind on a track, and its
 /// range's top and its default.
 fn envelope_number(
     kind: EnvelopeKind,

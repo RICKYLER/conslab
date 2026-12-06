@@ -15906,8 +15906,8 @@ Duplo clique: adiciona aos eventos selecionados",
         "{}, … (pressione a segunda tecla)",
     ),
     (
-        "{}: Banana Split, 32-bit floating point, GPU accelerated, group {}",
-        "{}: Banana Split, 32 bits de ponto flutuante, acelerado pela placa de vídeo, grupo {}",
+        "{}: ConsLab Pack, 32-bit floating point, GPU accelerated, group {}",
+        "{}: ConsLab Pack, 32 bits de ponto flutuante, acelerado pela placa de vídeo, grupo {}",
     ),
     (
         "{}: ConsLab, 32-bit floating point",

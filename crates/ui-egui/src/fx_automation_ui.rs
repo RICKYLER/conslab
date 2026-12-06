@@ -9,7 +9,7 @@
 use bv_timeline::fx_automation::{Automated, automatable};
 use bv_timeline::{EnvelopeKind, EnvelopeOwner};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, vec2};
 use crate::i18n::tr;
 
@@ -71,7 +71,7 @@ fn name_vst_params(
     }
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Opens the FX Automation Chooser on `owner`'s effects.
     pub(crate) fn open_fx_automation(&mut self, owner: EnvelopeOwner) {
         let Some((effects, _)) = self.project().fx_chain_and_envelopes(owner) else {

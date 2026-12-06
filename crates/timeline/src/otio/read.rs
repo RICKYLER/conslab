@@ -22,9 +22,9 @@ pub enum MediaRefSource {
         count: u32,
         rate: Option<FrameRate>,
     },
-    /// A generator BananaV draws.
+    /// A generator ConsLab draws.
     Generated(Generator),
-    /// Nothing BananaV can open: a reference left missing, a web address,
+    /// Nothing ConsLab can open: a reference left missing, a web address,
     /// another program's generator.
     Missing,
 }
@@ -35,7 +35,7 @@ pub struct MediaRef {
     /// Its name (the clip's, when the reference has none).
     pub name: String,
     pub source: MediaRefSource,
-    /// The media as BananaV saved it, when BananaV wrote the file.
+    /// The media as ConsLab saved it, when ConsLab wrote the file.
     pub saved: Option<MediaInfo>,
     /// The length the document gives it.
     pub available: Option<Tick>,
@@ -61,7 +61,7 @@ pub(crate) struct DocEvent {
     pub effects: Vec<Effect>,
     /// The media's markers it shows: media time, length, name.
     pub markers: Vec<(Tick, Tick, String)>,
-    /// What BananaV saved of it.
+    /// What ConsLab saved of it.
     pub saved: Option<Value>,
     /// Its opacity (video) or gain (audio), when the document says.
     pub level: Option<f32>,
@@ -120,11 +120,11 @@ pub(crate) struct DocTrack {
     pub name: String,
     pub enabled: bool,
     pub events: Vec<DocEvent>,
-    /// BananaV's effects on it.
+    /// ConsLab's effects on it.
     pub effects: Vec<Effect>,
-    /// The BananaV track it is a lane of (that track's id then).
+    /// The ConsLab track it is a lane of (that track's id then).
     pub key: Option<u64>,
-    /// BananaV's settings of the track.
+    /// ConsLab's settings of the track.
     pub saved: Option<Value>,
 }
 
@@ -152,9 +152,9 @@ pub struct Document {
     /// From the bottom of the stack up.
     pub(crate) tracks: Vec<DocTrack>,
     pub(crate) markers: Vec<DocMarker>,
-    /// The effects on the whole picture, when BananaV wrote them.
+    /// The effects on the whole picture, when ConsLab wrote them.
     pub(crate) output_fx: Option<Vec<Effect>>,
-    /// The project BananaV saved, without its tracks, media and markers.
+    /// The project ConsLab saved, without its tracks, media and markers.
     pub(crate) saved: Option<Value>,
     /// The frame's size, when the document says.
     pub(crate) frame: Option<(u32, u32)>,
@@ -305,7 +305,7 @@ fn track_kind(v: &Value) -> Option<TrackKind> {
     }
 }
 
-/// BananaV's effects among an item's (other programs' are left out).
+/// ConsLab's effects among an item's (other programs' are left out).
 fn our_effects(v: &Value) -> Vec<Effect> {
     let all = v.get("effects").and_then(Value::as_array);
     all.into_iter()
@@ -411,7 +411,7 @@ fn color(v: &Value) -> Option<[f32; 4]> {
     }
 }
 
-/// A `GeneratorReference` BananaV can draw.
+/// A `GeneratorReference` ConsLab can draw.
 fn generator(r: &Value) -> Option<Generator> {
     let kind = r.get("generator_kind")?.as_str()?.to_ascii_lowercase();
     let params = r.get("parameters").cloned().unwrap_or_default();
@@ -478,7 +478,7 @@ fn transition(v: &Value) -> Cut {
 /// A track's items, placed one after another.
 enum Seg {
     Clip(DocEvent),
-    /// A gap, or an item of a kind BananaV does not know.
+    /// A gap, or an item of a kind ConsLab does not know.
     Gap,
     /// A nested stack's or track's events.
     Nested(Vec<DocEvent>),
@@ -525,13 +525,13 @@ impl Reader {
                 .map_or(MediaRefSource::Missing, MediaRefSource::Generated),
             _ => MediaRefSource::Missing,
         };
-        // BananaV's generators as it saved them.
+        // ConsLab's generators as it saved them.
         if let Some(MediaSource::Generated(g)) = saved.as_ref().map(|s| &s.source)
             && !matches!(source, MediaRefSource::File(_))
         {
             source = MediaRefSource::Generated(g.clone());
         }
-        // One media per file, unless BananaV kept two of the same file.
+        // One media per file, unless ConsLab kept two of the same file.
         let id = saved.as_ref().map_or(0, |s| s.id.0);
         let key = match &source {
             MediaRefSource::File(p) => format!("file:{id}:{p}"),
@@ -639,7 +639,7 @@ impl Reader {
                     segs.push(Seg::Nested(events));
                 }
                 Some(other) => {
-                    // A gap, or an item of a schema BananaV does not know:
+                    // A gap, or an item of a schema ConsLab does not know:
                     // its time.
                     if other != "Gap" {
                         self.skipped += 1;

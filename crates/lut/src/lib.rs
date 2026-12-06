@@ -3,7 +3,7 @@
 //! lattice of colors) and DaVinci Resolve's variant (a 1D shaper before a
 //! 3D table, each with its input range). Colors between the table's
 //! points are worked out linearly (trilinearly in 3D) or, in 3D,
-//! tetrahedrally — the math BananaV's graphics card kernels repeat, in the
+//! tetrahedrally — the math ConsLab's graphics card kernels repeat, in the
 //! same order, on 32-bit floats.
 
 use std::fmt;

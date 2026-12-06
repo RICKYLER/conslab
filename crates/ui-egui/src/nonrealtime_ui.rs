@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 use bv_engine::NrtFormat;
 use bv_timeline::{ClipId, Effect, MediaSource, TrackKind};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, RichText};
 use crate::i18n::tr;
 use crate::theme;
@@ -42,7 +42,7 @@ fn free_path(folder: &Path, stem: &str) -> PathBuf {
 }
 
 /// The audio effects of event `clip`.
-fn audio_effects(app: &BananaApp, clip: ClipId) -> Vec<Effect> {
+fn audio_effects(app: &ConsLabApp, clip: ClipId) -> Vec<Effect> {
     app.project()
         .clip(clip)
         .map(|c| {
@@ -55,7 +55,7 @@ fn audio_effects(app: &BananaApp, clip: ClipId) -> Vec<Effect> {
         .unwrap_or_default()
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Tools › Audio › Apply Non-Real-Time Event FX: its dialog, for the
     /// selected audio event.
     pub(crate) fn open_nonrealtime_fx(&mut self) {

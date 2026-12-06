@@ -1,4 +1,4 @@
-//! Color Corrector through BananaV's OpenFX host, as any host runs it:
+//! Color Corrector through ConsLab's OpenFX host, as any host runs it:
 //! described, rendered with its wheels and presets, its wheels' own
 //! interface drawn and clicked, and an eyedropper picking a color on the
 //! preview.
@@ -21,7 +21,7 @@ fn corrector() -> &'static Arc<Plugin> {
                 bv_effects::get_plugin,
                 None,
             );
-            let (plugins, failures) = bin.plugins().expect("BananaV's effects load");
+            let (plugins, failures) = bin.plugins().expect("ConsLab's effects load");
             assert!(failures.is_empty(), "{failures:?}");
             plugins
         })
@@ -128,7 +128,7 @@ fn color_corrector_describes_itself_as_vegas_does() {
     assert_eq!(low.dimension_labels, ["Angle", "Magnitude"]);
     assert_eq!(low.default, Value::Num(vec![0.0, 0.0]));
     assert_eq!((low.max.clone(), low.animates), (vec![360.0, 1.0], true));
-    // Its wheel, in BananaV's host.
+    // Its wheel, in ConsLab's host.
     assert_eq!(low.interact, Some([300.0, 136.0]));
     let gamma = filter.params.iter().find(|p| p.name == "gamma").unwrap();
     assert_eq!(gamma.default, Value::Num(vec![1.0]));

@@ -34,7 +34,7 @@ use std::sync::Arc;
 use bv_engine::PreviewFrame;
 use serde::{Deserialize, Serialize};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{
     self, Align2, Color32, ColorImage, FontId, Painter, Pos2, Rect, Sense, Shape, Stroke,
     TextureHandle, TextureOptions, pos2, vec2,
@@ -1176,7 +1176,7 @@ fn video_at(project: &bv_timeline::Project, t: bv_core::Tick) -> bool {
 /// shows them), except while playing without Update Scopes While Playing,
 /// when they keep the one they had. Over an empty timeline the preview's
 /// black is no picture: the scales alone, as VEGAS's without video.
-fn shown_frame(ui: &egui::Ui, app: &BananaApp) -> Option<Arc<PreviewFrame>> {
+fn shown_frame(ui: &egui::Ui, app: &ConsLabApp) -> Option<Arc<PreviewFrame>> {
     let id = ui.id().with("scopes-frame");
     let frame = if app.is_playing() && !app.settings.scopes.while_playing {
         ui.data(|d| d.get_temp::<Option<Arc<PreviewFrame>>>(id))
@@ -1194,7 +1194,7 @@ fn shown_frame(ui: &egui::Ui, app: &BananaApp) -> Option<Arc<PreviewFrame>> {
 /// Without the Video Preview drawing (closed, or behind another window in
 /// its pane), the scopes ask for the cursor's frame themselves: VEGAS's
 /// show it whichever windows are open.
-fn ask_for_frame(ui: &egui::Ui, app: &BananaApp) {
+fn ask_for_frame(ui: &egui::Ui, app: &ConsLabApp) {
     let pass = ui.ctx().cumulative_pass_nr_for(egui::ViewportId::ROOT);
     let preview_asked = pass <= app.preview.requested_at + 1;
     if !preview_asked && app.external.is_none() && app.engine.render_frame().is_none() {
@@ -1273,7 +1273,7 @@ fn channel_button(ui: &mut egui::Ui, letter: &str, on: bool, k: usize, tip: &str
 /// The bar over a scope: its name, and from the middle its mode's menu
 /// (the combined parade's channel buttons after it, the menu moved left
 /// when they would not fit).
-fn header(ui: &mut egui::Ui, app: &mut BananaApp, scope: Scope, bar: Rect) {
+fn header(ui: &mut egui::Ui, app: &mut ConsLabApp, scope: Scope, bar: Rect) {
     let width = |text: &str| {
         ui.painter()
             .layout_no_wrap(text.to_string(), FontId::proportional(13.0), theme::text())
@@ -1406,7 +1406,7 @@ fn readout(scope: Scope, plot: Rect, p: &ScopePrefs, at: Pos2) -> Option<String>
 /// the pointer's readout.
 fn scope_ui(
     ui: &mut egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     scope: Scope,
     rect: Rect,
     frame: Option<&PreviewFrame>,
@@ -1490,7 +1490,7 @@ fn paint_limits(painter: &Painter, plot: Rect, scope: Scope, s: &ScopeSettings, 
 
 /// The toolbar: the views' list, Video Scope Settings and Update Scopes
 /// While Playing.
-fn toolbar(ui: &mut egui::Ui, app: &mut BananaApp) {
+fn toolbar(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 4.0;
         let mut view = app.settings.scopes.view;
@@ -1525,7 +1525,7 @@ fn toolbar(ui: &mut egui::Ui, app: &mut BananaApp) {
     });
 }
 
-pub fn ui(ui: &mut egui::Ui, app: &mut BananaApp) {
+pub fn ui(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     toolbar(ui, app);
     let area = ui.available_rect_before_wrap();
     ui.allocate_rect(area, Sense::hover());
@@ -1564,7 +1564,7 @@ impl SettingsDialog {
     }
 
     /// Shows it; `false` once it is closed.
-    pub fn show(&mut self, ctx: &egui::Context, app: &mut BananaApp) -> bool {
+    pub fn show(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) -> bool {
         let (mut open, mut ok, mut cancel) = (true, false, false);
         crate::floating::Window::new(tr("Video Scope Settings"))
             .collapsible(false)
@@ -1894,12 +1894,12 @@ mod tests {
     /// Every view draws its scales with no frame at all.
     #[test]
     fn every_view_draws_without_a_frame() {
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.welcome_for_review("closed");
         let mut h = egui_kittest::Harness::builder()
             .with_size(vec2(800.0, 600.0))
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     crate::apply_theme(ui.ctx());
                     super::ui(ui, app);
                 },

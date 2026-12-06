@@ -15,7 +15,7 @@ use bv_core::Tick;
 use bv_timeline::{CompositeMode, HaloLook, KeyCurve, Project, TrackId, TrackKind, Transform};
 use serde::{Deserialize, Serialize};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::cursors::{self, Cursor};
 use crate::egui::{
     self, Align, Color32, CursorIcon, Layout, PointerButton, Pos2, Rect, Sense, Shape, Stroke,
@@ -199,7 +199,7 @@ fn halo_viewport(b: &Viewport, look: &HaloLook, out: (f32, f32)) -> Viewport {
     }
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Tools › Video › Track Motion, a track's Track Motion and Parent
     /// Motion: the window for `track`.
     pub(crate) fn open_track_motion(&mut self, track: TrackId, parent: bool) {
@@ -224,7 +224,7 @@ impl BananaApp {
 
 impl TrackMotionWindow {
     /// Shows the window; whether it stays open.
-    fn show(&mut self, ctx: &egui::Context, app: &mut BananaApp) -> bool {
+    fn show(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) -> bool {
         let p = app.project().clone();
         let Some(track) = p.track(self.track) else {
             return false;
@@ -322,7 +322,7 @@ impl TrackMotionWindow {
         open
     }
 
-    fn apply(&mut self, app: &mut BananaApp, edits: &[Edit], t: Tick) {
+    fn apply(&mut self, app: &mut ConsLabApp, edits: &[Edit], t: Tick) {
         let (track, parent, row) = (self.track, self.parent, self.row);
         let new = app.settings.prefs.new_track_motion_keys();
         let key = egui::Id::new(("track-motion", track, parent, self.gesture));
@@ -927,7 +927,7 @@ impl TrackMotionWindow {
             let mut on_key = None;
             for &(at, curve) in &keys[i] {
                 let c = pos2(x_of(at), lane.center().y);
-                fxw::paint_key(&painter, c, curve, theme::banana());
+                fxw::paint_key(&painter, c, curve, theme::accent());
                 if lr.hover_pos().is_some_and(|h| (h - c).length() <= 6.0) {
                     on_key = Some(at);
                 }
@@ -1436,14 +1436,14 @@ impl TrackMotionWindow {
             return;
         };
         let bold = zone == Some(Zone::InOut) || (zone == Some(Zone::Move) && ball.is_none());
-        let stroke = Stroke::new(if bold { 3.0 } else { 1.5 }, theme::banana());
+        let stroke = Stroke::new(if bold { 3.0 } else { 1.5 }, theme::accent());
         painter.add(Shape::convex_polygon(
             points.clone(),
             Color32::from_rgba_unmultiplied(255, 220, 90, 36),
             Stroke::NONE,
         ));
         painter.add(Shape::closed_line(points.clone(), stroke));
-        painter.line_segment([points[0], points[1]], Stroke::new(3.0, theme::banana()));
+        painter.line_segment([points[0], points[1]], Stroke::new(3.0, theme::accent()));
         if let Some(ball) = ball {
             ball.paint(&painter, zone);
         }
@@ -1522,7 +1522,7 @@ impl TrackMotionWindow {
     fn presets_row(
         &mut self,
         ui: &mut egui::Ui,
-        app: &mut BananaApp,
+        app: &mut ConsLabApp,
         current: &PresetValue,
         edits: &mut Vec<Edit>,
     ) {

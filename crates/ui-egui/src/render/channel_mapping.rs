@@ -6,7 +6,7 @@
 
 use bv_timeline::{MappedStrip, Project};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, RichText, Sense, vec2};
 use crate::i18n::tr;
 use crate::theme;
@@ -27,7 +27,7 @@ impl ChannelMapping {
     }
 
     /// Shows the dialog; false once it is closed.
-    pub fn show(&mut self, ctx: &egui::Context, app: &mut BananaApp) -> bool {
+    pub fn show(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) -> bool {
         let mut open = true;
         let (mut ok, mut cancel) = (false, false);
         let layout = app.project().settings.channels.channel_count();
@@ -121,7 +121,7 @@ impl ChannelMapping {
     }
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// The Render window with multichannel mapping on and its Channel
     /// Mapping open over a project of two busses, the first one mapped
     /// (screen tests; the settings in memory).

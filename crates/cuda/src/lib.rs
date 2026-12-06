@@ -4,7 +4,7 @@
 //! interface made and shares with it (a Direct3D 12 buffer of the
 //! graphics card's compositor). OpenFX 1.5's CUDA render hands plug-ins
 //! pictures in such memory, so they never leave the card. Nothing of
-//! NVIDIA's ships with BananaV: the calls are the driver API's, declared
+//! NVIDIA's ships with ConsLab: the calls are the driver API's, declared
 //! here from NVIDIA's documentation.
 #![allow(unsafe_code)]
 
@@ -123,7 +123,7 @@ struct Api {
 }
 
 /// The driver's library, from the system's own folder only on Windows (a
-/// file of that name beside BananaV is never loaded).
+/// file of that name beside ConsLab is never loaded).
 #[cfg(windows)]
 fn open_library() -> Option<libloading::Library> {
     use libloading::os::windows::{LOAD_LIBRARY_SEARCH_SYSTEM32, Library};

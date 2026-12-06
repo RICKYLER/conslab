@@ -7,7 +7,7 @@
 //! own shader compiler — and written as Rust on `src/math.rs`' vectors.
 //! What reads the pictures (`NATIVE`) is written by hand in `src/cpu.rs`.
 //!
-//! Run by `cargo test -p bv-banana --test generated` (which fails when the
+//! Run by `cargo test -p bv-conslab --test generated` (which fails when the
 //! file is out of date) and, with `BV_BANANA_WRITE=1`, to write it.
 
 use std::collections::{BTreeMap, BTreeSet, HashSet};
@@ -82,7 +82,7 @@ pub fn generate(dir: &Path) -> Result<String, String> {
     let prelude = read(&dir.join("prelude.wgsl"))?;
     let families = families(dir)?;
     let mut out = String::from(
-        "//! The kernels on the processor: written by `gen/gen.rs` from\n//! `kernels/*.wgsl` (`BV_BANANA_WRITE=1 cargo test -p bv-banana --test\n//! generated`). Never edited by hand.\n#![allow(clippy::all, unused)]\n\nuse crate::cpu::*;\nuse crate::math::*;\nuse crate::graph::Kernel;\n\n",
+        "//! The kernels on the processor: written by `gen/gen.rs` from\n//! `kernels/*.wgsl` (`BV_BANANA_WRITE=1 cargo test -p bv-conslab --test\n//! generated`). Never edited by hand.\n#![allow(clippy::all, unused)]\n\nuse crate::cpu::*;\nuse crate::math::*;\nuse crate::graph::Kernel;\n\n",
     );
     let mut index = 0u16;
     let mut consts = String::new();

@@ -1,4 +1,4 @@
-//! BananaV's own configuration read and every conversion it offers worked
+//! ConsLab's own configuration read and every conversion it offers worked
 //! out; ACES's outputs against values worked out by hand from the
 //! Academy's reference (the CTL).
 

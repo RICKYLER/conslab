@@ -101,7 +101,7 @@ fn frame_bytes(len: usize) -> Vec<u8> {
 }
 
 /// A plane's bytes as the kernels read them (16-bit samples little-endian:
-/// as they are on the processors BananaV runs on, else turned).
+/// as they are on the processors ConsLab runs on, else turned).
 fn plane_bytes(data: &PlaneData) -> std::borrow::Cow<'_, [u8]> {
     match data {
         PlaneData::U8(d) => std::borrow::Cow::Borrowed(d),
@@ -922,7 +922,7 @@ impl Compositor {
 
     /// A Custom compositing mode's compositor (`parent`: the Parent
     /// Composite Mode's) drawing `under` as `top` guides it, `level` of the
-    /// way: BananaV's own as kernels; others' with both pictures out of the
+    /// way: ConsLab's own as kernels; others' with both pictures out of the
     /// card, through the plug-in and the result back. `false` when there is
     /// none or it could not draw (Source Alpha stands in).
     #[allow(clippy::too_many_arguments)]
@@ -978,7 +978,7 @@ impl Compositor {
                     None => self.transparent(enc, scene.width, scene.height),
                 };
                 if let (Some(call), Some(plugins)) = (plugin, scene.plugins) {
-                    // BananaV's own on the card; others' (and its own
+                    // ConsLab's own on the card; others' (and its own
                     // without a kernel) through the processor.
                     if let Some(out) = self.own_transition(enc, plugins, call, (&a, &b), *progress)
                     {
@@ -1132,7 +1132,7 @@ impl Compositor {
             .as_ref()
             .filter(|_| !scene.video_gamma && space.is_none());
         let how = |img: &Img| m.deinterlaced(img.h);
-        // BananaV's own generators draw here, on the card, as their
+        // ConsLab's own generators draw here, on the card, as their
         // plug-ins draw them for the processor: in the values the project
         // composites on (video's encoded values, or light).
         let generated = self.own_generator(enc, m);
@@ -1977,7 +1977,7 @@ impl Compositor {
         }
     }
 
-    /// [`Self::plugin`], BananaV's own effects given the picture their
+    /// [`Self::plugin`], ConsLab's own effects given the picture their
     /// chain started from when the card keeps it (`start`: an event's
     /// before its effects).
     fn plugin_with(
@@ -1996,7 +1996,7 @@ impl Compositor {
         self.plugin(enc, scene, call, img);
     }
 
-    /// A plug-in's effect: BananaV's own are drawn here, on the card
+    /// A plug-in's effect: ConsLab's own are drawn here, on the card
     /// ([`own`]); others' run on the processor, so the picture comes out of
     /// the card, goes through the plug-in and back.
     fn plugin(
@@ -2119,7 +2119,7 @@ impl Compositor {
         }
     }
 
-    /// `src`'s rows into `dst` upside down: BananaV's go down, OpenFX's up.
+    /// `src`'s rows into `dst` upside down: ConsLab's go down, OpenFX's up.
     fn turn_rows(
         &self,
         enc: &mut wgpu::CommandEncoder,

@@ -7,7 +7,7 @@ use std::path::PathBuf;
 use bv_core::{Tick, TimeRange};
 use bv_timeline::{ChannelMap, ClipId, RippleScope, TrackId, TrackKind};
 
-use super::{BananaApp, Pending, Tool};
+use super::{ConsLabApp, Pending, Tool};
 use crate::dock::{self, Tab};
 
 /// Built-in window layouts (View › Window Layouts).
@@ -40,7 +40,7 @@ impl LayoutPreset {
     }
 }
 
-impl BananaApp {
+impl ConsLabApp {
     // ---- File ---------------------------------------------------------------
 
     /// Runs `p` now, or after the "Save changes?" question when the project
@@ -1356,11 +1356,11 @@ mod tests {
     #[test]
     fn the_window_opens_as_it_was_left() {
         let ctx = crate::egui::Context::default();
-        let tabs = |app: &BananaApp| {
+        let tabs = |app: &ConsLabApp| {
             let dock = app.dock.as_ref().unwrap();
             dock.iter_all_tabs().map(|(_, t)| *t).collect::<Vec<_>>()
         };
-        let mut app = BananaApp::new(ctx.clone());
+        let mut app = ConsLabApp::new(ctx.clone());
         app.apply_layout(LayoutPreset::AudioMixing);
         let before = std::time::Instant::now() - std::time::Duration::from_secs(2);
         app.session_checked = before;
@@ -1380,7 +1380,7 @@ mod tests {
         app.keep_session(&ctx);
         let session = app.settings.session.clone().expect("the session kept");
         assert!(session.hide_toolbar && session.hide_status_bar);
-        let mut next = BananaApp::new(ctx.clone());
+        let mut next = ConsLabApp::new(ctx.clone());
         assert!(next.show_toolbar && next.show_status_bar);
         next.settings.session = Some(session);
         next.restore_session();
@@ -1402,7 +1402,7 @@ mod tests {
     /// its place and its new offset.
     #[test]
     fn sync_links_follow_one_way() {
-        let mut app = BananaApp::new(crate::egui::Context::default());
+        let mut app = ConsLabApp::new(crate::egui::Context::default());
         app.load_demo();
         let p = app.project().clone();
         let last = |kind| {
@@ -1449,7 +1449,7 @@ mod tests {
     /// twice as tall.
     #[test]
     fn expanded_track_layers_alternate_the_events() {
-        let mut app = BananaApp::new(crate::egui::Context::default());
+        let mut app = ConsLabApp::new(crate::egui::Context::default());
         app.load_demo();
         let p = app.project().clone();
         let track = p
@@ -1475,7 +1475,7 @@ mod tests {
 
     #[test]
     fn edges_are_trimmed_with_a_red_bracket_and_expanded_on_two_rolls() {
-        let mut app = BananaApp::new(crate::egui::Context::default());
+        let mut app = ConsLabApp::new(crate::egui::Context::default());
         app.load_demo();
         let s = Tick::from_seconds;
         // The sunset, from 4 s to 10 s.
@@ -1533,7 +1533,7 @@ mod tests {
 
     /// A project with a 10 s file of video and audio (a 640 × 480 picture)
     /// at 0 s: its two events, grouped.
-    fn av_project(app: &mut BananaApp) -> (bv_timeline::MediaId, ClipId, ClipId) {
+    fn av_project(app: &mut ConsLabApp) -> (bv_timeline::MediaId, ClipId, ClipId) {
         use bv_timeline::{AudioStreamInfo, MediaInfo, MediaSource, VideoStreamInfo};
         let mut p = bv_timeline::Project::default();
         let (v, a) = (p.tracks[0].id, p.tracks[1].id);
@@ -1564,7 +1564,7 @@ mod tests {
 
     #[test]
     fn new_events_follow_the_editing_preferences() {
-        let mut app = BananaApp::new(crate::egui::Context::default());
+        let mut app = ConsLabApp::new(crate::egui::Context::default());
         let (m, ..) = av_project(&mut app);
         let prefs = &mut app.settings.prefs;
         (prefs.loop_events, prefs.preserve_pitch, prefs.crop_video) = (false, true, true);
@@ -1604,7 +1604,7 @@ mod tests {
 
     #[test]
     fn grouped_events_cut_and_deleted_as_the_preference_says() {
-        let mut app = BananaApp::new(crate::egui::Context::default());
+        let mut app = ConsLabApp::new(crate::egui::Context::default());
         let (_, video, audio) = av_project(&mut app);
         // Only the video selected (its audio taken out with Ctrl+click).
         app.settings.prefs.group_edits = false;
@@ -1625,7 +1625,7 @@ mod tests {
 
     #[test]
     fn smart_split_overlaps_by_its_frames() {
-        let mut app = BananaApp::new(crate::egui::Context::default());
+        let mut app = ConsLabApp::new(crate::egui::Context::default());
         let (_, video, _) = av_project(&mut app);
         app.settings.prefs.smart_split_frames = 10;
         let s = Tick::from_seconds;
@@ -1652,7 +1652,7 @@ mod tests {
 
     #[test]
     fn a_transition_on_a_cut_overlaps_the_events() {
-        let mut app = BananaApp::new(crate::egui::Context::default());
+        let mut app = ConsLabApp::new(crate::egui::Context::default());
         let (_, video, _) = av_project(&mut app);
         let s = Tick::from_seconds;
         // Cut at 5 s: the part after it from 5 s of the media.

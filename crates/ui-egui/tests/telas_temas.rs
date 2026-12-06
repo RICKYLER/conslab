@@ -9,11 +9,11 @@
 use std::path::PathBuf;
 use std::time::Duration;
 
-use bv_ui_egui::{BananaApp, Language, apply_theme, egui, set_language};
+use bv_ui_egui::{ConsLabApp, Language, apply_theme, egui, set_language};
 use egui_kittest::Harness;
 use egui_kittest::kittest::{self, Queryable};
 
-fn settle(h: &mut Harness<'_, BananaApp>) {
+fn settle(h: &mut Harness<'_, ConsLabApp>) {
     // The preview, thumbnails and waveforms arrive from other threads.
     for _ in 0..30 {
         h.step();
@@ -21,7 +21,7 @@ fn settle(h: &mut Harness<'_, BananaApp>) {
     }
 }
 
-fn snap(h: &mut Harness<'_, BananaApp>, name: &str) {
+fn snap(h: &mut Harness<'_, ConsLabApp>, name: &str) {
     settle(h);
     let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../target/telas");
     std::fs::create_dir_all(&dir).expect("output folder");
@@ -44,7 +44,7 @@ fn captura_tipos_de_interface() {
         (&["Dark", "hide dock"], "exibicao_area_oculta", false),
     ];
     for (look, name, preferences) in looks {
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         set_language(Language::English);
         app.load_demo();
         app.welcome_for_review("closed");
@@ -54,7 +54,7 @@ fn captura_tipos_de_interface() {
             .with_pixels_per_point(1.0)
             .wgpu()
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     apply_theme(ui.ctx());
                     app.frame(ui);
                 },

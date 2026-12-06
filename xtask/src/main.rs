@@ -1,4 +1,4 @@
-//! `cargo xtask <command>` — BananaV's checks.
+//! `cargo xtask <command>` — ConsLab's checks.
 //!
 //! Commands:
 //!   fmt [--fix]  checks (or applies) the formatting
@@ -12,7 +12,7 @@
 //!   i18n         lists, per interface language, the texts its catalog
 //!                lacks and the entries no text uses (also written to
 //!                `target/i18n/<tag>.txt`)
-//!   banana       writes `crates/banana/src/generated.rs` from its kernels
+//!   conslab      writes `crates/conslab/src/generated.rs` from its kernels
 //!   perf         the performance guards in an optimized build of their
 //!                own (`target/perf`): the interface's frame budget while
 //!                the preview plays, and with `BV_PLAY_FILE=<video>` how
@@ -26,7 +26,7 @@ use std::process::{Command, ExitCode};
 use serde_json::Value;
 
 #[path = "../../crates/conslab/gen/gen.rs"]
-mod banana_gen;
+mod conslab_gen;
 
 const HELP: &str = "usage: cargo xtask <command>
   fmt [--fix]  checks (or applies) the formatting
@@ -36,7 +36,7 @@ const HELP: &str = "usage: cargo xtask <command>
   wasm         builds for wasm32 the crates marked `wasm = true`
   ci           all of the above, in that order
   i18n         texts each interface language lacks (target/i18n/<tag>.txt)
-  banana       writes crates/banana/src/generated.rs from its kernels
+  conslab      writes crates/conslab/src/generated.rs from its kernels
   perf         the interface's frame budget while playing, in an optimized
                build (BV_PLAY_FILE=<video>: the preview playing that file)";
 
@@ -52,7 +52,7 @@ fn main() -> ExitCode {
         "wasm" => wasm(),
         "ci" => ci(),
         "i18n" => i18n(),
-        "banana" => banana(),
+        "conslab" | "banana" => conslab(),
         "perf" => perf(),
         _ => {
             println!("{HELP}");
@@ -70,10 +70,10 @@ fn main() -> ExitCode {
 
 type Result<T> = std::result::Result<T, String>;
 
-/// Banana Split's kernels written as Rust for the processor.
-fn banana() -> Result<()> {
+/// ConsLab Pack's kernels written as Rust for the processor.
+fn conslab() -> Result<()> {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../crates/conslab");
-    let text = banana_gen::generate(&dir.join("kernels"))?;
+    let text = conslab_gen::generate(&dir.join("kernels"))?;
     let path = dir.join("src/generated.rs");
     std::fs::write(&path, text).map_err(|e| format!("{}: {e}", path.display()))
 }
@@ -242,7 +242,7 @@ fn within(dir: &std::path::Path, room: u64, size: &mut u64) -> bool {
     true
 }
 
-/// BananaV's 32-bit bridge (`apps/bridge32`), built for 32-bit Windows on a
+/// ConsLab's 32-bit bridge (`apps/bridge32`), built for 32-bit Windows on a
 /// Windows computer whose Rust has that target (`rustup target add
 /// i686-pc-windows-msvc`); elsewhere a note says it was left out.
 fn bridge32() -> Result<()> {
@@ -346,7 +346,7 @@ fn check_layers(crates: &[Crate]) -> Vec<String> {
     for c in crates {
         for (dep, kind) in &c.deps {
             let Some(d) = by_name.get(dep.as_str()) else {
-                continue; // not one of BananaV's
+                continue; // not one of ConsLab's
             };
             match (c.layer, d.layer) {
                 (None, _) => {}

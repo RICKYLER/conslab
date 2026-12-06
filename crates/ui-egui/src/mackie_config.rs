@@ -9,7 +9,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, RichText, vec2};
 use crate::i18n::tr;
 use crate::keymap::{Action, Context, registry};
@@ -151,7 +151,7 @@ fn host_functions() -> Vec<usize> {
 
 /// Runs the keyboard map's command `id` (the TrackView list's, else the
 /// Global one's).
-pub(crate) fn run_host_function(app: &mut BananaApp, id: &str) {
+pub(crate) fn run_host_function(app: &mut ConsLabApp, id: &str) {
     let action = [Context::TrackView, Context::Global]
         .iter()
         .find_map(|&ctx| {
@@ -207,7 +207,7 @@ fn mapping_name(first: u32) -> String {
 /// and `outputs`); false once it is closed.
 pub(crate) fn window(
     ctx: &egui::Context,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     d: &mut ControlDevice,
     (inputs, outputs): (&[String], &[String]),
     s: &mut MackieUi,
@@ -400,7 +400,7 @@ pub(crate) fn window(
     open && !close
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Options › Preferences › External Control & Automation with a Mackie
     /// Control and an Extender, Configure Mackie Control open on the
     /// first, Option+F1 mapped to the metronome and footswitch A cleared
@@ -457,7 +457,7 @@ mod tests {
         // The commands offered are the keyboard map's, and run.
         let functions = host_functions();
         assert!(functions.len() > 100);
-        let mut app = BananaApp::new(crate::egui::Context::default());
+        let mut app = ConsLabApp::new(crate::egui::Context::default());
         let on = app.loop_enabled;
         run_host_function(&mut app, "Transport.LoopPlayback");
         assert_ne!(app.loop_enabled, on);

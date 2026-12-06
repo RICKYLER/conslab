@@ -6,7 +6,7 @@
 
 use bv_timeline::{ChannelMap, ClipId, EnvelopeKind, MediaSource, TrackId, TrackKind};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::commands::Cmd;
 use crate::dock::Tab;
 use crate::egui::Ui;
@@ -15,7 +15,7 @@ use crate::icons::Icon;
 use crate::menus::{check_item, cmd, cmd_as, icon_item, item, sub};
 
 /// Right-click on an empty part of `track`.
-pub(super) fn track_menu(ui: &mut Ui, app: &mut BananaApp, track: TrackId) {
+pub(super) fn track_menu(ui: &mut Ui, app: &mut ConsLabApp, track: TrackId) {
     let Some(kind) = app.project().track(track).map(|t| t.kind) else {
         ui.close();
         return;
@@ -92,7 +92,7 @@ pub(super) fn track_menu(ui: &mut Ui, app: &mut BananaApp, track: TrackId) {
 
 /// A track's envelopes to insert or remove (the selected track's), by its
 /// kind.
-pub(super) fn envelope_items(ui: &mut Ui, app: &mut BananaApp, kind: TrackKind) {
+pub(super) fn envelope_items(ui: &mut Ui, app: &mut ConsLabApp, kind: TrackKind) {
     match kind {
         TrackKind::Video => {
             cmd_as(ui, app, Cmd::VideoMuteEnvelope, tr("Mute"));
@@ -147,7 +147,7 @@ pub(super) fn envelope_items(ui: &mut Ui, app: &mut BananaApp, kind: TrackKind) 
 
 /// The colors video track `track`'s Fade to Color envelope fades to: Top…
 /// and Bottom… open the color picker.
-pub(super) fn fade_color_items(ui: &mut Ui, app: &mut BananaApp, track: TrackId) {
+pub(super) fn fade_color_items(ui: &mut Ui, app: &mut ConsLabApp, track: TrackId) {
     let (name, colors) = app.project().track(track).map_or_else(
         || (String::new(), bv_timeline::scene::DEFAULT_FADE_COLORS),
         |t| {
@@ -172,7 +172,7 @@ pub(super) fn fade_color_items(ui: &mut Ui, app: &mut BananaApp, track: TrackId)
 
 /// The colors the video bus's Fade to Color envelope fades to (its bus
 /// track's Fade Colors): Top… and Bottom… open the color picker.
-pub(super) fn bus_fade_color_items(ui: &mut Ui, app: &mut BananaApp) {
+pub(super) fn bus_fade_color_items(ui: &mut Ui, app: &mut ConsLabApp) {
     let colors = app
         .project()
         .video_bus
@@ -191,7 +191,7 @@ pub(super) fn bus_fade_color_items(ui: &mut Ui, app: &mut BananaApp) {
 }
 
 /// Right-click below the tracks, in the timeline or in the track list.
-pub(super) fn empty_menu(ui: &mut Ui, app: &mut BananaApp) {
+pub(super) fn empty_menu(ui: &mut Ui, app: &mut ConsLabApp) {
     ui.set_min_width(260.0);
     cmd(ui, app, Cmd::Open);
     cmd_as(ui, app, Cmd::InsertAudioTrack, tr("Insert Audio Track"));
@@ -207,7 +207,7 @@ pub(super) fn empty_menu(ui: &mut Ui, app: &mut BananaApp) {
 }
 
 /// Right-click on event `clip` (selected by then).
-pub(super) fn event_menu(ui: &mut Ui, app: &mut BananaApp, clip: ClipId) {
+pub(super) fn event_menu(ui: &mut Ui, app: &mut ConsLabApp, clip: ClipId) {
     let p = app.project();
     let (Some(c), Some(kind)) = (p.clip(clip).cloned(), p.clip_track(clip).map(|t| t.kind)) else {
         ui.close();
@@ -562,7 +562,7 @@ fn event_part(c: &bv_timeline::Clip, media: Option<&bv_timeline::MediaInfo>) -> 
 /// show it. `false` for other media.
 fn psd_stream_items(
     ui: &mut Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     clip: ClipId,
     m: &bv_timeline::MediaInfo,
 ) -> bool {

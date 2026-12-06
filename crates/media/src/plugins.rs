@@ -300,7 +300,7 @@ pub fn compositor_context(info: &bv_ofx::PluginInfo) -> Option<Context> {
 }
 
 /// Whether the plug-in draws pictures of its own (a generator; plug-ins
-/// that read files are not: BananaV imports files itself).
+/// that read files are not: ConsLab imports files itself).
 pub fn generator_context(info: &bv_ofx::PluginInfo) -> Option<Context> {
     (!info.files && info.contexts.contains(&Context::Generator)).then_some(Context::Generator)
 }

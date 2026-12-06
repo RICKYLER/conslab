@@ -44,7 +44,7 @@ impl Sig {
         }
     }
 
-    /// The kernels of BananaV's own effects with these bindings, after the
+    /// The kernels of ConsLab's own effects with these bindings, after the
     /// others (`shaders/own_*.wgsl`).
     fn own(self) -> &'static str {
         match self {
@@ -139,7 +139,7 @@ pub(crate) enum K {
     EncodeP010,
     FadeToColor,
     Shade,
-    // BananaV's own effects.
+    // ConsLab's own effects.
     CropWindow,
     ColorCorrector,
     CookieCutter,
@@ -270,7 +270,7 @@ pub(crate) enum K {
     KitBoxColumns,
     KitGaussRows,
     KitGaussColumns,
-    // BananaV's own transitions.
+    // ConsLab's own transitions.
     TrLinearWipe,
     TrClockWipe,
     TrIris,
@@ -1103,7 +1103,7 @@ mod tests {
 
     /// The kernels as macOS runs them: within what Metal's shading language
     /// can say, and written in it as wgpu writes them for a Mac (the
-    /// language of macOS 11, BananaV's oldest), every kernel of every
+    /// language of macOS 11, ConsLab's oldest), every kernel of every
     /// module.
     #[test]
     fn every_kernel_translates_to_metal() {

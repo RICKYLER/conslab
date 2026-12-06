@@ -1,4 +1,4 @@
-//! Picture In Picture through BananaV's OpenFX host, as any host runs it:
+//! Picture In Picture through ConsLab's OpenFX host, as any host runs it:
 //! described as VEGAS's, its settings greyed out by mode, its corners and
 //! its other settings kept together, the picture drawn smaller over a
 //! transparent frame or by its corners, and handled on the preview.
@@ -23,7 +23,7 @@ fn plugin() -> &'static Arc<Plugin> {
                 bv_effects::get_plugin,
                 None,
             );
-            let (plugins, failures) = bin.plugins().expect("BananaV's effects load");
+            let (plugins, failures) = bin.plugins().expect("ConsLab's effects load");
             assert!(failures.is_empty(), "{failures:?}");
             plugins
         })

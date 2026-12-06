@@ -14,7 +14,7 @@ use std::path::PathBuf;
 
 use bv_timeline::{FadeCurve, KeyCurve, RenderQuality};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, Align2, Color32, FontId, Pos2, Rect, Sense, Stroke, Ui, pos2, vec2};
 use crate::i18n::{tr, trc};
 use crate::settings::{
@@ -1396,7 +1396,7 @@ const ROW_H: f32 = 17.0;
 const LIST_H: f32 = 528.0;
 
 impl InternalDialog {
-    pub(crate) fn new(app: &BananaApp) -> InternalDialog {
+    pub(crate) fn new(app: &ConsLabApp) -> InternalDialog {
         let ctx = Ctx {
             decoders: bv_engine::Engine::decode_adapters(),
         };
@@ -1442,7 +1442,7 @@ impl InternalDialog {
 
     /// The values changed read back into the app's settings, as OK and
     /// Apply do.
-    fn apply(&self, app: &mut BananaApp) {
+    fn apply(&self, app: &mut ConsLabApp) {
         let mut s = app.settings.clone();
         for r in self.rows.iter().filter(|r| r.value != r.opened) {
             self.prefs[r.pref].take(&self.ctx, &mut s, &r.value);
@@ -1507,7 +1507,7 @@ impl InternalDialog {
     }
 
     /// Draws the window; `false` once it is closed.
-    pub(crate) fn show(&mut self, ctx: &egui::Context, app: &mut BananaApp) -> bool {
+    pub(crate) fn show(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) -> bool {
         let mut open = true;
         let mut close = false;
         crate::floating::Window::new(tr("Preferences"))

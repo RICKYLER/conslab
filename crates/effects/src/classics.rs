@@ -1,5 +1,5 @@
 //! VEGAS's Chroma Keyer with its controls, on [`crate::filters`]' table: a
-//! color, thresholds, blur and the mask. It takes the place of BananaV's
+//! color, thresholds, blur and the mask. It takes the place of ConsLab's
 //! older built-in one, which stays for the projects that have it. (VEGAS's
 //! other everyday effects are plug-ins of their own now, measured on its
 //! pictures.)

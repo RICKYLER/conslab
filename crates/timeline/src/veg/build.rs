@@ -28,28 +28,28 @@ pub struct Imported {
     /// The media files that were not found (their names): their events
     /// stay, offline.
     pub missing: Vec<String>,
-    /// Events of media BananaV does not make (the project's generated
+    /// Events of media ConsLab does not make (the project's generated
     /// media) and events without a take.
     pub skipped_events: usize,
-    /// Effects of plug-ins BananaV does not have, envelopes it has no
-    /// place for, audio effects BananaV does not have (or whose chain it
+    /// Effects of plug-ins ConsLab does not have, envelopes it has no
+    /// place for, audio effects ConsLab does not have (or whose chain it
     /// could not read) left out.
     pub effects_left: usize,
     pub envelopes_left: usize,
     pub audio_fx_left: usize,
-    /// The transitions of events' fades out: BananaV's stand at the
+    /// The transitions of events' fades out: ConsLab's stand at the
     /// entrances.
     pub transitions_left: usize,
 }
 
-/// BananaV's effects for an audio chain's plug-ins, counting those it does
+/// ConsLab's effects for an audio chain's plug-ins, counting those it does
 /// not have (and a chain it could not read) in `left`.
 fn audio_fx(chain: &[super::read::DocAudioFx], unread: bool, left: &mut usize) -> Vec<Effect> {
     *left += usize::from(unread);
     chain
         .iter()
         .filter_map(|x| {
-            // BananaV's own; else a VST 3 plug-in, found among those
+            // ConsLab's own; else a VST 3 plug-in, found among those
             // installed later.
             let mut e = super::audio::effect(x.class, &x.settings)
                 .or_else(|| super::audio::vst3(x.class, &x.name, &x.settings))
@@ -294,7 +294,7 @@ fn track_motion(m: &DocMotion, three_d: bool, rate: FrameRate) -> Option<TrackMo
     Some(out)
 }
 
-/// A file's envelope kind on a track, as BananaV's (`None`: one it has no
+/// A file's envelope kind on a track, as ConsLab's (`None`: one it has no
 /// place for): volume, pan, a bus's send (A is 3), the compositing level,
 /// the fade to color and the mute.
 fn envelope_kind(n: i32, kind: TrackKind, busses: &[crate::busses::BusId]) -> Option<EnvelopeKind> {
@@ -389,7 +389,7 @@ fn aspect_of(x: f64) -> PixelAspect {
         .unwrap_or_else(|| PixelAspect::new((x * 10_000.0).round() as u32, 10_000))
 }
 
-/// A generated media as BananaV's: the plug-in `effect` finds for its
+/// A generated media as ConsLab's: the plug-in `effect` finds for its
 /// generator, its length, its picture's size and pixel aspect, its fields,
 /// alpha and rotation (its size the turned picture's).
 fn generated_info(
@@ -463,7 +463,7 @@ fn video_resample(flags: u32) -> Option<crate::model::ResampleMode> {
 }
 
 /// Makes the project. `found[i]` is `doc.media[i]` probed (`None`: not
-/// found); `effect` turns another program's effect into BananaV's
+/// found); `effect` turns another program's effect into ConsLab's
 /// (`None`: no plug-in of its own for it), at the project's frame rate, in
 /// which its keyframes count.
 pub fn build(
@@ -523,7 +523,7 @@ pub fn build(
     }
     let mut media: HashMap<u32, MediaId> = HashMap::new();
     for (i, m) in doc.media.iter().enumerate() {
-        // A generated media: BananaV's generator of it, if it has one
+        // A generated media: ConsLab's generator of it, if it has one
         // (its events are left out otherwise).
         if m.generated {
             if let Some(info) = generated_info(m, &p.settings, effect) {

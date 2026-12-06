@@ -1,4 +1,4 @@
-// Banana Split's distortions: each pixel drawn from another place.
+// ConsLab Pack's distortions: each pixel drawn from another place.
 
 // The picture where a place reads (`to`), its colors pulled apart along
 // the way there by `spread`.

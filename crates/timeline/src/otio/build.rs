@@ -125,8 +125,8 @@ fn offline(info: &mut MediaInfo, used: (bool, bool), reach: Tick, s: &ProjectSet
     info.duration = info.duration.max(reach).max(s.frame_rate.frame_duration());
 }
 
-/// The media `r` stands for: the file probed (`found`) with what BananaV
-/// saved of it (its effects, markers, color space), BananaV's generator,
+/// The media `r` stands for: the file probed (`found`) with what ConsLab
+/// saved of it (its effects, markers, color space), ConsLab's generator,
 /// or, when the file was not found, an offline media where the document
 /// says it is.
 fn media_info(r: &MediaRef, found: Option<MediaInfo>, s: &ProjectSettings) -> MediaInfo {
@@ -154,7 +154,7 @@ fn media_info(r: &MediaRef, found: Option<MediaInfo>, s: &ProjectSettings) -> Me
             m
         }
         (saved, _) => {
-            // Offline: the media BananaV saved, or one made of what the
+            // Offline: the media ConsLab saved, or one made of what the
             // document says (its name and length; `offline` adds streams).
             let mut m = saved.clone().unwrap_or_else(|| {
                 let mut m = MediaInfo::generated(Generator::ColorBars, s);
@@ -164,7 +164,7 @@ fn media_info(r: &MediaRef, found: Option<MediaInfo>, s: &ProjectSettings) -> Me
                 m.name = r.name.clone();
                 m
             });
-            // Where the document says, else where BananaV saved it was.
+            // Where the document says, else where ConsLab saved it was.
             match path {
                 Some(path) => m.source = MediaSource::File { path },
                 None if saved.is_none() => {
@@ -184,7 +184,7 @@ fn media_info(r: &MediaRef, found: Option<MediaInfo>, s: &ProjectSettings) -> Me
     }
 }
 
-/// The settings BananaV saved of a track, or a new track's.
+/// The settings ConsLab saved of a track, or a new track's.
 fn track_settings(p: &mut Project, dt: &DocTrack, ours: bool) -> TrackId {
     let id = p.add_track(dt.kind);
     let t = p.track_by_id_mut(id).expect("just added");
@@ -237,9 +237,9 @@ type Playing = (usize, ClipId, Tick, Tick, u16);
 struct Builder {
     p: Project,
     media: Vec<MediaId>,
-    /// BananaV's groups then, as now.
+    /// ConsLab's groups then, as now.
     groups: HashMap<u64, GroupId>,
-    /// The fades BananaV saved, of events whose crossfades may hide them.
+    /// The fades ConsLab saved, of events whose crossfades may hide them.
     saved_fades: HashMap<ClipId, (Tick, Tick)>,
     /// Events of other programs, which may pair as video and its sound.
     foreign: HashSet<ClipId>,
@@ -280,12 +280,12 @@ impl Builder {
         c.start = e.start;
         c.duration = e.duration;
         c.freeze = e.frozen.then_some(e.source.max(Tick::ZERO));
-        // Frozen, the media's time is the frame held: BananaV's own event
+        // Frozen, the media's time is the frame held: ConsLab's own event
         // keeps where it starts in the media, for when it plays again.
         match &saved {
             Some(s) if e.frozen => c.source_in = s.source_in,
             // Its velocity or its reversal the document's times cannot say:
-            // BananaV's own event keeps its own where the document kept it.
+            // ConsLab's own event keeps its own where the document kept it.
             Some(s)
                 if (s.velocity().is_some() || s.reverse.is_some())
                     && (s.start, s.duration) == (e.start, e.duration) =>
@@ -336,7 +336,7 @@ impl Builder {
                 c.group = Some(group);
             }
         }
-        // Nothing before the timeline's start, nor (unless BananaV looped
+        // Nothing before the timeline's start, nor (unless ConsLab looped
         // it) before the media's.
         let early = -c.start;
         if early > Tick::ZERO && !trim_head(&mut c, early) {
@@ -364,7 +364,7 @@ impl Builder {
         Some(c)
     }
 
-    /// Restores, where a crossfade hides them, the fades BananaV saved: the
+    /// Restores, where a crossfade hides them, the fades ConsLab saved: the
     /// document had the crossfade there.
     fn hidden_fades(&mut self) {
         for t in &mut self.p.tracks {
@@ -439,7 +439,7 @@ impl Builder {
     }
 
     /// Groups another program's video events with their sound (the same
-    /// media, at the same time), as BananaV imports a file.
+    /// media, at the same time), as ConsLab imports a file.
     fn pair(&mut self) {
         let half = self.p.settings.frame_rate.frame_duration().0 / 2;
         let near = |a: Tick, b: Tick| (a - b).0.abs() <= half;
@@ -567,7 +567,7 @@ pub fn build(
         media_markers: HashMap::new(),
         skipped: doc.skipped,
     };
-    // A BananaV track's lanes become it again.
+    // A ConsLab track's lanes become it again.
     let mut lanes: HashMap<(bool, u64), TrackId> = HashMap::new();
     let (mut video, mut audio) = (Vec::new(), Vec::new());
     for dt in &doc.tracks {
@@ -641,12 +641,12 @@ pub fn build(
     b.p.markers.sort_by_key(|m| (m.time, m.id));
     b.p.regions.sort_by_key(|r| (r.range.start, r.id));
 
-    // The video tracks from the top, as BananaV lists them.
+    // The video tracks from the top, as ConsLab lists them.
     let order: Vec<TrackId> = video.iter().rev().chain(&audio).copied().collect();
     b.p.tracks
         .sort_by_key(|t| order.iter().position(|&id| id == t.id));
 
-    // Through the project file's reading, so what an older BananaV saved
+    // Through the project file's reading, so what an older ConsLab saved
     // is brought up to date as when its project opens.
     let mut p = b.p;
     p.format_version = format;

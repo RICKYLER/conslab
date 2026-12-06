@@ -1,4 +1,4 @@
-//! Core Foundation's plain values, as BananaV uses them: strings, numbers,
+//! Core Foundation's plain values, as ConsLab uses them: strings, numbers,
 //! booleans, dictionaries, arrays and file URLs. [`Owned`] releases what
 //! a `Create` or `Copy` function gave; the other references are borrowed
 //! from the object holding them.
@@ -49,7 +49,7 @@ unsafe extern "C" {
     fn CFErrorCopyDescription(e: Ref) -> Ref;
 }
 
-/// A reference BananaV owns: released when dropped.
+/// A reference ConsLab owns: released when dropped.
 #[derive(Debug)]
 pub struct Owned(Ref);
 

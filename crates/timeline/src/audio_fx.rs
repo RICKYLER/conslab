@@ -1,4 +1,4 @@
-//! BananaV's audio effects that follow VEGAS's: each one's parameters — in
+//! ConsLab's audio effects that follow VEGAS's: each one's parameters — in
 //! the order its processing reads them, with VEGAS's ranges and defaults —
 //! and its factory presets. The processing is `bv_mixer`'s `fx`.
 

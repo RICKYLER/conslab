@@ -1,4 +1,4 @@
-// Banana Split's color effects: each pixel where it is, its own color
+// ConsLab Pack's color effects: each pixel where it is, its own color
 // (straight) changed and premultiplied again.
 
 // f0-11: rows of red, green, blue and a constant for each channel; f12:

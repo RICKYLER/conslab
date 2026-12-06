@@ -36,7 +36,7 @@ fn file(path: &str, seconds: f64, video: Option<FrameRate>, audio: bool) -> Medi
     m
 }
 
-/// The media as a caller finds them: files as BananaV saved them (probed
+/// The media as a caller finds them: files as ConsLab saved them (probed
 /// the same), generators as nothing to find.
 fn found_as_saved(doc: &Document) -> Vec<Option<MediaInfo>> {
     doc.media
@@ -302,7 +302,7 @@ fn busses_and_sends_come_back() {
 }
 
 /// Events' velocity, transition progress and reversal: other programs see
-/// a reversed event's speed below zero; BananaV's come back as they went.
+/// a reversed event's speed below zero; ConsLab's come back as they went.
 #[test]
 fn velocity_progress_and_reversed_events_come_back() {
     use crate::envelope::EnvelopeKind;
@@ -344,7 +344,7 @@ fn velocity_progress_and_reversed_events_come_back() {
 }
 
 /// A media file a bundle left out (not found when it was packed): a
-/// `MissingReference`, offline again where BananaV saved it was.
+/// `MissingReference`, offline again where ConsLab saved it was.
 #[test]
 fn media_left_out_keep_where_they_were() {
     let p = sample();
@@ -627,7 +627,7 @@ fn another_programs_timeline() {
     assert_eq!(v.clips[0].fade_in, f(12));
     assert_eq!(v.clips[1].rate, 0.5);
     let bars = p.media(v.clips[2].media).unwrap();
-    // The bars as BananaV's Test Pattern draws them.
+    // The bars as ConsLab's Test Pattern draws them.
     assert_eq!(
         Some(&bars.source),
         Generator::ColorBars

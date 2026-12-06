@@ -9,7 +9,7 @@
 
 use bv_timeline::notes::{NOTE_COLORS, ProjectNote};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, Align2, Color32, FontId, RichText, Sense, Stroke, pos2, vec2};
 use crate::i18n::tr;
 use crate::theme;
@@ -52,7 +52,7 @@ fn written(n: &ProjectNote) -> String {
     crate::fmt::long_date_time(n.created, n.utc_offset)
 }
 
-pub fn ui(ui: &mut egui::Ui, app: &mut BananaApp) {
+pub fn ui(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     let mut view = std::mem::take(&mut app.notes_view);
     ui.horizontal(|ui| {
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -85,7 +85,7 @@ pub fn ui(ui: &mut egui::Ui, app: &mut BananaApp) {
 }
 
 /// One note: its bar and its text.
-fn note_ui(ui: &mut egui::Ui, app: &mut BananaApp, view: &mut NotesView, n: &ProjectNote) {
+fn note_ui(ui: &mut egui::Ui, app: &mut ConsLabApp, view: &mut NotesView, n: &ProjectNote) {
     let id = n.id;
     let (bar, _) = ui.allocate_exact_size(vec2(ui.available_width(), 24.0), Sense::hover());
     let p = ui.painter().clone();
@@ -233,7 +233,7 @@ fn note_ui(ui: &mut egui::Ui, app: &mut BananaApp, view: &mut NotesView, n: &Pro
     let r = hot(ui, res_r, "resolve", tip);
     let c = res_r.center();
     if n.resolved {
-        p.circle_filled(c, 6.0, theme::banana());
+        p.circle_filled(c, 6.0, theme::accent());
         p.line_segment(
             [c + vec2(-3.0, 0.0), c + vec2(-1.0, 2.5)],
             Stroke::new(1.5, Color32::BLACK),
@@ -327,7 +327,7 @@ fn note_ui(ui: &mut egui::Ui, app: &mut BananaApp, view: &mut NotesView, n: &Pro
 }
 
 /// The bottom bar: the Note Default Color, the default label, Add New Note.
-fn bottom_bar(ui: &mut egui::Ui, app: &mut BananaApp) {
+fn bottom_bar(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     ui.horizontal(|ui| {
         let color = app.settings.note_color;
         let (r, resp) = ui.allocate_exact_size(vec2(30.0, 20.0), Sense::click());
@@ -409,7 +409,7 @@ fn paint_clock(p: &egui::Painter, r: egui::Rect) {
     p.line_segment([c, c + vec2(2.5, 0.0)], st);
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Project Notes open with three notes — one untitled at the start, a
     /// labelled one in red, one resolved —, a default label typed (screen
     /// tests; the settings in memory).

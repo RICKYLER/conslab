@@ -223,7 +223,7 @@ impl MediaDrag {
     }
 }
 
-pub struct BananaApp {
+pub struct ConsLabApp {
     pub(crate) history: History<Project>,
     pub(crate) engine: Engine,
     /// Posição do cursor (playhead) na timeline.
@@ -469,7 +469,7 @@ pub struct BananaApp {
     /// A Render to New Track running: where its file's events go.
     pub(crate) new_track_render: Option<Tick>,
     /// Media being let go below the tracks: the new tracks it lands on
-    /// (see [`BananaApp::on_new_tracks`]).
+    /// (see [`ConsLabApp::on_new_tracks`]).
     pub(crate) drop_tracks: Option<DropTracks>,
     /// The FX Automation Chooser, while it is open.
     pub(crate) fx_automation: Option<crate::fx_automation_ui::FxAutomationChooser>,
@@ -541,7 +541,7 @@ pub struct BananaApp {
     /// Saved layout slot last loaded or saved (for "Save layout" / "Reload").
     pub(crate) layout_slot: Option<usize>,
     /// The main window as last written to the settings as the session
-    /// (see [`BananaApp::keep_session`]); `None` while it is not kept: the
+    /// (see [`ConsLabApp::keep_session`]); `None` while it is not kept: the
     /// tests' apps never write the user's settings.
     session_kept: Option<crate::settings::Session>,
     /// When the window was last compared with the session kept.
@@ -680,16 +680,16 @@ impl DropTracks {
     }
 }
 
-impl std::fmt::Debug for BananaApp {
+impl std::fmt::Debug for ConsLabApp {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("BananaApp")
+        f.debug_struct("ConsLabApp")
             .field("cursor", &self.cursor)
             .finish()
     }
 }
 
-impl BananaApp {
-    pub fn new(ctx: egui::Context) -> BananaApp {
+impl ConsLabApp {
+    pub fn new(ctx: egui::Context) -> ConsLabApp {
         // The keys are the keyboard map's alone. Left to itself egui closes
         // the window on Ctrl+Q (with Shift and Alt too) and zooms the
         // interface on Ctrl+Plus, Ctrl+Minus and Ctrl+0 whenever no one
@@ -702,7 +702,7 @@ impl BananaApp {
         let repaint_ctx = ctx.clone();
         let engine = Engine::new(Arc::new(move || repaint_ctx.request_repaint()));
         let project = Project::default();
-        let mut app = BananaApp {
+        let mut app = ConsLabApp {
             history: History::new(project.clone()),
             engine,
             cursor: Tick::ZERO,
@@ -3517,7 +3517,7 @@ impl BananaApp {
         true
     }
 
-    /// For the screen captures: as [`BananaApp::vst_chooser_for_review`],
+    /// For the screen captures: as [`ConsLabApp::vst_chooser_for_review`],
     /// with the first effect of the VST 3 module at `bundle` already on the
     /// event (its gain at a quarter: ConsLab's test plug-ins), its page in
     /// the FX window. Whether it could.
@@ -3734,7 +3734,7 @@ impl BananaApp {
     }
 
     /// The Color Grading panel for review with item `item` of group
-    /// `section` alone (as [`BananaApp::color_grading_for_review`]), its
+    /// `section` alone (as [`ConsLabApp::color_grading_for_review`]), its
     /// group open in the navigation.
     pub fn color_grading_item_for_review(&mut self, section: usize, item: usize) -> bool {
         if !self.color_grading_for_review(section.min(4)) {
@@ -3763,7 +3763,7 @@ impl BananaApp {
     }
 
     /// The Mixing Console for review in the Audio Mixing layout:
-    /// [`BananaApp::busses_for_review`]'s busses and chain, the control
+    /// [`ConsLabApp::busses_for_review`]'s busses and chain, the control
     /// regions labelled (the VU meters shown, held still; the peak meters
     /// beside the faders, fed levels). Whether there was an audio track.
     /// An input bus in the Mixing Console: "Guitar", on the default input's
@@ -5015,12 +5015,12 @@ impl BananaApp {
                 let galley = painter.layout_no_wrap(
                     label,
                     egui::FontId::proportional(13.0),
-                    theme::banana(),
+                    theme::accent(),
                 );
                 let at = pos + egui::vec2(16.0, 10.0);
                 let rect = egui::Rect::from_min_size(at, galley.size()).expand(4.0);
                 painter.rect_filled(rect, 3.0, theme::panel_dark());
-                painter.galley(at, galley, theme::banana());
+                painter.galley(at, galley, theme::accent());
             }
             if ctx.input(|i| i.pointer.any_released()) {
                 self.media_drag = None;
@@ -5057,7 +5057,7 @@ impl BananaApp {
     }
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// The dialogs that take input now: the render's window and its
     /// question while it is up (none: every window takes it).
     fn modal_dialogs(&self) -> Vec<egui::Id> {
@@ -5172,7 +5172,7 @@ fn media_stamps(p: &Project) -> Vec<(String, Option<std::time::SystemTime>, u64)
         .collect()
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// What the system asked (macOS: Quit — the menu's, the Dock's, logging
     /// out — and files Finder opens): Quit as File › Exit, after the
     /// question about unsaved changes; a project as File › Open, media
@@ -5195,7 +5195,7 @@ impl BananaApp {
     }
 }
 
-impl eframe::App for BananaApp {
+impl eframe::App for ConsLabApp {
     /// macOS: a Control-click is a right click, ConsLab's Ctrl the Command
     /// key (`keymap::mac_control_click`).
     fn raw_input_hook(&mut self, _ctx: &egui::Context, raw_input: &mut egui::RawInput) {
@@ -5355,7 +5355,7 @@ mod open_tests {
         let dir = std::env::temp_dir().join(format!("bananav-mended-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("a folder");
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.load_demo();
         let mut p = app.project().clone();
         let c = p
@@ -5369,7 +5369,7 @@ mod open_tests {
         assert!(p.check_invariants().is_err(), "damaged");
         let path = dir.join("Damaged.bvproj");
         std::fs::write(&path, p.to_json()).expect("written");
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.open_path(path.clone());
         assert_eq!(app.project_path.as_deref(), Some(path.as_path()), "opened");
         assert!(app.project().check_invariants().is_ok());

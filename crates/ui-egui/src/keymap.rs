@@ -17,7 +17,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::app::actions::LayoutPreset;
 use crate::app::more_actions::Script;
-use crate::app::{BananaApp, Tool};
+use crate::app::{ConsLabApp, Tool};
 use crate::commands::Cmd;
 use crate::dock::Tab;
 use crate::egui::{self, Key, Modifiers};
@@ -2477,7 +2477,7 @@ fn extending(keymap: &Keymap, b: &Binding, focus: Context) -> Option<usize> {
     moves_cursor(registry()[idx].action).then_some(idx)
 }
 
-pub fn dispatch(app: &mut BananaApp, ctx: &egui::Context) {
+pub fn dispatch(app: &mut ConsLabApp, ctx: &egui::Context) {
     // Each command found, and whether the time selection follows it.
     let mut hits: Vec<(usize, bool)> = Vec::new();
     let keymap = &app.keymap;
@@ -3073,21 +3073,21 @@ mod tests {
     #[test]
     fn ctrl_c_and_ctrl_v_copy_and_paste_the_timelines_events() {
         crate::i18n::set_language(crate::i18n::Language::English);
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.load_demo();
         let mut h = egui_kittest::Harness::builder()
             .with_size(egui::vec2(1280.0, 800.0))
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     crate::apply_theme(ui.ctx());
                     app.frame(ui);
                 },
                 app,
             );
         h.run_steps(3);
-        let events = |h: &egui_kittest::Harness<'_, BananaApp>| h.state().project().clips().count();
+        let events = |h: &egui_kittest::Harness<'_, ConsLabApp>| h.state().project().clips().count();
         let before = events(&h);
-        let press = |h: &mut egui_kittest::Harness<'_, BananaApp>, e: egui::Event| {
+        let press = |h: &mut egui_kittest::Harness<'_, ConsLabApp>, e: egui::Event| {
             let events = &mut h.input_mut().events;
             events.push(egui::Event::ModifiersChanged(Modifiers::COMMAND));
             events.push(e);

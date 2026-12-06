@@ -1,4 +1,4 @@
-//! Timecode through BananaV's OpenFX host, as any host runs it: described
+//! Timecode through ConsLab's OpenFX host, as any host runs it: described
 //! as VEGAS's (its formats, alignments, sizes and presets) and the time
 //! written over the picture where its alignment says.
 
@@ -22,7 +22,7 @@ fn plugin() -> &'static Arc<Plugin> {
                 bv_effects::get_plugin,
                 None,
             );
-            let (plugins, failures) = bin.plugins().expect("BananaV's effects load");
+            let (plugins, failures) = bin.plugins().expect("ConsLab's effects load");
             assert!(failures.is_empty(), "{failures:?}");
             plugins
         })
@@ -196,7 +196,7 @@ fn the_time_is_written_in_the_lower_right_on_black() {
 
 #[test]
 fn other_hosts_time_is_their_projects() {
-    // Without BananaV's timeline time, the effect's own time is the
+    // Without ConsLab's timeline time, the effect's own time is the
     // project's (frames at its rate): the same picture.
     let inst = instance(&[]);
     let ours = render(&inst, 183.0, Some(183.0 / NTSC));

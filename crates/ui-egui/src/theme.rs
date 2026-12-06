@@ -1,5 +1,5 @@
 //! ConsLab's look: the colors of each interface type of Options ›
-//! Preferences › Display (Dark, Medium, Light, White), banana yellow as the
+//! Preferences › Display (Dark, Medium, Light, White), accent yellow as the
 //! accent, and the egui style made from them. The colors are read through
 //! functions (`theme::panel()`), so a change of interface type shows at
 //! once.
@@ -54,8 +54,8 @@ impl Interface {
 pub struct Palette {
     /// Dark text on light panels.
     pub light: bool,
-    pub banana: Color32,
-    pub banana_dim: Color32,
+    pub accent: Color32,
+    pub accent_dim: Color32,
     pub bg: Color32,
     pub panel: Color32,
     pub panel_dark: Color32,
@@ -119,8 +119,8 @@ const fn rgb(c: u32) -> Color32 {
 /// between them #141414, the timeline #1E1E1E).
 const DARK: Palette = Palette {
     light: false,
-    banana: rgb(0xF7C948),
-    banana_dim: rgb(0x8A7022),
+    accent: rgb(0xF7C948),
+    accent_dim: rgb(0x8A7022),
     bg: rgb(0x1E1E1E),
     panel: rgb(0x282828),
     panel_dark: rgb(0x141414),
@@ -160,8 +160,8 @@ const DARK: Palette = Palette {
 
 const MEDIUM: Palette = Palette {
     light: false,
-    banana: rgb(0xF7C948),
-    banana_dim: rgb(0x9A7D26),
+    accent: rgb(0xF7C948),
+    accent_dim: rgb(0x9A7D26),
     bg: rgb(0x3E3E3E),
     panel: rgb(0x4B4B4B),
     panel_dark: rgb(0x363636),
@@ -201,8 +201,8 @@ const MEDIUM: Palette = Palette {
 
 const LIGHT: Palette = Palette {
     light: true,
-    banana: rgb(0x5A3F00),
-    banana_dim: rgb(0xD8B23E),
+    accent: rgb(0x5A3F00),
+    accent_dim: rgb(0xD8B23E),
     bg: rgb(0x8F8F8F),
     panel: rgb(0xA0A0A0),
     panel_dark: rgb(0x888888),
@@ -242,8 +242,8 @@ const LIGHT: Palette = Palette {
 
 const WHITE: Palette = Palette {
     light: true,
-    banana: rgb(0x5A3F00),
-    banana_dim: rgb(0xE6C458),
+    accent: rgb(0x5A3F00),
+    accent_dim: rgb(0xE6C458),
     bg: rgb(0xBFBFBF),
     panel: rgb(0xD0D0D0),
     panel_dark: rgb(0xB8B8B8),
@@ -288,7 +288,7 @@ static BUTTON_HIGHLIGHT: AtomicU32 = AtomicU32::new(u32::from_be_bytes(DEFAULT_H
 /// Options › Preferences › Display › "Icon color strength" (0–100 %).
 static ICON_STRENGTH: AtomicU8 = AtomicU8::new(100);
 
-/// ConsLab's highlight of active toolbar buttons: dim banana.
+/// ConsLab's highlight of active toolbar buttons: dim accent.
 pub const DEFAULT_HIGHLIGHT: [u8; 4] = [0x6C, 0x5A, 0x24, 0xFF];
 
 pub fn set_interface(kind: Interface) {
@@ -408,11 +408,11 @@ fn brightened(p: &Palette, percent: i8) -> Palette {
     }
 }
 
-pub fn banana() -> Color32 {
-    palette().banana
+pub fn accent() -> Color32 {
+    palette().accent
 }
-pub fn banana_dim() -> Color32 {
-    palette().banana_dim
+pub fn accent_dim() -> Color32 {
+    palette().accent_dim
 }
 pub fn bg() -> Color32 {
     palette().bg
@@ -560,9 +560,9 @@ pub fn apply_kind(ctx: &egui::Context, kind: Interface) {
         v.faint_bg_color = p.bg;
         v.code_bg_color = p.panel_dark;
         v.error_fg_color = p.error;
-        v.selection.bg_fill = p.banana_dim;
-        v.selection.stroke = Stroke::new(1.0, p.banana);
-        v.hyperlink_color = p.banana;
+        v.selection.bg_fill = p.accent_dim;
+        v.selection.stroke = Stroke::new(1.0, p.accent);
+        v.hyperlink_color = p.accent;
         let w = &mut v.widgets;
         w.noninteractive.fg_stroke = Stroke::new(1.0, p.text);
         w.noninteractive.bg_stroke = Stroke::new(1.0, p.separator);
@@ -573,10 +573,10 @@ pub fn apply_kind(ctx: &egui::Context, kind: Interface) {
         w.inactive.fg_stroke = Stroke::new(1.0, p.widget_text);
         w.hovered.weak_bg_fill = p.widget_hover;
         w.hovered.bg_fill = p.widget_hover;
-        w.hovered.bg_stroke = Stroke::new(1.0, p.banana_dim);
+        w.hovered.bg_stroke = Stroke::new(1.0, p.accent_dim);
         w.hovered.fg_stroke = Stroke::new(1.5, p.text_strong);
-        w.active.bg_fill = p.banana_dim;
-        w.active.weak_bg_fill = p.banana_dim;
+        w.active.bg_fill = p.accent_dim;
+        w.active.weak_bg_fill = p.accent_dim;
         w.active.fg_stroke = Stroke::new(2.0, p.text_strong);
         w.open.weak_bg_fill = p.widget_open;
         w.open.bg_fill = p.panel;
@@ -637,7 +637,7 @@ mod tests {
                 ("text on the dark panels", p.text, p.panel_dark, 4.5),
                 ("dim text on panels", p.text_dim, p.panel, 3.0),
                 ("button text", p.widget_text, p.widget, 4.5),
-                ("accent text", p.banana, p.panel, 3.0),
+                ("accent text", p.accent, p.panel, 3.0),
                 ("the cursor on the tracks", p.cursor, p.track_video, 3.0),
             ] {
                 let c = contrast(fg, bg);
@@ -677,7 +677,7 @@ mod tests {
         assert!(luma(darker.panel) < luma(base.panel));
         assert!(luma(lighter.track_video) > luma(base.track_video));
         assert_eq!(lighter.text, base.text);
-        assert_eq!(darker.banana, base.banana);
+        assert_eq!(darker.accent, base.accent);
         assert_eq!(darker.loop_handle, base.loop_handle);
         // The same palette each time (made once), within the range.
         assert!(std::ptr::eq(lighter, shown(Interface::Dark, 40)));

@@ -21,7 +21,7 @@ use bv_core::{FrameRate, SampleRate, Tick, VideoFrame};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Error {
-    /// This system has no media framework BananaV uses.
+    /// This system has no media framework ConsLab uses.
     Unavailable,
     /// Windows failed to open or decode.
     Windows(String),

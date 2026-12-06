@@ -10,7 +10,7 @@
 use bv_core::FrameRate;
 use bv_timeline::{ClipId, ResampleMode, TrackKind};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, RichText, Stroke, Ui, vec2};
 use crate::i18n::tr;
 use crate::media_properties::MediaPropertiesDialog;
@@ -81,7 +81,7 @@ pub struct EventPropertiesDialog {
 
 impl EventPropertiesDialog {
     /// The window for event `clip`, when the project has it.
-    pub fn new(app: &BananaApp, clip: ClipId) -> Option<EventPropertiesDialog> {
+    pub fn new(app: &ConsLabApp, clip: ClipId) -> Option<EventPropertiesDialog> {
         let p = app.project();
         let c = p.clip(clip)?;
         let video = p.clip_track(clip)?.kind == TrackKind::Video;
@@ -128,7 +128,7 @@ impl EventPropertiesDialog {
     }
 
     /// Draws the window; `false` once it is closed.
-    pub fn show(&mut self, ctx: &egui::Context, app: &mut BananaApp) -> bool {
+    pub fn show(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) -> bool {
         let Some(m) = app
             .project()
             .clip(self.clip)
@@ -214,7 +214,7 @@ impl EventPropertiesDialog {
     /// The Video Event tab, as VEGAS's: the take's name, the switches, then
     /// the playback rate (Conform to Project Frame Rate beside it) and the
     /// undersample rate (the frame rate it gives beside it).
-    fn video_tab(&mut self, ui: &mut Ui, m: &bv_timeline::MediaInfo, app: &BananaApp) {
+    fn video_tab(&mut self, ui: &mut Ui, m: &bv_timeline::MediaInfo, app: &ConsLabApp) {
         let s = &mut self.now;
         take_row(ui, &mut s.take_name);
         group(ui, tr("Switches"));
@@ -306,7 +306,7 @@ impl EventPropertiesDialog {
 
     /// The changes, as one step of the undo history; `false` while the
     /// Media tab's timecode cannot be read.
-    fn apply(&mut self, app: &mut BananaApp, m: &bv_timeline::MediaInfo) -> bool {
+    fn apply(&mut self, app: &mut ConsLabApp, m: &bv_timeline::MediaInfo) -> bool {
         let id = self.clip;
         let (was, now) = (self.was.clone(), self.now.clone());
         let video = self.video;
@@ -488,7 +488,7 @@ fn line(ui: &mut Ui) {
     ui.add_space(1.0);
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// The picked event's Properties open on its tab `page` ("event",
     /// "media" or "general"): whether there is one (screen tests).
     pub fn event_properties_for_review(&mut self, page: &str) -> bool {
@@ -516,7 +516,7 @@ mod tests {
     /// a take named; Maintain aspect ratio off stretches the media.
     #[test]
     fn ok_applies_the_video_event_tab_in_one_step() {
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.load_demo();
         let id = app.primary_clip().expect("an event");
         let mut d = EventPropertiesDialog::new(&app, id).expect("a dialog");
@@ -554,7 +554,7 @@ mod tests {
     /// An audio event's tab: its switches, the method and the pitch.
     #[test]
     fn ok_applies_the_audio_event_tab() {
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.load_demo();
         let id = app
             .project()

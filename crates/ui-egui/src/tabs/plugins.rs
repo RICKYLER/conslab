@@ -6,16 +6,16 @@
 use crate::i18n::tr;
 use bv_timeline::{Effect, EffectKind, TrackKind, Transition};
 
-use crate::app::{BananaApp, MediaDrag};
+use crate::app::{ConsLabApp, MediaDrag};
 use crate::egui::{self, RichText, Sense};
 use crate::fx_window::categories;
 use crate::theme;
 
-fn add_to_selection(app: &mut BananaApp, kind: EffectKind) {
+fn add_to_selection(app: &mut ConsLabApp, kind: EffectKind) {
     add_effect_to_selection(app, Effect::new(kind));
 }
 
-fn add_effect_to_selection(app: &mut BananaApp, effect: Effect) {
+fn add_effect_to_selection(app: &mut ConsLabApp, effect: Effect) {
     let name = crate::ofx::fx_name(&effect);
     let audio = effect.kind.is_audio();
     add_chain_to_selection(app, vec![effect], audio, &name);
@@ -23,7 +23,7 @@ fn add_effect_to_selection(app: &mut BananaApp, effect: Effect) {
 
 /// Adds `chain` (an effect, or a filter package's) to the selected events
 /// of its kind.
-fn add_chain_to_selection(app: &mut BananaApp, chain: Vec<Effect>, audio: bool, name: &str) {
+fn add_chain_to_selection(app: &mut ConsLabApp, chain: Vec<Effect>, audio: bool, name: &str) {
     let want = if audio {
         TrackKind::Audio
     } else {
@@ -70,7 +70,7 @@ enum OfxKind {
 }
 
 /// The OFX plug-ins found, by group; the scan and its folders.
-fn ofx_section(ui: &mut egui::Ui, app: &mut BananaApp) {
+fn ofx_section(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     match app.ofx.scan_state() {
         crate::ofx::ScanState::Scanning { done, total } => {
             ui.label(trf!("Looking for plug-ins: {} of {}…", done, total));
@@ -227,7 +227,7 @@ fn ofx_section(ui: &mut egui::Ui, app: &mut BananaApp) {
 /// The filter packages, the video ones then the audio ones: double-click
 /// adds one's chain to the selected events of its kind, a video one drags
 /// onto an event.
-fn packages_section(ui: &mut egui::Ui, app: &mut BananaApp) {
+fn packages_section(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     let mut any = false;
     for audio in [false, true] {
         for p in app.fx_packages.list(audio) {
@@ -252,7 +252,7 @@ fn packages_section(ui: &mut egui::Ui, app: &mut BananaApp) {
     }
 }
 
-fn effect_row(ui: &mut egui::Ui, app: &mut BananaApp, kind: EffectKind) {
+fn effect_row(ui: &mut egui::Ui, app: &mut ConsLabApp, kind: EffectKind) {
     let r = ui
         .add(egui::Label::new(format!("fx  {}", tr(kind.name()))).sense(Sense::click_and_drag()))
         .on_hover_text(tr("Double-click: add to the selected events"));
@@ -264,7 +264,7 @@ fn effect_row(ui: &mut egui::Ui, app: &mut BananaApp, kind: EffectKind) {
     }
 }
 
-pub fn ui(ui: &mut egui::Ui, app: &mut BananaApp) {
+pub fn ui(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     egui::ScrollArea::vertical()
         .auto_shrink([false, false])
         .show(ui, |ui| {

@@ -1,4 +1,4 @@
-//! Nested projects (VEGAS's "Nesting projects"): a BananaV project file
+//! Nested projects (VEGAS's "Nesting projects"): a ConsLab project file
 //! brought into another project as media. What it is — its length, picture
 //! size, sound, markers and regions — is read from the file here; its
 //! pictures and its sound come from readers a layer above draws and mixes
@@ -14,10 +14,10 @@ use bv_timeline::{
 
 use crate::{AudioReader, MediaError, Result, VideoReader};
 
-/// The extension of BananaV's project files.
+/// The extension of ConsLab's project files.
 pub const PROJECT_EXTENSION: &str = "bvproj";
 
-/// Whether `path` is a BananaV project file (by its extension).
+/// Whether `path` is a ConsLab project file (by its extension).
 pub fn is_project(path: &str) -> bool {
     Path::new(path)
         .extension()

@@ -8,7 +8,7 @@ use bv_timeline::EnvelopeKind;
 use serde::{Deserialize, Serialize};
 
 use crate::app::more_actions::Script;
-use crate::app::{BananaApp, Tool};
+use crate::app::{ConsLabApp, Tool};
 use crate::commands::Cmd;
 use crate::dock::Tab;
 use crate::i18n::tr;
@@ -649,7 +649,7 @@ impl TbButton {
         !matches!(self.does(), Does::Soon)
     }
 
-    pub fn enabled(self, app: &BananaApp) -> bool {
+    pub fn enabled(self, app: &ConsLabApp) -> bool {
         match self.does() {
             Does::Cmd(c) => c.enabled(app),
             Does::Extra(Extra::DetectScenes) => app.primary_clip().is_some(),
@@ -659,7 +659,7 @@ impl TbButton {
     }
 
     /// `Some(on)` for buttons that stay pressed while their option is on.
-    pub fn checked(self, app: &BananaApp) -> Option<bool> {
+    pub fn checked(self, app: &ConsLabApp) -> Option<bool> {
         match (self, self.does()) {
             (B::Play, _) => Some(app.is_playing()),
             (B::LoopPlayback, _) => Some(app.loop_enabled),
@@ -668,7 +668,7 @@ impl TbButton {
         }
     }
 
-    pub fn run(self, app: &mut BananaApp) {
+    pub fn run(self, app: &mut ConsLabApp) {
         match self.does() {
             Does::Cmd(c) => {
                 if c.enabled(app) {
@@ -693,7 +693,7 @@ impl TbButton {
     }
 
     /// Tooltip: the name and the keys that run it ("Play (Space)").
-    pub fn tooltip(self, app: &BananaApp) -> String {
+    pub fn tooltip(self, app: &ConsLabApp) -> String {
         if !self.available() {
             return format!("{} — {}", self.label(), tr("Coming soon to ConsLab"));
         }
@@ -735,7 +735,7 @@ impl TbButton {
 }
 
 /// The toolbar in use: the user's list, or VEGAS's default.
-pub fn current(app: &BananaApp, kind: ToolbarKind) -> Vec<TbButton> {
+pub fn current(app: &ConsLabApp, kind: ToolbarKind) -> Vec<TbButton> {
     let saved = match kind {
         ToolbarKind::Main => &app.settings.main_toolbar,
         ToolbarKind::Timeline => &app.settings.timeline_toolbar,
@@ -746,7 +746,7 @@ pub fn current(app: &BananaApp, kind: ToolbarKind) -> Vec<TbButton> {
 }
 
 /// Saves a toolbar's buttons (`None` when they are the default ones).
-pub fn set_current(app: &mut BananaApp, kind: ToolbarKind, buttons: Vec<TbButton>) {
+pub fn set_current(app: &mut ConsLabApp, kind: ToolbarKind, buttons: Vec<TbButton>) {
     let value = (buttons != kind.default_buttons()).then_some(buttons);
     match kind {
         ToolbarKind::Main => app.settings.main_toolbar = value,
@@ -756,7 +756,7 @@ pub fn set_current(app: &mut BananaApp, kind: ToolbarKind, buttons: Vec<TbButton
 }
 
 /// Draws a toolbar's buttons and runs the one clicked.
-pub fn paint(ui: &mut crate::egui::Ui, app: &mut BananaApp, kind: ToolbarKind) {
+pub fn paint(ui: &mut crate::egui::Ui, app: &mut ConsLabApp, kind: ToolbarKind) {
     for b in current(app, kind) {
         let Some(icon) = b.icon() else {
             crate::widgets::toolbar_separator(ui);
@@ -780,7 +780,7 @@ pub fn paint(ui: &mut crate::egui::Ui, app: &mut BananaApp, kind: ToolbarKind) {
 /// The Normal Edit Tool's button, as VEGAS's: it stands for the editing
 /// mode last used — Normal, Shuffle, Slip, Slide, Time Stretch/Compress or
 /// Split Trim, its icon showing it — and the ▾ beside it picks one.
-fn edit_tool_button(ui: &mut crate::egui::Ui, app: &mut BananaApp) {
+fn edit_tool_button(ui: &mut crate::egui::Ui, app: &mut ConsLabApp) {
     if Tool::EDIT_MODES.contains(&app.tool) {
         app.edit_mode = app.tool;
     }
@@ -839,7 +839,7 @@ fn tool_item(ui: &mut crate::egui::Ui, t: Tool, picked: bool) -> bool {
 /// The ▾ beside the Auto Ripple button, as VEGAS's: its menu picks what a
 /// ripple moves (Options › Ripple's three), before Auto Ripple goes on
 /// too.
-fn ripple_menu(ui: &mut crate::egui::Ui, app: &mut BananaApp) {
+fn ripple_menu(ui: &mut crate::egui::Ui, app: &mut ConsLabApp) {
     use bv_timeline::RippleScope;
     let arrow = crate::widgets::menu_arrow(ui, tr("Ripple"));
     crate::egui::Popup::menu(&arrow).show(|ui| {
@@ -877,7 +877,7 @@ mod tests {
     fn the_timeline_toolbar_switches_the_view_and_opens_docked_windows() {
         use egui_kittest::kittest::Queryable;
         crate::i18n::set_language(crate::i18n::Language::English);
-        let mut app = BananaApp::new(crate::egui::Context::default());
+        let mut app = ConsLabApp::new(crate::egui::Context::default());
         app.welcome_for_review("closed");
         app.load_demo();
         // Only these two, and none on the main toolbar: found by their tips.
@@ -889,7 +889,7 @@ mod tests {
             .with_size(crate::egui::vec2(1600.0, 960.0))
             .with_step_dt(1.0 / 60.0)
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     crate::apply_theme(ui.ctx());
                     app.frame(ui);
                 },
@@ -926,7 +926,7 @@ mod tests {
         use bv_timeline::RippleScope;
         use egui_kittest::kittest::{NodeT, Queryable};
         crate::i18n::set_language(crate::i18n::Language::English);
-        let mut app = BananaApp::new(crate::egui::Context::default());
+        let mut app = ConsLabApp::new(crate::egui::Context::default());
         app.welcome_for_review("closed");
         app.load_demo();
         app.settings.main_toolbar = Some(Vec::new());
@@ -937,7 +937,7 @@ mod tests {
             .with_size(crate::egui::vec2(1600.0, 960.0))
             .with_step_dt(1.0 / 60.0)
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     crate::apply_theme(ui.ctx());
                     app.frame(ui);
                 },
@@ -995,7 +995,7 @@ mod tests {
     fn the_edit_tool_arrow_picks_the_editing_mode() {
         use egui_kittest::kittest::{NodeT, Queryable};
         crate::i18n::set_language(crate::i18n::Language::English);
-        let mut app = BananaApp::new(crate::egui::Context::default());
+        let mut app = ConsLabApp::new(crate::egui::Context::default());
         app.welcome_for_review("closed");
         app.load_demo();
         app.settings.main_toolbar = Some(Vec::new());
@@ -1004,7 +1004,7 @@ mod tests {
             .with_size(crate::egui::vec2(1600.0, 960.0))
             .with_step_dt(1.0 / 60.0)
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     crate::apply_theme(ui.ctx());
                     app.frame(ui);
                 },

@@ -1,6 +1,6 @@
 //! The Windows Imaging Component (WIC). Encoders: HEIF/HEIC (with the
 //! HEIF and HEVC extensions of Windows) and JPEG XR (Windows Media Photo,
-//! built in). Decoders, for the formats BananaV does not read itself: WebP,
+//! built in). Decoders, for the formats ConsLab does not read itself: WebP,
 //! HEIF/HEIC, AVIF, JPEG XR, camera RAW and DNG (with Windows' extensions),
 //! icons. Outside Windows nothing can be read or written.
 

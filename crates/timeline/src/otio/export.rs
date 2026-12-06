@@ -25,7 +25,7 @@ pub fn export(p: &Project, name: &str) -> String {
 /// `media/clip.mov`; for an image sequence, its first picture's: the
 /// others are beside it), or `None` for a file left out (a bundle's media
 /// not found: a `MissingReference`, as OpenTimelineIO's bundles have
-/// them, BananaV's metadata keeping where it was).
+/// them, ConsLab's metadata keeping where it was).
 pub fn export_with(p: &Project, name: &str, url: &dyn Fn(&str) -> Option<String>) -> String {
     let writer = Writer {
         p,
@@ -105,7 +105,7 @@ fn kind_name(kind: TrackKind) -> &'static str {
     }
 }
 
-/// An effect as an `Effect.1`, BananaV's whole effect in its metadata.
+/// An effect as an `Effect.1`, ConsLab's whole effect in its metadata.
 fn effect(e: &Effect) -> Value {
     json!({
         "OTIO_SCHEMA": "Effect.1",
@@ -225,7 +225,7 @@ impl Writer<'_> {
         markers.chain(regions).collect()
     }
 
-    /// A `Marker.2`: orange for a marker, green for a region, as BananaV
+    /// A `Marker.2`: orange for a marker, green for a region, as ConsLab
     /// draws them.
     fn marker(&self, name: &str, at: Tick, length: Tick) -> Value {
         json!({
@@ -239,7 +239,7 @@ impl Writer<'_> {
     }
 
     /// Lane `lane` of track `t`: the track itself with its settings (in
-    /// BananaV's metadata), or one over it with the events that did not
+    /// ConsLab's metadata), or one over it with the events that did not
     /// fit below.
     fn track(&self, t: &Track, lane: usize, clips: &[&Clip]) -> Value {
         let mut ours = json!({"key": t.id.0, "lane": lane});
@@ -339,7 +339,7 @@ impl Writer<'_> {
 
     /// A transition `in_offset` before its cut and `out_offset` after it:
     /// how `entering` enters (`None`: a fade-out). A dissolve is SMPTE's;
-    /// BananaV's others are custom ones, named.
+    /// ConsLab's others are custom ones, named.
     fn transition(
         &self,
         kind: TrackKind,
@@ -424,7 +424,7 @@ impl Writer<'_> {
     }
 
     /// A media as a reference: a file's address, an image sequence's
-    /// pictures, a generator; BananaV's whole media in its metadata.
+    /// pictures, a generator; ConsLab's whole media in its metadata.
     fn reference(&self, m: Option<&MediaInfo>) -> Value {
         let missing = |name: &str, metadata: Value| {
             json!({

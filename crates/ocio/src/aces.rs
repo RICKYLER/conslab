@@ -7,7 +7,7 @@
 //! Copyright © 2015 Academy of Motion Picture Arts and Sciences
 //! (A.M.P.A.S.). Portions contributed by others as indicated. All rights
 //! reserved. Used under the ACES license (`licenses/ACES.md`), whose
-//! conditions and Disclaimer of Warranty go with BananaV.
+//! conditions and Disclaimer of Warranty go with ConsLab.
 //!
 //! OpenColorIO splits an output transform at the display connection
 //! space: ACES2065-1 → CIE XYZ (D65) display-linear (1 = the display's

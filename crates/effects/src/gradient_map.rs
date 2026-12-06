@@ -17,7 +17,7 @@
 //! below the bar goes (two always stay) —, Amount and Mode. The stops are
 //! kept as text in a hidden parameter, "place red green blue alpha" each,
 //! parted by semicolons. VEGAS's gradient when the effect is added has
-//! three stops whose colors await a picture of its panel: BananaV's start
+//! three stops whose colors await a picture of its panel: ConsLab's start
 //! black, gray and white.
 #![allow(unsafe_code)]
 
@@ -644,7 +644,7 @@ fn draw_editor(d: &Draw, bar: &Bar, stops: &[Stop], picked: usize, state: &Edito
     d.width(1.0);
 }
 
-/// The factory presets: BananaV's (VEGAS's has none).
+/// The factory presets: ConsLab's (VEGAS's has none).
 pub(crate) fn presets() -> Vec<Preset> {
     let stops = |three: [[f64; 3]; 3]| {
         let stops: Vec<Stop> = three

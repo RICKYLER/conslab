@@ -37,7 +37,7 @@ pub(super) fn stream_info(input: &Input, index: usize) -> AudioInfo {
 /// Who decodes the stream.
 enum Output {
     Ffmpeg(Codec),
-    /// Packets for a decoder of BananaV's own (AC-3).
+    /// Packets for a decoder of ConsLab's own (AC-3).
     Packets(Box<dyn PacketDecoder>),
 }
 
@@ -103,7 +103,7 @@ impl AudioDecoder {
     }
 
     /// Reads the packets of the file's audio stream `index` and decodes them
-    /// with `decoder` (BananaV's own: the same sound on every system).
+    /// with `decoder` (ConsLab's own: the same sound on every system).
     pub fn open_with(
         path: &str,
         index: usize,

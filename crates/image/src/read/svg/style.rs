@@ -299,7 +299,7 @@ pub(super) fn declarations(s: &str) -> Vec<(String, String)> {
         .collect()
 }
 
-/// A selector BananaV matches: an element's type (or none, `*`), its
+/// A selector ConsLab matches: an element's type (or none, `*`), its
 /// classes and its id, all of them together.
 #[derive(Clone, Debug, PartialEq)]
 struct Selector {

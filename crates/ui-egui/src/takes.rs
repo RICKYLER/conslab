@@ -9,7 +9,7 @@
 use bv_core::Tick;
 use bv_timeline::{ClipId, MediaId};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui;
 use crate::i18n::tr;
 
@@ -29,7 +29,7 @@ pub(crate) struct TakeRename {
     focus: bool,
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// The selected events that have more than one take.
     fn events_with_takes(&self) -> Vec<ClipId> {
         self.selected()
@@ -161,7 +161,7 @@ impl BananaApp {
 }
 
 /// The names of event `clip`'s takes, and which one is active.
-pub(crate) fn take_names(app: &BananaApp, clip: ClipId) -> (Vec<String>, usize) {
+pub(crate) fn take_names(app: &ConsLabApp, clip: ClipId) -> (Vec<String>, usize) {
     let p = app.project();
     let Some(c) = p.clip(clip) else {
         return (Vec::new(), 0);
@@ -177,7 +177,7 @@ pub(crate) fn take_names(app: &BananaApp, clip: ClipId) -> (Vec<String>, usize) 
 
 impl TakeChooser {
     /// Shows the dialog; whether it stays open.
-    fn show(&mut self, ctx: &egui::Context, app: &mut BananaApp) -> bool {
+    fn show(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) -> bool {
         let p = app.project();
         let Some(clip) = p.clip(self.clip) else {
             return false;
@@ -302,7 +302,7 @@ impl TakeChooser {
 
 impl TakeRename {
     /// Shows the dialog; whether it stays open.
-    fn show(&mut self, ctx: &egui::Context, app: &mut BananaApp) -> bool {
+    fn show(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) -> bool {
         if app.project().clip(self.clip).is_none() {
             return false;
         }

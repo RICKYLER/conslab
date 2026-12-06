@@ -68,7 +68,7 @@ pub fn stamps<R: Read + Seek>(f: &mut R) -> Stamps {
 }
 
 /// The project a file was rendered from, when its renderer kept the path
-/// (BananaV's `bvpr` box in the movie's user data: Render's "Save project
+/// (ConsLab's `bvpr` box in the movie's user data: Render's "Save project
 /// as path reference in rendered file").
 pub fn project_reference<R: Read + Seek>(f: &mut R) -> Option<String> {
     let moov = moov(f)?;

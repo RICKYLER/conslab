@@ -17,7 +17,7 @@ use bv_engine::{
 use bv_timeline::TrackKind;
 use serde::{Deserialize, Serialize};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, Color32, RichText, vec2};
 use crate::i18n::{tr, trc};
 use crate::icons::Icon;
@@ -84,7 +84,7 @@ impl std::fmt::Debug for ScreenCaptureWindow {
     }
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// File › Screen Capture.
     pub(crate) fn open_screen_capture(&mut self) {
         let w = &mut self.screen_capture;
@@ -194,7 +194,7 @@ fn clock(d: std::time::Duration) -> String {
     format!("{:02}:{:02}:{:02}:{:02}", s / 3600, s / 60 % 60, s % 60, f)
 }
 
-fn window_ui(ui: &mut egui::Ui, app: &mut BananaApp) {
+fn window_ui(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     let recording = app
         .screen_capture
         .capture
@@ -272,7 +272,7 @@ fn window_ui(ui: &mut egui::Ui, app: &mut BananaApp) {
 }
 
 /// The sources' cards, two a row.
-fn cards(ui: &mut egui::Ui, app: &mut BananaApp, recording: bool) {
+fn cards(ui: &mut egui::Ui, app: &mut ConsLabApp, recording: bool) {
     let Some(capture) = app.screen_capture.capture.as_ref() else {
         return;
     };
@@ -317,7 +317,7 @@ fn cards(ui: &mut egui::Ui, app: &mut BananaApp, recording: bool) {
 #[allow(clippy::too_many_arguments)]
 fn card(
     ui: &mut egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     i: usize,
     s: &mut CaptureSource,
     live: &bv_engine::SourceLive,
@@ -487,7 +487,7 @@ fn combo<T: PartialEq + Copy>(
 
 /// The device settings under a card: a video source's Resolution,
 /// Framerate and Codec; a sound's Codec, Channels and Sample Rate.
-fn device_settings(ui: &mut egui::Ui, app: &mut BananaApp, s: &mut CaptureSource) -> bool {
+fn device_settings(ui: &mut egui::Ui, app: &mut ConsLabApp, s: &mut CaptureSource) -> bool {
     let mut changed = false;
     let w = (ui.available_width() - 24.0) / 3.0;
     let frame = egui::Frame::new()
@@ -552,7 +552,7 @@ fn device_settings(ui: &mut egui::Ui, app: &mut BananaApp, s: &mut CaptureSource
 
 /// The sizes a video source offers: a camera's formats; a display's or a
 /// window's own size and smaller ones of its shape.
-fn video_sizes(app: &mut BananaApp, s: &CaptureSource) -> Vec<(u32, u32)> {
+fn video_sizes(app: &mut ConsLabApp, s: &CaptureSource) -> Vec<(u32, u32)> {
     if let SourceKind::Camera { link } = &s.kind {
         let modes = camera_modes(app, link);
         let mut v: Vec<(u32, u32)> = modes.iter().map(|m| (m.width, m.height)).collect();
@@ -586,7 +586,7 @@ fn video_sizes(app: &mut BananaApp, s: &CaptureSource) -> Vec<(u32, u32)> {
 
 /// The frame rates a video source offers: a camera's at its size; 15 to
 /// 60 for the screen.
-fn video_rates(app: &mut BananaApp, s: &CaptureSource) -> Vec<bv_core::FrameRate> {
+fn video_rates(app: &mut ConsLabApp, s: &CaptureSource) -> Vec<bv_core::FrameRate> {
     if let SourceKind::Camera { link } = &s.kind {
         let mut v: Vec<bv_core::FrameRate> = camera_modes(app, link)
             .iter()
@@ -608,7 +608,7 @@ fn video_rates(app: &mut BananaApp, s: &CaptureSource) -> Vec<bv_core::FrameRate
     v
 }
 
-fn camera_modes(app: &mut BananaApp, link: &str) -> Vec<bv_engine::CameraMode> {
+fn camera_modes(app: &mut ConsLabApp, link: &str) -> Vec<bv_engine::CameraMode> {
     app.screen_capture
         .modes
         .entry(link.to_string())
@@ -617,7 +617,7 @@ fn camera_modes(app: &mut BananaApp, link: &str) -> Vec<bv_engine::CameraMode> {
 }
 
 /// The sources of a tab of the Add Capture Sources dialog.
-fn found_on(app: &BananaApp, tab: AddTab) -> Vec<CaptureSource> {
+fn found_on(app: &ConsLabApp, tab: AddTab) -> Vec<CaptureSource> {
     let d = &app.settings.capture.defaults;
     match tab {
         AddTab::Video => bv_engine::camera_sources(d),
@@ -627,7 +627,7 @@ fn found_on(app: &BananaApp, tab: AddTab) -> Vec<CaptureSource> {
     }
 }
 
-fn open_adding(app: &mut BananaApp, tab: AddTab) {
+fn open_adding(app: &mut ConsLabApp, tab: AddTab) {
     let found = found_on(app, tab);
     app.screen_capture.adding = Some(Adding {
         tab,
@@ -638,7 +638,7 @@ fn open_adding(app: &mut BananaApp, tab: AddTab) {
 
 /// Add Capture Sources: the tabs Video, Audio, Screen and Window, a tile
 /// for each source found (click to pick), Add.
-fn add_sources_dialog(ctx: &egui::Context, app: &mut BananaApp) {
+fn add_sources_dialog(ctx: &egui::Context, app: &mut ConsLabApp) {
     let Some(tab) = app.screen_capture.adding.as_ref().map(|a| a.tab) else {
         return;
     };
@@ -679,7 +679,7 @@ fn add_sources_dialog(ctx: &egui::Context, app: &mut BananaApp) {
                     ui.horizontal_wrapped(|ui| {
                         for (s, picked) in adding.found.iter().zip(adding.picked.iter_mut()) {
                             let fill = if *picked {
-                                theme::banana().gamma_multiply(0.5)
+                                theme::accent().gamma_multiply(0.5)
                             } else {
                                 theme::panel_dark()
                             };
@@ -736,7 +736,7 @@ fn fit(s: &str, n: usize) -> String {
     }
 }
 
-fn start(app: &mut BananaApp) {
+fn start(app: &mut ConsLabApp) {
     let folder = capture_folder(&app.settings.capture);
     let Some(c) = app.screen_capture.capture.as_mut() else {
         return;
@@ -747,7 +747,7 @@ fn start(app: &mut BananaApp) {
     }
 }
 
-fn stop_recording(app: &mut BananaApp) {
+fn stop_recording(app: &mut ConsLabApp) {
     let Some(c) = app.screen_capture.capture.as_mut() else {
         return;
     };
@@ -787,7 +787,7 @@ fn estimate(video: bool, d: &CaptureDefaults) -> String {
 
 /// The Screen Capture's Settings: Recording Folder (and its free space),
 /// the video and audio settings new sources start with, the version.
-fn settings_dialog(ctx: &egui::Context, app: &mut BananaApp) {
+fn settings_dialog(ctx: &egui::Context, app: &mut ConsLabApp) {
     if !app.screen_capture.settings {
         return;
     }
@@ -950,7 +950,7 @@ mod tests {
         w.write_planar(&[vec![0.0; 48_000], vec![0.0; 48_000]])
             .unwrap();
         w.finish().unwrap();
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         let tracks = app.project().tracks.len();
         app.screen_capture.recorded = vec![Captured {
             name: "Microphone (USB)".into(),

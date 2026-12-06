@@ -6,7 +6,7 @@ use crate::i18n::tr;
 use bv_core::{Tick, timecode};
 use bv_timeline::{ClipId, MediaId, TrackId, TrackKind};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::dock::Tab;
 use crate::egui::{self, RichText, vec2};
 use crate::fx_window::{Choice, Chooser, FxTarget, FxWindow, Node};
@@ -72,7 +72,7 @@ pub struct ClipWindows {
     presets: Option<Presets>,
 }
 
-fn clip_name(app: &BananaApp, id: ClipId) -> String {
+fn clip_name(app: &ConsLabApp, id: ClipId) -> String {
     let p = app.project();
     p.clip(id)
         .and_then(|c| p.media(c.media))
@@ -94,14 +94,14 @@ impl ClipWindows {
         self.presets.get_or_insert_with(Presets::load)
     }
 
-    pub fn open_duration(&mut self, app: &BananaApp, id: ClipId) {
+    pub fn open_duration(&mut self, app: &ConsLabApp, id: ClipId) {
         if let Some(c) = app.project().clip(id) {
             let tc = timecode::format(c.duration, app.frame_rate());
             self.duration = Some((id, tc, false));
         }
     }
 
-    pub fn open_rate(&mut self, app: &BananaApp, id: ClipId) {
+    pub fn open_rate(&mut self, app: &ConsLabApp, id: ClipId) {
         if let Some(c) = app.project().clip(id) {
             self.rate = Some((id, c.rate as f32));
         }
@@ -117,7 +117,7 @@ impl ClipWindows {
         });
     }
 
-    pub fn show(&mut self, ctx: &egui::Context, app: &mut BananaApp) {
+    pub fn show(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) {
         self.take_requests(app);
         self.fx_windows(ctx, app);
         self.rate_window(ctx, app);
@@ -147,7 +147,7 @@ impl ClipWindows {
     // ---- FX e Pan/Crop --------------------------------------------------------
 
     /// Transforma os pedidos de abertura (botões, menus, testes) em janelas.
-    fn take_requests(&mut self, app: &BananaApp) {
+    fn take_requests(&mut self, app: &ConsLabApp) {
         let p = app.project();
         if let Some(id) = self.pan_crop.take()
             && p.clip_track(id).is_some_and(|t| t.kind == TrackKind::Video)
@@ -235,7 +235,7 @@ impl ClipWindows {
         }
     }
 
-    fn fx_windows(&mut self, ctx: &egui::Context, app: &mut BananaApp) {
+    fn fx_windows(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) {
         let presets = self.presets.get_or_insert_with(Presets::load);
         if let Some(mut w) = self.fx.take() {
             let mut chooser = None;
@@ -291,7 +291,7 @@ impl ClipWindows {
 
     // ---- Velocidade, duração, colar atributos -------------------------------
 
-    fn rate_window(&mut self, ctx: &egui::Context, app: &mut BananaApp) {
+    fn rate_window(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) {
         let Some((id, mut rate)) = self.rate else {
             return;
         };
@@ -325,7 +325,7 @@ impl ClipWindows {
         self.rate = open.then_some((id, rate));
     }
 
-    fn duration_window(&mut self, ctx: &egui::Context, app: &mut BananaApp) {
+    fn duration_window(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) {
         let Some((id, mut text, mut error)) = self.duration.clone() else {
             return;
         };
@@ -365,7 +365,7 @@ impl ClipWindows {
         self.duration = open.then_some((id, text, error));
     }
 
-    fn paste_window(&mut self, ctx: &egui::Context, app: &mut BananaApp) {
+    fn paste_window(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) {
         let Some(mut o) = self.paste else { return };
         let mut open = true;
         let mut apply = false;
@@ -440,7 +440,7 @@ impl ClipWindows {
 
     // ---- Detecção de cenas ---------------------------------------------------
 
-    fn scenes_window(&mut self, ctx: &egui::Context, app: &mut BananaApp) {
+    fn scenes_window(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) {
         let Some((id, mut sensitivity, started)) = self.scenes else {
             return;
         };
@@ -520,7 +520,7 @@ impl ClipWindows {
 }
 
 /// O menu "⋯" de extras do clipe. Devolve `true` quando deve fechar.
-pub fn extras_menu(ui: &mut egui::Ui, app: &mut BananaApp, id: ClipId) -> bool {
+pub fn extras_menu(ui: &mut egui::Ui, app: &mut ConsLabApp, id: ClipId) -> bool {
     // Itens de menu: sem moldura, ocupando a largura toda.
     ui.style_mut().visuals.button_frame = false;
     ui.spacing_mut().button_padding = vec2(8.0, 3.0);
@@ -530,7 +530,7 @@ pub fn extras_menu(ui: &mut egui::Ui, app: &mut BananaApp, id: ClipId) -> bool {
     .inner
 }
 
-fn extras_items(ui: &mut egui::Ui, app: &mut BananaApp, id: ClipId) -> bool {
+fn extras_items(ui: &mut egui::Ui, app: &mut ConsLabApp, id: ClipId) -> bool {
     let Some(clip) = app.project().clip(id).cloned() else {
         return true;
     };

@@ -1,5 +1,5 @@
 //! FFmpeg on Linux and macOS, with no tool around: a movie written with
-//! the system's encoders (H.264 and AAC) and BananaV's MP4 writer reads
+//! the system's encoders (H.264 and AAC) and ConsLab's MP4 writer reads
 //! back through
 //! bv-mf — the probe tells its streams, each frame decodes where it was
 //! (played on and sought), the sound lands on its sample and the video's
@@ -68,7 +68,7 @@ fn audio() -> Vec<f32> {
 }
 
 /// The system's H.264 encoder: the processor's (x264); on a Mac its media
-/// engine's (BananaV's FFmpeg for macOS has no H.264 encoder of the
+/// engine's (ConsLab's FFmpeg for macOS has no H.264 encoder of the
 /// processor's).
 const H264: Vendor = if cfg!(target_os = "macos") {
     Vendor::Apple

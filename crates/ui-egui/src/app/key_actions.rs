@@ -5,12 +5,12 @@ use std::collections::HashSet;
 use bv_core::Tick;
 use bv_timeline::{ClipId, EditError, TrackId, TrackKind};
 
-use super::BananaApp;
+use super::ConsLabApp;
 use crate::dock::Tab;
 use crate::i18n::tr;
 use crate::keymap::{Extra, TrackMove};
 
-impl BananaApp {
+impl ConsLabApp {
     /// Ctrl+F11: the track headers folded to their color bars, or back to
     /// their width (`Some(fold)`: that way, whatever they are).
     pub(crate) fn fold_track_headers(&mut self, fold: Option<bool>) {
@@ -581,7 +581,7 @@ mod tests {
     /// also starts it, at the speed picked.
     #[test]
     fn k_and_l_step_through_the_speeds() {
-        let mut app = BananaApp::new(crate::egui::Context::default());
+        let mut app = ConsLabApp::new(crate::egui::Context::default());
         app.welcome_for_review("closed");
         app.load_demo();
         for want in [0.5, 0.25, 0.25] {

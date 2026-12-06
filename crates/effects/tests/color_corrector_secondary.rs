@@ -1,4 +1,4 @@
-//! Color Corrector (Secondary) through BananaV's OpenFX host, as any host
+//! Color Corrector (Secondary) through ConsLab's OpenFX host, as any host
 //! runs it: described as VEGAS's (its settings, groups, ranges and
 //! presets), the picture through it (what its limits pick corrected, the
 //! mask shown, the alpha), Chrominance's eyedropper and Select effect
@@ -24,7 +24,7 @@ fn plugin() -> &'static Arc<Plugin> {
                 bv_effects::get_plugin,
                 None,
             );
-            let (plugins, failures) = bin.plugins().expect("BananaV's effects load");
+            let (plugins, failures) = bin.plugins().expect("ConsLab's effects load");
             assert!(failures.is_empty(), "{failures:?}");
             plugins
         })

@@ -1,7 +1,7 @@
 //! Media from files: told apart by their content (and, for formats without
 //! a signature, by their extension), with a reader per kind.
 //!
-//! - Pictures BananaV reads itself (PNG, JPEG, BMP, TIFF, TGA, DPX,
+//! - Pictures ConsLab reads itself (PNG, JPEG, BMP, TIFF, TGA, DPX,
 //!   OpenEXR, Photoshop) and the ones the system reads (WebP, HEIF/HEIC,
 //!   AVIF, icons; on Windows also JPEG XR, camera RAW and DNG) are stills,
 //!   decoded once per file and shared by the readers. Animated GIFs play as
@@ -9,7 +9,7 @@
 //! - Sound files (WAV, Wave64, AIFF, AU, CAF) are read with random access.
 //! - Everything else goes through the system's media framework (Media
 //!   Foundation on Windows, FFmpeg on Linux: `bv_mf`), which demuxes;
-//!   BananaV decodes ProRes video and Dolby Digital (AC-3) audio itself.
+//!   ConsLab decodes ProRes video and Dolby Digital (AC-3) audio itself.
 
 use std::collections::HashMap;
 use std::fs::File;
@@ -49,7 +49,7 @@ fn extension(path: &str) -> String {
         .to_ascii_lowercase()
 }
 
-/// Extensions of the files BananaV imports, by kind (for file dialogs and
+/// Extensions of the files ConsLab imports, by kind (for file dialogs and
 /// the Explorer). Formats told apart by their content open whatever their
 /// name; these are the names they usually have.
 pub const VIDEO_EXTENSIONS: &[&str] = &[
@@ -69,7 +69,7 @@ pub const IMAGE_EXTENSIONS: &[&str] = &[
 ];
 
 /// Camera RAW files: Windows' RAW extension develops them (many are TIFF
-/// inside, which BananaV's TIFF reader would show undeveloped).
+/// inside, which ConsLab's TIFF reader would show undeveloped).
 const RAW_EXTENSIONS: &[&str] = &[
     "dng", "cr2", "cr3", "crw", "nef", "nrw", "arw", "srf", "sr2", "orf", "rw2", "raf", "pef",
     "srw", "x3f", "erf", "kdc", "dcr", "mrw", "3fr", "mef", "iiq", "rwl",
@@ -79,7 +79,7 @@ const RAW_EXTENSIONS: &[&str] = &[
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Kind {
     Png,
-    /// BananaV's own image readers.
+    /// ConsLab's own image readers.
     Image(Format),
     Gif,
     Tga,
@@ -349,7 +349,7 @@ fn probe_streams(path: &str, head: &[u8]) -> Result<MediaInfo> {
 /// Who reads a file (a media's Properties' General tab).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum FileReader {
-    /// BananaV's own readers.
+    /// ConsLab's own readers.
     Own,
     /// The system's picture readers (the Windows Imaging Component; FFmpeg
     /// on Linux).
@@ -363,7 +363,7 @@ pub enum FileReader {
 pub struct FileDescription {
     /// Its format: the container's or the picture's ("MPEG-4", "PNG"…).
     pub format: String,
-    /// Who reads it, and who decodes its streams when that is BananaV
+    /// Who reads it, and who decodes its streams when that is ConsLab
     /// (ProRes, AC-3) or the system.
     pub readers: Vec<FileReader>,
     /// Its video's compressed format ("H.264", "ProRes 422"…).
@@ -550,7 +550,7 @@ fn audio_codec_name(code: u32) -> String {
     }
 }
 
-/// What the system's media framework finds, keeping what BananaV can
+/// What the system's media framework finds, keeping what ConsLab can
 /// decode: video the system decodes or ProRes; audio it decodes or AC-3.
 fn system_probe(path: &str) -> Result<MediaInfo> {
     let p = match bv_mf::probe(path) {
@@ -562,7 +562,7 @@ fn system_probe(path: &str) -> Result<MediaInfo> {
         Err(e) => return Err(MediaError::Unsupported(e.to_string())),
     };
     // What the file's own boxes say (an MPEG-4 family file): its formats
-    // BananaV decodes itself, their names.
+    // ConsLab decodes itself, their names.
     let tracks = crate::mov::tracks(path);
     let own = crate::mov::own_video(&tracks).is_some();
     let video = match p.video {
@@ -641,7 +641,7 @@ fn system_probe(path: &str) -> Result<MediaInfo> {
     })
 }
 
-/// The index the system gives the `stream`-th audio stream BananaV kept
+/// The index the system gives the `stream`-th audio stream ConsLab kept
 /// (streams it cannot decode were left out at import).
 fn system_audio_index(path: &str, stream: u16) -> Result<(usize, bv_mf::AudioInfo)> {
     let p = bv_mf::probe(path).map_err(mf_err)?;
@@ -656,14 +656,14 @@ fn system_audio_index(path: &str, stream: u16) -> Result<(usize, bv_mf::AudioInf
 }
 
 /// Whether the system's `i`-th audio stream `a` is read: the system decodes
-/// it, or BananaV does (AC-3; µ-law, A-law, IMA 4:1 of an MPEG-4 family
+/// it, or ConsLab does (AC-3; µ-law, A-law, IMA 4:1 of an MPEG-4 family
 /// file's `tracks`).
 fn kept_audio(tracks: &[bv_mp4::facts::TrackFacts], i: usize, a: &bv_mf::AudioInfo) -> bool {
     a.decodable || bv_mf::codec::is_ac3(a.codec) || own_audio(tracks, i, a).is_some()
 }
 
-/// BananaV's own decoder for the system's `i`-th audio stream `a`, when the
-/// system has none and the file's track is one BananaV decodes.
+/// ConsLab's own decoder for the system's `i`-th audio stream `a`, when the
+/// system has none and the file's track is one ConsLab decodes.
 fn own_audio(
     tracks: &[bv_mp4::facts::TrackFacts],
     i: usize,
@@ -831,7 +831,7 @@ fn svg_picture(dir: Option<&Path>, href: &str) -> Option<Picture> {
             premultiplied: false,
         });
     }
-    // The pictures BananaV reads itself (an SVG among them: its own
+    // The pictures ConsLab reads itself (an SVG among them: its own
     // pictures only from `data:` URIs then).
     bv_image::read::read(&bytes).ok()
 }
@@ -1339,7 +1339,7 @@ pub(crate) fn open_video(path: &str) -> Result<Box<dyn VideoReader>> {
             Ok(v) => Ok(Box::new(v)),
             Err(e) => {
                 // The system reads ProRes files, QuickTime's Animation and
-                // uncompressed ones, PNG and TIFF frames; BananaV decodes
+                // uncompressed ones, PNG and TIFF frames; ConsLab decodes
                 // them.
                 let reader = bv_mf::PacketReader::video(path).map_err(|_| e.clone())?;
                 if bv_mf::codec::is_prores(reader.info().codec) {
@@ -1526,7 +1526,7 @@ impl bv_mf::Way for OnTheWay<'_> {
     }
 }
 
-/// ProRes: the system demuxes, BananaV decodes. Every frame is a keyframe.
+/// ProRes: the system demuxes, ConsLab decodes. Every frame is a keyframe.
 pub(crate) struct ProResVideo {
     reader: bv_mf::PacketReader,
     rate: FrameRate,
@@ -1609,7 +1609,7 @@ impl ProResVideo {
     }
 }
 
-/// ProRes' H.273 color codes as BananaV's.
+/// ProRes' H.273 color codes as ConsLab's.
 fn prores_color(d: &bv_prores::Decoded) -> ColorInfo {
     let mut c = ColorInfo::guess_for(d.width, d.height);
     c.range = ColorRange::Limited;
@@ -1752,7 +1752,7 @@ pub(crate) fn alpha_over(
     }
 }
 
-/// Audio the system decodes (or AC-3 decoded by BananaV on the system's
+/// Audio the system decodes (or AC-3 decoded by ConsLab on the system's
 /// packets).
 pub(crate) struct SystemAudio {
     dec: bv_mf::AudioDecoder,
@@ -1780,7 +1780,7 @@ impl AudioReader for SystemAudio {
     }
 }
 
-/// BananaV's AC-3 decoder fed by the system's demuxers.
+/// ConsLab's AC-3 decoder fed by the system's demuxers.
 #[derive(Default)]
 struct Ac3(bv_ac3::Decoder);
 

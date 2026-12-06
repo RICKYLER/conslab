@@ -1,9 +1,9 @@
-//! BananaV's own video effects, written as OpenFX image effect plug-ins.
-//! BananaV hosts them as plug-ins built into the program
+//! ConsLab's own video effects, written as OpenFX image effect plug-ins.
+//! ConsLab hosts them as plug-ins built into the program
 //! ([`number_of_plugins`] and [`get_plugin`] are the binary's entry
-//! points), and `apps/ofx-bundle` builds the same code as `BananaV.ofx`
+//! points), and `apps/ofx-bundle` builds the same code as `ConsLab.ofx`
 //! for any other OFX host. They only use what the OpenFX specification
-//! defines: what BananaV shows of them comes from how they describe
+//! defines: what ConsLab shows of them comes from how they describe
 //! themselves.
 //!
 //! - `org.bananav.Crop` ([`crop`]): keeps a window of the picture, moved,
@@ -85,7 +85,7 @@
 //!   Peel and Page Roll, with their settings (`org.bananav.LinearWipe` and
 //!   so on).
 //!
-//! Their factory presets ([`presets`]) are for BananaV, which lists them
+//! Their factory presets ([`presets`]) are for ConsLab, which lists them
 //! with its own (OpenFX has no presets).
 
 use std::ffi::c_int;
@@ -174,8 +174,8 @@ mod white_balance;
 
 use bv_core::curve::CurvePoint;
 
-/// The host as BananaV's plug-ins see it, for the packs written as these
-/// are (`bv-banana`).
+/// The host as ConsLab's plug-ins see it, for the packs written as these
+/// are (`bv-conslab`).
 pub mod host {
     pub use crate::colors::{pixel as read_pixel, put_pixel, rgba_row};
     pub use crate::kit::for_chunks;
@@ -185,10 +185,10 @@ pub mod host {
     };
 }
 
-/// The name BananaV gives the binary its effects are built into.
+/// The name ConsLab gives the binary its effects are built into.
 pub const BINARY: &str = "BananaV";
 
-/// The identifiers of BananaV's own plug-ins start with it.
+/// The identifiers of ConsLab's own plug-ins start with it.
 pub const ID_PREFIX: &str = "org.bananav.";
 
 /// Titles & Text's identifier (the interface offers it as VEGAS's
@@ -470,7 +470,7 @@ static PLUGINS: [Shared; 120] = [
     plugin(gradient_wipe::ID, 2, 0, gradient_wipe::main),
 ];
 
-/// BananaV's compositors (a track's Custom compositing mode runs them: the
+/// ConsLab's compositors (a track's Custom compositing mode runs them: the
 /// Compositors window lists them); Bump Map is a video effect too.
 pub const COMPOSITORS: [&str; 3] = [
     "org.bananav.DisplacementMap",
@@ -478,7 +478,7 @@ pub const COMPOSITORS: [&str; 3] = [
     "org.bananav.BumpMap",
 ];
 
-/// Whether `id` is one of BananaV's compositors.
+/// Whether `id` is one of ConsLab's compositors.
 pub fn is_compositor(id: &str) -> bool {
     COMPOSITORS.contains(&id)
 }
@@ -488,12 +488,12 @@ pub fn compositor_only(id: &str) -> bool {
     compositors::Kind::of(id).is_some()
 }
 
-/// Whether `id` is one of BananaV's transitions.
+/// Whether `id` is one of ConsLab's transitions.
 pub fn is_transition(id: &str) -> bool {
     transitions::Kind::of(id).is_some() || Some(id) == transitions::gl::ID.to_str().ok()
 }
 
-/// A factory preset of one of BananaV's effects: its name (in English, as
+/// A factory preset of one of ConsLab's effects: its name (in English, as
 /// the interface translates it) and the values it gives parameters.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Preset {
@@ -505,7 +505,7 @@ pub struct Preset {
 #[derive(Clone, Debug, PartialEq)]
 pub enum PresetValue {
     Num(Vec<f64>),
-    /// A string's (a file of BananaV's looks starts with [`LOOKS`]: see
+    /// A string's (a file of ConsLab's looks starts with [`LOOKS`]: see
     /// [`resolve_looks`]).
     Text(String),
     /// A parametric parameter's curves.
@@ -514,13 +514,13 @@ pub enum PresetValue {
 
 pub use lut_filter::LOOKS;
 
-/// Writes BananaV's looks (LUT Filter's presets' tables) to `dir`, each
+/// Writes ConsLab's looks (LUT Filter's presets' tables) to `dir`, each
 /// that is missing or differs.
 pub fn write_looks(dir: &std::path::Path) -> std::io::Result<()> {
     lut_filter::write_looks(dir)
 }
 
-/// A preset's string with BananaV's looks in `dir`: their files' paths.
+/// A preset's string with ConsLab's looks in `dir`: their files' paths.
 pub fn resolve_looks(text: &str, dir: &std::path::Path) -> String {
     lut_filter::resolve(text, dir)
 }
@@ -632,7 +632,7 @@ pub fn presets(id: &str) -> Vec<Preset> {
     }
 }
 
-/// `OfxGetNumberOfPlugins` of BananaV's effects.
+/// `OfxGetNumberOfPlugins` of ConsLab's effects.
 ///
 /// # Safety
 /// Called by hosts, as the specification says.
@@ -641,7 +641,7 @@ pub unsafe extern "C" fn number_of_plugins() -> c_int {
     PLUGINS.len() as c_int
 }
 
-/// `OfxGetPlugin` of BananaV's effects.
+/// `OfxGetPlugin` of ConsLab's effects.
 ///
 /// # Safety
 /// Called by hosts, as the specification says.

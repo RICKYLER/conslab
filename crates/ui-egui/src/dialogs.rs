@@ -5,7 +5,7 @@ use crate::i18n::tr;
 
 use bv_timeline::MarkerId;
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, RichText};
 use crate::theme;
 
@@ -29,7 +29,7 @@ pub struct Dialogs {
 }
 
 impl Dialogs {
-    pub fn show(&mut self, ctx: &egui::Context, app: &mut BananaApp) {
+    pub fn show(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) {
         if let Some(d) = &mut self.project_properties
             && !d.show(ctx, app)
         {
@@ -88,7 +88,7 @@ impl Dialogs {
                 .show(ctx, |ui| {
                     ui.heading(
                         RichText::new(format!("ConsLab {}", env!("CARGO_PKG_VERSION")))
-                            .color(theme::banana()),
+                            .color(theme::accent()),
                     );
                     ui.label(tr("Video editor written in Rust."));
                     ui.label(tr("Compositing in linear light, 32-bit float."));
@@ -138,7 +138,7 @@ impl Dialogs {
                             (tr("Shift+wheel"), tr("Scroll the timeline")),
                         ] {
                             let k = crate::i18n::system_keys(k);
-                            ui.label(RichText::new(k).monospace().color(theme::banana()));
+                            ui.label(RichText::new(k).monospace().color(theme::accent()));
                             ui.label(d);
                             ui.end_row();
                         }
@@ -147,7 +147,7 @@ impl Dialogs {
         }
     }
 
-    fn rename_window(&mut self, ctx: &egui::Context, app: &mut BananaApp) {
+    fn rename_window(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) {
         let Some((id, name)) = &mut self.rename else {
             return;
         };

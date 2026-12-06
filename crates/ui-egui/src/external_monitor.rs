@@ -10,7 +10,7 @@ use std::time::{Duration, Instant};
 use bv_core::{Tick, TimeRange};
 use bv_timeline::OutputRotation;
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, Color32, Key, Rect, TextureHandle, TextureOptions, pos2, vec2};
 use crate::i18n::tr;
 use crate::preferences::preview_display;
@@ -161,7 +161,7 @@ fn fit(size: (u32, u32), room: (u32, u32)) -> (u32, u32) {
     )
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Video Preview on External Monitor, on or off.
     pub(crate) fn toggle_external_monitor(&mut self) {
         if self.external.take().is_some() {

@@ -1,4 +1,4 @@
-//! BananaV's transitions: VEGAS's transition plug-ins as OpenFX ones (the
+//! ConsLab's transitions: VEGAS's transition plug-ins as OpenFX ones (the
 //! Transition context: the picture going out, `SourceFrom`, the one coming
 //! in, `SourceTo`, and how far the transition has gone, its `Transition`
 //! parameter), with VEGAS's settings as its Help describes them — Linear

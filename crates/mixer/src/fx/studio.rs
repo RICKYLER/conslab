@@ -1,4 +1,4 @@
-//! BananaV's versions of the studio set (Gate, DeEsser, Limiter, Tremolo
+//! ConsLab's versions of the studio set (Gate, DeEsser, Limiter, Tremolo
 //! Pan, Tube Stage, Vocal Strip, …), built from what their controls do.
 //! Every one takes the sound at its input gain and gives it back at its
 //! output gain.

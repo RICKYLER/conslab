@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, Id, RichText, Ui, vec2};
 use crate::i18n::tr;
 use crate::settings::{SavedLayout, UiSettings};
@@ -153,7 +153,7 @@ impl SaveAs {
     }
 
     /// Shows the window; `false` once it closes.
-    pub fn show(&mut self, ctx: &egui::Context, app: &mut BananaApp) -> bool {
+    pub fn show(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) -> bool {
         let mut open = true;
         let mut ok = false;
         let mut cancel = false;
@@ -292,7 +292,7 @@ impl Organize {
     }
 
     /// Shows the window; `false` once it closes.
-    pub fn show(&mut self, ctx: &egui::Context, app: &mut BananaApp) -> bool {
+    pub fn show(&mut self, ctx: &egui::Context, app: &mut ConsLabApp) -> bool {
         let mut open = true;
         let mut ok = false;
         let mut cancel = false;
@@ -414,7 +414,7 @@ impl Organize {
         activate
     }
 
-    fn file_buttons(&mut self, ui: &mut Ui, app: &mut BananaApp) {
+    fn file_buttons(&mut self, ui: &mut Ui, app: &mut ConsLabApp) {
         let file = match self.picked {
             Some(Picked::File(i)) => self.available.get(i).cloned(),
             _ => None,
@@ -545,7 +545,7 @@ mod tests {
         use crate::dock::Tab;
         let dir = std::env::temp_dir().join(format!("bananav-menu-layouts-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.settings.layout_folder = Some(dir.clone());
         app.apply_layout(LayoutPreset::SourceWindow);
         app.save_layout_as(3, "Mine".into(), None);

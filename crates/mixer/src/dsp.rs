@@ -458,7 +458,7 @@ impl Processor {
     }
 
     /// How many samples late its output comes: a VST 3 plug-in's latency,
-    /// or that of one of BananaV's own effects working in blocks (FFTs).
+    /// or that of one of ConsLab's own effects working in blocks (FFTs).
     pub fn latency(&self) -> usize {
         match &self.state {
             #[cfg(not(target_family = "wasm"))]
@@ -998,7 +998,7 @@ mod tests {
         let fx = bv_timeline::VstFx {
             path: "<linked>/testplug".into(),
             class_id: bv_vst3_sys::uid_to_hex(&plug::GAIN),
-            name: "BananaV Test Gain".into(),
+            name: "ConsLab Test Gain".into(),
             params: [(plug::GAIN_ID, 0.25)].into_iter().collect(),
             ..Default::default()
         };
@@ -1055,7 +1055,7 @@ mod tests {
     fn vst_automation_follows_the_envelope_within_a_block() {
         use bv_timeline::{Envelope, EnvelopeKind, EnvelopePoint, KeyCurve};
         use bv_vst3_testplug as plug;
-        let e = test_vst(plug::GAIN, "BananaV Test Gain");
+        let e = test_vst(plug::GAIN, "ConsLab Test Gain");
         // The gain from 0 to 1 over a second.
         let mut env = Envelope::new(EnvelopeKind::FxParam {
             fx: 1,
@@ -1091,7 +1091,7 @@ mod tests {
     #[test]
     fn vst_plug_ins_see_the_timeline_and_stay_after_a_seek() {
         use bv_vst3_testplug as plug;
-        let e = test_vst(plug::PROGRAMS, "BananaV Test Programs");
+        let e = test_vst(plug::PROGRAMS, "ConsLab Test Programs");
         let mut chain = Chain::default();
         chain.set_tempo(Tempo {
             beats_per_minute: 140.0,
@@ -1124,7 +1124,7 @@ mod tests {
     #[test]
     fn vst_plug_ins_sleep_through_silence() {
         use bv_vst3_testplug as plug;
-        let e = test_vst(plug::PROGRAMS, "BananaV Test Programs");
+        let e = test_vst(plug::PROGRAMS, "ConsLab Test Programs");
         let mut chain = Chain::default();
         chain.sync(&[&e], 48_000, 2, false);
         let place = |chain: &Chain| {
@@ -1148,7 +1148,7 @@ mod tests {
         assert!((ch[0][100] - 0.25).abs() < 1e-6, "{}", ch[0][100]);
     }
 
-    /// A VST 2 plug-in (BananaV's own compatibility) runs in the chain as a
+    /// A VST 2 plug-in (ConsLab's own compatibility) runs in the chain as a
     /// VST 3 one does: its values followed, its state when made.
     #[test]
     fn a_vst2_effect_runs_in_the_chain() {
@@ -1158,7 +1158,7 @@ mod tests {
             format: bv_timeline::VstFormat::Vst2,
             path: "<linked>/testplug2".into(),
             class_id: bv_vst2::class_id(plug::UNIQUE_ID, 0),
-            name: "BananaV Test Gain 2".into(),
+            name: "ConsLab Test Gain 2".into(),
             params: [(plug::GAIN, 0.25)].into_iter().collect(),
             ..Default::default()
         };
@@ -1290,7 +1290,7 @@ mod tests {
     #[test]
     fn a_plug_ins_sound_that_is_not_a_number_is_silenced() {
         use bv_vst3_testplug as plug;
-        let gain = test_vst(plug::GAIN, "BananaV Test Gain");
+        let gain = test_vst(plug::GAIN, "ConsLab Test Gain");
         let mut low = Effect::new(EffectKind::LowPass);
         low.set_param(0, 5000.0);
         let tone = sine(440.0, 48_000.0, 4800, 0.5);

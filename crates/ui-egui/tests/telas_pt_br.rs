@@ -7,11 +7,11 @@
 use std::path::PathBuf;
 use std::time::Duration;
 
-use bv_ui_egui::{BananaApp, Language, apply_theme, egui, set_language};
+use bv_ui_egui::{ConsLabApp, Language, apply_theme, egui, set_language};
 use egui_kittest::Harness;
 use egui_kittest::kittest::{NodeT, Queryable};
 
-fn snap(h: &mut Harness<'_, BananaApp>, name: &str) {
+fn snap(h: &mut Harness<'_, ConsLabApp>, name: &str) {
     for _ in 0..30 {
         h.step();
         std::thread::sleep(Duration::from_millis(50));
@@ -24,7 +24,7 @@ fn snap(h: &mut Harness<'_, BananaApp>, name: &str) {
 }
 
 /// A left click at `at`.
-fn click_at(h: &mut Harness<'_, BananaApp>, at: egui::Pos2) {
+fn click_at(h: &mut Harness<'_, ConsLabApp>, at: egui::Pos2) {
     h.event(egui::Event::PointerMoved(at));
     for pressed in [true, false] {
         h.event(egui::Event::PointerButton {
@@ -42,7 +42,7 @@ fn click_at(h: &mut Harness<'_, BananaApp>, at: egui::Pos2) {
 fn janelas_da_area_inicial() {
     // The left group's windows in Portuguese (their longer names), at the
     // width of a 1366-pixel screen.
-    let mut app = BananaApp::new(egui::Context::default());
+    let mut app = ConsLabApp::new(egui::Context::default());
     set_language(Language::PortugueseBrazil);
     app.load_demo();
     app.welcome_for_review("closed");
@@ -51,7 +51,7 @@ fn janelas_da_area_inicial() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -81,11 +81,11 @@ fn janelas_da_area_inicial() {
     snap(&mut h, "inicio_gerador_janela");
 }
 
-/// Banana Split's category of the three choosers, and an effect's settings.
+/// ConsLab Pack's category of the three choosers, and an effect's settings.
 #[test]
 #[ignore = "renders images for visual review"]
 fn banana_split_in_portuguese() {
-    let mut app = BananaApp::new(egui::Context::default());
+    let mut app = ConsLabApp::new(egui::Context::default());
     set_language(Language::PortugueseBrazil);
     app.load_demo();
     app.welcome_for_review("closed");
@@ -94,7 +94,7 @@ fn banana_split_in_portuguese() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -109,9 +109,9 @@ fn banana_split_in_portuguese() {
         for _ in 0..5 {
             h.step();
         }
-        h.get_all_by_label("Banana Split")
+        h.get_all_by_label("ConsLab Pack")
             .find(|n| n.accesskit_node().toggled().is_some())
-            .expect("Banana Split")
+            .expect("ConsLab Pack")
             .click();
         for _ in 0..5 {
             h.step();
@@ -133,7 +133,7 @@ fn banana_split_in_portuguese() {
 #[test]
 #[ignore = "renders images for visual review"]
 fn captures_in_portuguese() {
-    let mut app = BananaApp::new(egui::Context::default());
+    let mut app = ConsLabApp::new(egui::Context::default());
     set_language(Language::PortugueseBrazil);
     app.load_demo();
     app.welcome_for_review("closed");
@@ -142,7 +142,7 @@ fn captures_in_portuguese() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -252,7 +252,7 @@ fn captures_in_portuguese() {
 #[test]
 #[ignore = "renders images for visual review"]
 fn render_in_portuguese() {
-    let mut app = BananaApp::new(egui::Context::default());
+    let mut app = ConsLabApp::new(egui::Context::default());
     set_language(Language::PortugueseBrazil);
     app.load_demo();
     app.welcome_for_review("closed");
@@ -261,7 +261,7 @@ fn render_in_portuguese() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -302,7 +302,7 @@ fn render_in_portuguese() {
 #[test]
 #[ignore = "renders images for visual review"]
 fn render_progress_in_portuguese() {
-    let mut app = BananaApp::new(egui::Context::default());
+    let mut app = ConsLabApp::new(egui::Context::default());
     set_language(Language::PortugueseBrazil);
     app.load_demo();
     app.welcome_for_review("closed");
@@ -314,7 +314,7 @@ fn render_progress_in_portuguese() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -349,7 +349,7 @@ fn render_progress_in_portuguese() {
 #[test]
 #[ignore = "renders images for visual review"]
 fn folder_blocked_in_portuguese() {
-    let mut app = BananaApp::new(egui::Context::default());
+    let mut app = ConsLabApp::new(egui::Context::default());
     set_language(Language::PortugueseBrazil);
     app.load_demo();
     app.welcome_for_review("closed");
@@ -359,7 +359,7 @@ fn folder_blocked_in_portuguese() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -391,7 +391,7 @@ fn image_sequence_in_portuguese() {
             .expect("ffmpeg on the PATH");
         assert!(st.success());
     }
-    let mut app = BananaApp::new(egui::Context::default());
+    let mut app = ConsLabApp::new(egui::Context::default());
     set_language(Language::PortugueseBrazil);
     app.load_demo();
     app.welcome_for_review("closed");
@@ -401,7 +401,7 @@ fn image_sequence_in_portuguese() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -418,7 +418,7 @@ fn image_sequence_in_portuguese() {
 }
 
 /// A right click at `at`.
-fn right_click_at(h: &mut Harness<'_, BananaApp>, at: egui::Pos2) {
+fn right_click_at(h: &mut Harness<'_, ConsLabApp>, at: egui::Pos2) {
     h.event(egui::Event::PointerMoved(at));
     h.step();
     for pressed in [true, false] {
@@ -437,7 +437,7 @@ fn right_click_at(h: &mut Harness<'_, BananaApp>, at: egui::Pos2) {
 fn menus_de_atalho() {
     // The shortcut menus of a video event and of the Video Preview, in
     // Portuguese (nothing is chosen in them).
-    let mut app = BananaApp::new(egui::Context::default());
+    let mut app = ConsLabApp::new(egui::Context::default());
     set_language(Language::PortugueseBrazil);
     app.load_demo();
     app.welcome_for_review("closed");
@@ -446,7 +446,7 @@ fn menus_de_atalho() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -473,7 +473,7 @@ fn menus_de_atalho() {
 fn boas_vindas_em_portugues() {
     // The welcome screen in Portuguese, on a 1366-pixel screen; only its
     // pages are changed (nothing created, opened or saved).
-    let mut app = BananaApp::new(egui::Context::default());
+    let mut app = ConsLabApp::new(egui::Context::default());
     set_language(Language::PortugueseBrazil);
     app.welcome_for_review("new");
     let mut h = Harness::builder()
@@ -481,7 +481,7 @@ fn boas_vindas_em_portugues() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -498,7 +498,7 @@ fn boas_vindas_em_portugues() {
     }
 }
 
-/// A VST 3 plug-in's page in Portuguese: BananaV's generic editor for
+/// A VST 3 plug-in's page in Portuguese: ConsLab's generic editor for
 /// its test plug-ins (built and put in a bundle as a vendor ships one).
 #[test]
 #[ignore = "renders images for visual review"]
@@ -519,20 +519,20 @@ fn vst3_em_portugues() {
         std::env::consts::DLL_SUFFIX
     ));
     let folder = std::env::temp_dir().join(format!("bananav-pt-vst3-{}", std::process::id()));
-    let bundle = folder.join("BananaV Tests.vst3");
+    let bundle = folder.join("ConsLab Tests.vst3");
     std::fs::create_dir_all(&bundle).unwrap();
     mac_info_plist(&bundle);
     // On a Mac, Core Foundation is not asked before the executable is in:
     // it keeps a bundle as it first saw it for as long as the process runs.
     let library = if cfg!(target_os = "macos") {
-        bundle.join("Contents").join("MacOS").join("BananaV Tests")
+        bundle.join("Contents").join("MacOS").join("ConsLab Tests")
     } else {
         bv_vst3::library_of(&bundle)
     };
     std::fs::create_dir_all(library.parent().unwrap()).unwrap();
     std::fs::copy(&built, &library).unwrap();
 
-    let mut app = BananaApp::new(egui::Context::default());
+    let mut app = ConsLabApp::new(egui::Context::default());
     set_language(Language::PortugueseBrazil);
     app.load_demo();
     app.welcome_for_review("closed");
@@ -542,7 +542,7 @@ fn vst3_em_portugues() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -561,7 +561,7 @@ fn vst3_em_portugues() {
 #[test]
 #[ignore = "renders images for visual review"]
 fn equalizador_moderno_em_portugues() {
-    let mut app = BananaApp::new(egui::Context::default());
+    let mut app = ConsLabApp::new(egui::Context::default());
     set_language(Language::PortugueseBrazil);
     app.load_demo();
     app.welcome_for_review("closed");
@@ -571,7 +571,7 @@ fn equalizador_moderno_em_portugues() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -585,7 +585,7 @@ fn equalizador_moderno_em_portugues() {
 #[test]
 #[ignore = "renders images for visual review"]
 fn barramentos_em_portugues() {
-    let mut app = BananaApp::new(egui::Context::default());
+    let mut app = ConsLabApp::new(egui::Context::default());
     set_language(Language::PortugueseBrazil);
     app.load_demo();
     app.welcome_for_review("closed");
@@ -595,7 +595,7 @@ fn barramentos_em_portugues() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -608,7 +608,7 @@ fn barramentos_em_portugues() {
 #[test]
 #[ignore = "renders images for visual review"]
 fn matizacao_de_cores_em_portugues() {
-    let mut app = BananaApp::new(egui::Context::default());
+    let mut app = ConsLabApp::new(egui::Context::default());
     set_language(Language::PortugueseBrazil);
     app.load_demo();
     app.welcome_for_review("closed");
@@ -618,7 +618,7 @@ fn matizacao_de_cores_em_portugues() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -640,7 +640,7 @@ fn matizacao_de_cores_em_portugues() {
 #[test]
 #[ignore = "renders images for visual review"]
 fn project_notes_em_portugues() {
-    let mut app = BananaApp::new(egui::Context::default());
+    let mut app = ConsLabApp::new(egui::Context::default());
     set_language(Language::PortugueseBrazil);
     app.load_demo();
     app.welcome_for_review("closed");
@@ -650,7 +650,7 @@ fn project_notes_em_portugues() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -663,7 +663,7 @@ fn project_notes_em_portugues() {
 #[test]
 #[ignore = "renders images for visual review"]
 fn botoes_visiveis_em_portugues() {
-    let mut app = BananaApp::new(egui::Context::default());
+    let mut app = ConsLabApp::new(egui::Context::default());
     set_language(Language::PortugueseBrazil);
     app.load_demo();
     app.welcome_for_review("closed");
@@ -673,7 +673,7 @@ fn botoes_visiveis_em_portugues() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -686,7 +686,7 @@ fn botoes_visiveis_em_portugues() {
 #[test]
 #[ignore = "renders images for visual review"]
 fn propriedades_padrao_de_trilha_em_portugues() {
-    let mut app = BananaApp::new(egui::Context::default());
+    let mut app = ConsLabApp::new(egui::Context::default());
     set_language(Language::PortugueseBrazil);
     app.load_demo();
     app.welcome_for_review("closed");
@@ -696,7 +696,7 @@ fn propriedades_padrao_de_trilha_em_portugues() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -709,7 +709,7 @@ fn propriedades_padrao_de_trilha_em_portugues() {
 #[test]
 #[ignore = "renders images for visual review"]
 fn grupos_de_trilhas_em_portugues() {
-    let mut app = BananaApp::new(egui::Context::default());
+    let mut app = ConsLabApp::new(egui::Context::default());
     set_language(Language::PortugueseBrazil);
     app.load_demo();
     app.welcome_for_review("closed");
@@ -719,7 +719,7 @@ fn grupos_de_trilhas_em_portugues() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -733,7 +733,7 @@ fn grupos_de_trilhas_em_portugues() {
 #[test]
 #[ignore = "renders images for visual review"]
 fn panner_surround_em_portugues() {
-    let mut app = BananaApp::new(egui::Context::default());
+    let mut app = ConsLabApp::new(egui::Context::default());
     set_language(Language::PortugueseBrazil);
     app.load_demo();
     app.welcome_for_review("closed");
@@ -743,7 +743,7 @@ fn panner_surround_em_portugues() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -756,7 +756,7 @@ fn panner_surround_em_portugues() {
 #[test]
 #[ignore = "renders images for visual review"]
 fn console_de_mixagem_em_portugues() {
-    let mut app = BananaApp::new(egui::Context::default());
+    let mut app = ConsLabApp::new(egui::Context::default());
     set_language(Language::PortugueseBrazil);
     app.load_demo();
     app.welcome_for_review("closed");
@@ -766,7 +766,7 @@ fn console_de_mixagem_em_portugues() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -781,7 +781,7 @@ fn console_de_mixagem_em_portugues() {
 #[test]
 #[ignore = "renders images for visual review"]
 fn alcances_em_portugues() {
-    let mut app = BananaApp::new(egui::Context::default());
+    let mut app = ConsLabApp::new(egui::Context::default());
     set_language(Language::PortugueseBrazil);
     app.load_demo();
     app.welcome_for_review("closed");
@@ -790,7 +790,7 @@ fn alcances_em_portugues() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },
@@ -823,7 +823,7 @@ fn edit_details_em_portugues() {
         ("cd", "edit_details_cd"),
         ("events", "edit_details_eventos"),
     ] {
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         set_language(Language::PortugueseBrazil);
         app.load_demo();
         app.welcome_for_review("closed");
@@ -833,7 +833,7 @@ fn edit_details_em_portugues() {
             .with_pixels_per_point(1.0)
             .wgpu()
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     apply_theme(ui.ctx());
                     app.frame(ui);
                 },
@@ -841,7 +841,7 @@ fn edit_details_em_portugues() {
             );
         snap(&mut h, name);
     }
-    let mut app = BananaApp::new(egui::Context::default());
+    let mut app = ConsLabApp::new(egui::Context::default());
     set_language(Language::PortugueseBrazil);
     app.load_demo();
     app.welcome_for_review("closed");
@@ -851,7 +851,7 @@ fn edit_details_em_portugues() {
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut BananaApp| {
+            |ui, app: &mut ConsLabApp| {
                 apply_theme(ui.ctx());
                 app.frame(ui);
             },

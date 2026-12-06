@@ -22,7 +22,7 @@ use crate::{Preset, PresetValue};
 
 pub(crate) const ID: &CStr = c"org.bananav.GaussianBlur";
 
-/// The parameters (BananaV's earlier Gaussian Blur's names, so its
+/// The parameters (ConsLab's earlier Gaussian Blur's names, so its
 /// projects open).
 const HORIZONTAL: &CStr = c"horizontalRange";
 const VERTICAL: &CStr = c"verticalRange";

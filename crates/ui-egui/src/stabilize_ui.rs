@@ -10,12 +10,12 @@
 use bv_timeline::scene::FxOwner;
 use bv_timeline::{PluginParam, PluginValue};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui;
 use crate::fx_window::FxTarget;
 use crate::i18n::tr;
 
-impl BananaApp {
+impl ConsLabApp {
     /// Each frame: an analysis asked for started, one finished kept.
     pub(crate) fn follow_motion_analysis(&mut self) {
         if let Some(ask) = self.ofx.take_analysis() {
@@ -126,7 +126,7 @@ impl BananaApp {
 }
 
 /// The analysis's progress in the status bar, with Cancel.
-pub(crate) fn status(app: &mut BananaApp, ui: &mut egui::Ui) {
+pub(crate) fn status(app: &mut ConsLabApp, ui: &mut egui::Ui) {
     let Some((_, done)) = app.analysis else {
         return;
     };
@@ -149,7 +149,7 @@ pub(crate) fn status(app: &mut BananaApp, ui: &mut egui::Ui) {
     ui.separator();
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// The demo's first video event through Dual Fish Eye Stitching, its
     /// Video Event FX window open on it (screen tests).
     pub fn stitching_for_review(&mut self) -> bool {

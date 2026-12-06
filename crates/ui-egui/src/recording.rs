@@ -17,7 +17,7 @@ use bv_core::{Tick, TimeRange};
 use bv_engine::{InputDevice, RecordTake};
 use bv_timeline::{ClipId, RecordInput, TrackId, TrackKind};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, RichText};
 use crate::i18n::tr;
 
@@ -113,7 +113,7 @@ pub(crate) fn input_label(input: &RecordInput) -> String {
     }
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Where recordings go: File › Properties › Audio's folder, or the
     /// Documents folder.
     pub(crate) fn recorded_folder(&self) -> PathBuf {
@@ -784,7 +784,7 @@ mod live_tests {
     #[test]
     fn input_bus_sends_play_through_their_chains() {
         use bv_timeline::{Effect, EffectKind, Send, SendTo};
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         let a = app
             .modify(|p| p.add_input_bus(RecordInput::default()))
             .unwrap();
@@ -815,7 +815,7 @@ mod tests {
 
     #[test]
     fn takes_line_up_with_what_was_heard() {
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         let s = Tick::from_seconds;
         let ms = |m: f64| Tick::from_seconds_f64(m / 1000.0);
         let take = |offset| Take {
@@ -869,7 +869,7 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("Laps.wav");
         crate::tabs::trimmer::tests_wav(&path, 10);
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.settings.prefs.record_latency_auto = true;
         let track = app.modify(|p| p.add_track(TrackKind::Audio));
         let take = Take {
@@ -920,7 +920,7 @@ mod tests {
 
     #[test]
     fn with_nothing_armed_a_new_track_records_or_the_user_is_asked() {
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.start_recording();
         assert!(matches!(
             app.ask.as_ref().map(|a| &a.what),
@@ -967,7 +967,7 @@ mod tests {
 
     #[test]
     fn recorded_files_become_events_where_recording_started() {
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         // A new project has no tracks: one to record on.
         let track = app.modify(|p| p.add_track(TrackKind::Audio));
         // Nothing armed: nothing records.

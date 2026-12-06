@@ -15,7 +15,7 @@ use bv_timeline::{Project, TrackGroupId, TrackId};
 
 use super::headers::{MUTE_ON, TrackDrag};
 use super::{Layout, TimelineView};
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, Align2, Color32, FontId, Key, Rect, Sense, Stroke, pos2, vec2};
 use crate::i18n::tr;
 use crate::theme;
@@ -47,7 +47,7 @@ impl GroupRow {
     }
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// The tracks selected: those picked with Shift and Ctrl while they
     /// hold the selected track, else the selected track; top first.
     pub(crate) fn track_selection(&self) -> Vec<TrackId> {
@@ -164,7 +164,7 @@ impl BananaApp {
 }
 
 /// The Track Group submenu of a track header's menu.
-pub(super) fn track_group_items(ui: &mut egui::Ui, app: &mut BananaApp) {
+pub(super) fn track_group_items(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     if ui
         .add_enabled(
             app.selection_groupable(),
@@ -192,7 +192,7 @@ pub(super) fn track_group_items(ui: &mut egui::Ui, app: &mut BananaApp) {
 pub(super) fn ui(
     view: &mut TimelineView,
     ui: &mut egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     l: &Layout,
     project: &Project,
 ) {
@@ -233,7 +233,7 @@ pub(super) fn ui(
 fn header_ui(
     view: &mut TimelineView,
     ui: &mut egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     l: &Layout,
     group: &bv_timeline::TrackGroup,
     g: &GroupRow,
@@ -380,7 +380,7 @@ fn header_ui(
 
 /// A group's header or lane menu: Ungroup Selected Tracks (the whole
 /// group, as VEGAS's).
-fn group_menu(ui: &mut egui::Ui, app: &mut BananaApp, g: TrackGroupId) {
+fn group_menu(ui: &mut egui::Ui, app: &mut ConsLabApp, g: TrackGroupId) {
     if ui.button(tr("Ungroup Selected Tracks")).clicked() {
         app.modify(|p| p.clear_track_group(g));
         ui.close();
@@ -423,7 +423,7 @@ fn lane_bars(view: &TimelineView, ui: &egui::Ui, l: &Layout, project: &Project, 
 fn rename_field(
     view: &mut TimelineView,
     ui: &mut egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     rect: Rect,
     g: TrackGroupId,
     id: egui::Id,
@@ -459,7 +459,7 @@ fn rename_field(
     }
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// The demo with two track groups: its video tracks collapsed ("Picture",
     /// the bars of their events on its header's lane), its audio tracks
     /// open and selected ("Dialogue", soloed), a third audio track outside
@@ -497,7 +497,7 @@ impl BananaApp {
 fn group_button(ui: &egui::Ui, rect: Rect, id: egui::Id, on: bool, solo: bool, tip: &str) -> bool {
     let resp = ui.interact(rect, id, Sense::click());
     let painter = ui.painter();
-    let mark = if solo { theme::banana() } else { MUTE_ON };
+    let mark = if solo { theme::accent() } else { MUTE_ON };
     if on {
         painter.rect_filled(rect, 2.0, mark.gamma_multiply(0.35));
     } else if resp.hovered() {
@@ -576,7 +576,7 @@ mod tests {
     /// Selected Tracks takes them out.
     #[test]
     fn picked_tracks_group_and_ungroup() {
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         let (a1, a2, a3) = app.modify(|p| {
             (
                 p.add_track(TrackKind::Audio),

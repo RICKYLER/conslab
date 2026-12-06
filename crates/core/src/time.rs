@@ -1,6 +1,6 @@
 //! Tempo em inteiros.
 //!
-//! Todo instante do BananaV é um [`Tick`]: 1/254.016.000.000 de segundo. O número
+//! Todo instante do ConsLab é um [`Tick`]: 1/254.016.000.000 de segundo. O número
 //! é 2¹² · 3⁴ · 5⁶ · 7², então a duração de um frame ou de uma amostra é um
 //! inteiro exato para todas as taxas usuais — 23,976 / 24 / 25 / 29,97 / 30 /
 //! 50 / 59,94 / 60 / 120 fps e 8 / 11,025 / 16 / 22,05 / 32 / 44,1 / 48 / 88,2 /

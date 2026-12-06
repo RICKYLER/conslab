@@ -8,7 +8,7 @@
 //! first tap ⌊c − 3.5⌋, each weighed by the kernel at the distance of its
 //! middle, the weights summing to 1, edges held —, rows first. VEGAS's
 //! enhancement is a learned filter on the luma whose tables are not
-//! readable; BananaV's lifts the luma's detail (its difference from the
+//! readable; ConsLab's lifts the luma's detail (its difference from the
 //! binomial 3 × 3 around it) by the Enhancement level (and External alpha)
 //! where it stands out of the noise Noise sensitivity allows, the color
 //! kept. The Cutout's point is dragged on the preview, its window drawn.

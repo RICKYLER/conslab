@@ -9,7 +9,7 @@ use crate::i18n::tr;
 use bv_core::Tick;
 use bv_timeline::{MediaId, MediaInfo};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::tabs::master::MeterState;
 
 /// The preview playing.
@@ -30,7 +30,7 @@ pub(crate) struct PreviewState {
     pub meters: MeterState,
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Plays media `media` of the project from `from` (its time) through
     /// the preview bus.
     pub(crate) fn preview_media(&mut self, media: MediaId, from: Tick) {
@@ -126,7 +126,7 @@ impl BananaApp {
     }
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// View › Mixer Preview Fader on, the Preview fader at −6 dB and its
     /// meter showing a preview's peaks; Project Media's Auto Preview on
     /// (screen tests; the settings in memory).
@@ -148,7 +148,7 @@ mod tests {
     #[test]
     fn stop_takes_the_trimmers_cursor_back_and_pause_leaves_it() {
         let s = Tick::from_seconds;
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.load_demo();
         let id = app.project().media[0].id;
         let info = app.project().media[0].clone();

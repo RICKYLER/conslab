@@ -13,7 +13,7 @@ use bv_core::Tick;
 use bv_timeline::{KeyCurve, Project, SurroundOwner, TrackKind};
 
 use super::{Layout, TimelineView};
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, Align2, Color32, FontId, Rect, Sense, Stroke, pos2, vec2};
 use crate::i18n::tr;
 use crate::theme;
@@ -44,7 +44,7 @@ pub(crate) fn height(view: &TimelineView, project: &Project, owner: SurroundOwne
 pub(super) fn ui(
     view: &mut TimelineView,
     ui: &mut egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     l: &Layout,
     project: &Project,
 ) {
@@ -87,7 +87,7 @@ pub(super) fn ui(
 fn row_ui(
     view: &mut TimelineView,
     ui: &mut egui::Ui,
-    app: &mut BananaApp,
+    app: &mut ConsLabApp,
     l: &Layout,
     owner: SurroundOwner,
     lane: Rect,

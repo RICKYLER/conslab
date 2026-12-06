@@ -628,7 +628,7 @@ impl Project {
     /// The points of track `track`'s `kind` envelope at `times` as they
     /// were in `before` moved `delta` later (earlier when negative, none
     /// before the start): those picked along with events (Options ›
-    /// BananaV Mods: Envelope points with events). A moved point takes the
+    /// ConsLab Mods: Envelope points with events). A moved point takes the
     /// place of one where it lands; the envelope keeps a point at the
     /// start, with the value it had there.
     pub fn carry_picked_points(

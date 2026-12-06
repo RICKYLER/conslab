@@ -1,6 +1,6 @@
 [package]
-name = "bv-banana"
-description = "Banana Split: ConsLab's own pack of creative effects, transitions and generators, drawn by the graphics card and the processor from one set of kernels."
+name = "bv-conslab"
+description = "ConsLab Pack: ConsLab's own pack of creative effects, transitions and generators, drawn by the graphics card and the processor from one set of kernels."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

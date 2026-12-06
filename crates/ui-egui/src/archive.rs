@@ -26,7 +26,7 @@ use std::time::Duration;
 use bv_core::{Tick, TimeRange};
 use bv_timeline::{ImageSequence, MediaId, MediaInfo, MediaSource, Project};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, RichText};
 use crate::i18n::tr;
 
@@ -554,7 +554,7 @@ pub(crate) struct ArchiveDialog {
     summary: Option<CopyPlan>,
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// File › Export › Project Archive: its dialog, the archive in a folder
     /// of its own beside the project (or in the documents).
     pub(crate) fn open_archive_dialog(&mut self) {
@@ -583,7 +583,7 @@ impl BananaApp {
     }
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// The Project Archive dialog open on an archive in the system's temp
     /// folder (screen tests: no user's path in the pictures).
     pub fn archive_dialog_for_review(&mut self) {
@@ -637,7 +637,7 @@ fn size_text(bytes: u64) -> String {
 /// The Project Archive dialog, while open (VEGAS's, a wizard of two
 /// pages): the archive's project file and what goes with it; then what
 /// will be copied, and Finish.
-pub(crate) fn archive_dialog(ctx: &egui::Context, app: &mut BananaApp) {
+pub(crate) fn archive_dialog(ctx: &egui::Context, app: &mut ConsLabApp) {
     let Some(mut d) = app.archive_dialog.take() else {
         return;
     };
@@ -769,7 +769,7 @@ pub(crate) fn archive_dialog(ctx: &egui::Context, app: &mut BananaApp) {
 
 /// Copies the media of `plan`, then writes the project pointing at them as
 /// `path`.
-fn start_archive(app: &mut BananaApp, path: PathBuf, plan: CopyPlan) {
+fn start_archive(app: &mut ConsLabApp, path: PathBuf, plan: CopyPlan) {
     if app.copy_job.is_some() {
         app.notify(tr("Wait for the files being copied, or cancel them."));
         return;
@@ -786,7 +786,7 @@ fn start_archive(app: &mut BananaApp, path: PathBuf, plan: CopyPlan) {
     }));
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Save As with File › Copy Media with Project on: the project's media
     /// from outside its folder copied into it; the project then points at
     /// the copies and is saved again.
@@ -835,7 +835,7 @@ pub(crate) struct CopyMediaDialog {
 /// Save As's Copy Media dialog, while open (VEGAS's): Copy source media,
 /// or Create trimmed copies of source media with their Extra head and
 /// tail; OK copies, Cancel leaves the media where they are.
-pub(crate) fn copy_media_dialog(ctx: &egui::Context, app: &mut BananaApp) {
+pub(crate) fn copy_media_dialog(ctx: &egui::Context, app: &mut ConsLabApp) {
     let Some(mut d) = app.copy_media_dialog.take() else {
         return;
     };
@@ -893,7 +893,7 @@ pub(crate) fn copy_media_dialog(ctx: &egui::Context, app: &mut BananaApp) {
 
 /// Follows the copying: when it ends, says so (Save As's copies: the
 /// project points at them and is saved again).
-pub(crate) fn follow(app: &mut BananaApp, ctx: &egui::Context) {
+pub(crate) fn follow(app: &mut ConsLabApp, ctx: &egui::Context) {
     let Some(job) = &app.copy_job else {
         return;
     };
@@ -946,7 +946,7 @@ pub(crate) fn follow(app: &mut BananaApp, ctx: &egui::Context) {
 }
 
 /// The status bar's part while files are copied: Cancel, how far, what.
-pub(crate) fn status(app: &BananaApp, ui: &mut egui::Ui) {
+pub(crate) fn status(app: &ConsLabApp, ui: &mut egui::Ui) {
     let Some(job) = &app.copy_job else {
         return;
     };
@@ -1189,7 +1189,7 @@ mod tests {
         use egui_kittest::kittest::Queryable;
         crate::i18n::set_language(crate::i18n::Language::English);
         let (src, dst) = (temp("ui-src"), temp("ui-dst"));
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.welcome_for_review("closed");
         let (p, _) = project(&src, &dst);
         app.modify(|q| *q = p);
@@ -1202,7 +1202,7 @@ mod tests {
             .with_size(vec2(1600.0, 960.0))
             .with_step_dt(1.0 / 60.0)
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     crate::apply_theme(ui.ctx());
                     app.frame(ui);
                 },

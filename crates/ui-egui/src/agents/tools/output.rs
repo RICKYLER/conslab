@@ -9,7 +9,7 @@ use serde_json::{Value, json};
 
 use super::{Args, Kind, Tool, arg, fps, secs};
 use crate::agents::{Outcome, Output};
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::i18n::tr;
 use crate::render::templates::Template;
 
@@ -50,7 +50,7 @@ fn shrink(w: u32, h: u32, rgba: &[u8], width: u32) -> (u32, u32, Vec<u8>) {
 }
 
 /// The frame at `at`, drawn as a render draws it, over black.
-fn frame(app: &mut BananaApp, at: Tick, width: Option<u32>) -> Result<(u32, u32, Vec<u8>), String> {
+fn frame(app: &mut ConsLabApp, at: Tick, width: Option<u32>) -> Result<(u32, u32, Vec<u8>), String> {
     app.agent_sync_engine();
     let (w, h, rgba) = app
         .engine
@@ -62,7 +62,7 @@ fn frame(app: &mut BananaApp, at: Tick, width: Option<u32>) -> Result<(u32, u32,
     })
 }
 
-fn preview_frame(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
+fn preview_frame(app: &mut ConsLabApp, a: &Args<'_>) -> Outcome {
     let at = a.opt_time("at")?.unwrap_or(app.cursor);
     let width = a
         .opt_u64("width")?
@@ -95,7 +95,7 @@ fn writable(path: &Path, overwrite: bool) -> Result<(), String> {
     Ok(())
 }
 
-fn export_frame(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
+fn export_frame(app: &mut ConsLabApp, a: &Args<'_>) -> Outcome {
     let path = PathBuf::from(a.str("path")?);
     writable(&path, a.bool_or("overwrite", false)?)?;
     let at = a.opt_time("at")?.unwrap_or(app.cursor);
@@ -106,7 +106,7 @@ fn export_frame(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
     done(json!({"path": path.to_string_lossy(), "at": secs(at), "width": w, "height": h}))
 }
 
-fn template_json(t: &Template, app: &BananaApp) -> Value {
+fn template_json(t: &Template, app: &ConsLabApp) -> Value {
     let s = &app.project().settings;
     json!({
         "id": t.id,
@@ -120,7 +120,7 @@ fn template_json(t: &Template, app: &BananaApp) -> Value {
     })
 }
 
-fn list_render_templates(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
+fn list_render_templates(app: &mut ConsLabApp, a: &Args<'_>) -> Outcome {
     let search = a.opt_str("search")?.map(str::to_lowercase);
     let ready_only = a.bool_or("ready_only", true)?;
     let list: Vec<Value> = crate::render::all_templates(app)
@@ -140,7 +140,7 @@ fn list_render_templates(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
 
 /// The template `wanted` names (its id or its name), else the best for a
 /// file of `ext`: ready, its picture the project's size and rate.
-fn pick_template(app: &BananaApp, wanted: Option<&str>, ext: &str) -> Result<Template, String> {
+fn pick_template(app: &ConsLabApp, wanted: Option<&str>, ext: &str) -> Result<Template, String> {
     let all = crate::render::all_templates(app);
     if let Some(w) = wanted {
         let t = all
@@ -177,7 +177,7 @@ fn pick_template(app: &BananaApp, wanted: Option<&str>, ext: &str) -> Result<Tem
         .ok_or_else(|| trf!("No render template makes .{} files here: give \"template\" (list_render_templates gives them).", ext))
 }
 
-fn render(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
+fn render(app: &mut ConsLabApp, a: &Args<'_>) -> Outcome {
     if app.agent_render_running() {
         return Err(tr(
             "A render is going on: wait for it (render_status) or cancel it (cancel_render).",
@@ -225,7 +225,7 @@ fn render(app: &mut BananaApp, a: &Args<'_>) -> Outcome {
     }))
 }
 
-fn render_status(app: &mut BananaApp, _: &Args<'_>) -> Outcome {
+fn render_status(app: &mut ConsLabApp, _: &Args<'_>) -> Outcome {
     let Some((job, path, p)) = app.agent_render_status() else {
         return Err(tr("No render was started.").into());
     };
@@ -247,7 +247,7 @@ fn render_status(app: &mut BananaApp, _: &Args<'_>) -> Outcome {
     }))
 }
 
-fn cancel_render(app: &mut BananaApp, _: &Args<'_>) -> Outcome {
+fn cancel_render(app: &mut ConsLabApp, _: &Args<'_>) -> Outcome {
     if !app.agent_render_running() {
         return Err(tr("No render is going on.").into());
     }

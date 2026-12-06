@@ -1,4 +1,4 @@
-//! The host as BananaV's plug-ins see it: the suites it hands out, and thin
+//! The host as ConsLab's plug-ins see it: the suites it hands out, and thin
 //! wrappers over its handles — property sets, parameters, clips and their
 //! images, threads and the draw suite. The plug-ins only call what the
 //! OpenFX specification defines through them, so they run in any host.

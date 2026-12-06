@@ -2,7 +2,7 @@
 //! libavformat reads the files, libavcodec decodes them — on the processor,
 //! or on the graphics card through VA-API, NVIDIA's decoder or the Mac's
 //! VideoToolbox — and encodes (x264, x265, SVT-AV1, NVENC, VA-API,
-//! VideoToolbox…), libswscale converts the pictures in layouts BananaV has
+//! VideoToolbox…), libswscale converts the pictures in layouts ConsLab has
 //! no copy of its own for.
 //!
 //! The API is that of the Windows modules (`imp`, `encode`, `encoders`)
@@ -356,7 +356,7 @@ impl Drop for BufferRef {
     }
 }
 
-/// Converts pictures of layouts BananaV has no copy of its own for
+/// Converts pictures of layouts ConsLab has no copy of its own for
 /// (libswscale), keeping their matrix and range (RGB: full range).
 pub(crate) struct Converter {
     ctx: *mut ff::SwsContext,
@@ -547,7 +547,7 @@ pub(crate) unsafe fn decodable(par: *const ff::AVCodecParameters) -> bool {
     unsafe { !ff::avcodec_find_decoder((*par).codec_id).is_null() }
 }
 
-/// The code BananaV knows a stream's format by ([`crate::VideoInfo::codec`]):
+/// The code ConsLab knows a stream's format by ([`crate::VideoInfo::codec`]):
 /// the one Windows gives it, so that both systems tell formats apart alike.
 ///
 /// # Safety

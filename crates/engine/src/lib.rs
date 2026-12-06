@@ -775,8 +775,8 @@ impl Engine {
     ) -> Option<[[f64; 2]; 4]> {
         let values = effect_values(values);
         let values = bv_effects::accel::Values(&values);
-        if bv_banana::is_own(id) {
-            return bv_banana::tracked_region(id, values, aspect);
+        if bv_conslab::is_own(id) {
+            return bv_conslab::tracked_region(id, values, aspect);
         }
         bv_effects::tracked_region(id, values, aspect, mask)
     }

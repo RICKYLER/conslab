@@ -728,7 +728,7 @@ mod tests {
 
 #[cfg(test)]
 mod pack_tests {
-    /// Banana Split's effects, which the interface translates by value,
+    /// ConsLab Pack's effects, which the interface translates by value,
     /// have their Portuguese: names, groups, descriptions, settings,
     /// hints, choices and presets.
     #[test]
@@ -739,7 +739,7 @@ mod pack_tests {
         let mut lacking = std::collections::BTreeSet::new();
         let mut effects = 0;
         for info in bv_ofx::registry().known() {
-            if !bv_engine::plugins::is_banana_split(&info) {
+            if !bv_engine::plugins::is_conslab_pack(&info) {
                 continue;
             }
             effects += 1;

@@ -13,13 +13,13 @@ use std::time::SystemTime;
 
 use bv_timeline::{MediaId, MediaSource};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::i18n::tr;
 
 /// Each media file, when it last changed and how long it is.
 pub(crate) type FileStamps = Vec<(String, Option<SystemTime>, u64)>;
 
-impl BananaApp {
+impl ConsLabApp {
     /// Whether the project file `path` can't be nested in the open project:
     /// it is the open project's own file, or nests it at some depth.
     pub(crate) fn nests_open_project(&self, path: &Path) -> bool {
@@ -209,13 +209,13 @@ mod tests {
             b
         };
         std::fs::write(&path, wave(2)).unwrap();
-        let mut app = BananaApp::new(crate::egui::Context::default());
+        let mut app = ConsLabApp::new(crate::egui::Context::default());
         let info = bv_engine::Engine::probe_file(&path.to_string_lossy()).unwrap();
         let id = app.modify(|p| {
             *p = bv_timeline::Project::new(ProjectSettings::default());
             p.add_media(info)
         });
-        let length = |app: &BananaApp| app.project().media(id).unwrap().duration;
+        let length = |app: &ConsLabApp| app.project().media(id).unwrap().duration;
         assert_eq!(length(&app), Tick::from_seconds(2));
         // ConsLab away; the file rendered again, longer.
         app.follow_changed_files(false);

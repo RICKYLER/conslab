@@ -211,7 +211,7 @@ fn a_project_comes_back_from_a_veg() {
     assert_eq!(back.markers[0].time, ms(1500));
     assert_eq!(back.regions[0].name, "Region");
     assert_eq!(back.regions[0].range.duration, Tick::from_seconds(1));
-    // The file spells Text as TEXT; BananaV's list as Text.
+    // The file spells Text as TEXT; ConsLab's list as Text.
     assert_eq!(doc.commands[0].command, "TEXT");
     assert_eq!(back.commands[0].command, "Text");
     assert_eq!(back.commands[0].parameter, "Hello");
@@ -349,7 +349,7 @@ fn paths(file: &[u8]) -> Vec<String> {
 /// `BV_VEG_SAMPLES`, the folder of `00_vazio.veg` … `39_dois_takes.veg`,
 /// each a new project with one thing changed): each read as the sample
 /// says, made a project, and written back with the same chunks as VEGAS's
-/// but the audio tracks' effect chains, which BananaV leaves out.
+/// but the audio tracks' effect chains, which ConsLab leaves out.
 #[test]
 #[ignore = "needs VEGAS's sample projects"]
 fn vegas_samples_read_and_write_back() {
@@ -399,7 +399,7 @@ fn vegas_samples_read_and_write_back() {
     );
     assert!(open("20_evento_mudo").1.tracks[0].events[0].muted);
     assert_eq!(open("21_velocidade").1.tracks[0].events[0].speed, 2.0);
-    // A new audio track's three effects, each BananaV's own.
+    // A new audio track's three effects, each ConsLab's own.
     let (_, d) = open("09_trilha_audio");
     let chain = &d.tracks[0].audio_fx;
     assert_eq!(chain.len(), 3);
@@ -470,7 +470,7 @@ fn vegas_samples_read_and_write_back() {
     );
 
     // Every sample made a project and written back: VEGAS's chunks, but
-    // what BananaV leaves out.
+    // what ConsLab leaves out.
     let left_out = [
         "L:F79298F4",
         "L:B66A95CE",
@@ -554,7 +554,7 @@ fn vegas_samples_read_and_write_back() {
             ..options()
         };
         let ours = write(&made.project, &options);
-        // The structures BananaV writes as VEGAS does, byte for byte.
+        // The structures ConsLab writes as VEGAS does, byte for byte.
         let blocks = |file: &[u8], guid: riff::Guid| -> Vec<Vec<u8>> {
             fn all<'a>(c: &riff::Chunk<'a>, g: riff::Guid, out: &mut Vec<&'a [u8]>) {
                 for k in &c.kids {
@@ -584,7 +584,7 @@ fn vegas_samples_read_and_write_back() {
         ] {
             let (a, b) = (blocks(&bytes, g), blocks(&ours, g));
             for (k, (x, y)) in a.iter().zip(&b).enumerate() {
-                // A CD index's name: BananaV's indices have none.
+                // A CD index's name: ConsLab's indices have none.
                 let cd_index = g == MARKER && x.first() == Some(&0x30);
                 // What is not written: the chains' place in their owners,
                 // the plug-ins' settings in another order (in a video event's
@@ -610,7 +610,7 @@ fn vegas_samples_read_and_write_back() {
                 }
             }
         }
-        // Track Motion: BananaV keeps its numbers shorter, without a 3D
+        // Track Motion: ConsLab keeps its numbers shorter, without a 3D
         // box's depth.
         let (a, b) = (blocks(&bytes, TRACK_MOTION), blocks(&ours, TRACK_MOTION));
         assert_eq!(a.len(), b.len(), "{name}: track motions");
@@ -755,7 +755,7 @@ fn audio_chains_bring_their_effects() {
     const EQ: &str = "8CB69A0A-10E8-11D2-9B89-00104B8D13C2";
     const COMPRESSOR: &str = "23C9F225-40EC-11D2-9D36-00C04F8EDC1E";
     // A new track's three, the EQ's third band down 6 dB, the compressor
-    // at 4:1 from -12 dB, and a plug-in BananaV does not have.
+    // at 4:1 from -12 dB, and a plug-in ConsLab does not have.
     let mut eq = vec![
         0, 0, -60, 0, 10, 10, 10, 10, 100, 300, 1000, 5000, 1, 2, 2, 3,
     ];
@@ -806,7 +806,7 @@ fn audio_chains_bring_their_effects() {
         ),
         (-12.0, 4.0, 1.0, 0.0)
     );
-    assert!(effect(3).is_none(), "not BananaV's");
+    assert!(effect(3).is_none(), "not ConsLab's");
     // A bypassed gate comes in off; a chain cut short does not read.
     let off = chain(&[(GATE, "Track Noise Gate", ints(&[3, 100, -800, 1, -1]))]);
     let fx = read::audio_chain(&off).unwrap();
@@ -816,7 +816,7 @@ fn audio_chains_bring_their_effects() {
 
 /// The plug-ins of the audio samples (`BV_VEG_SAMPLES2`, the folder of
 /// `a01_…veg` … `a51_…veg` and their `log.txt`, each a track with one
-/// plug-in at its last preset): each read as BananaV's factory preset of the
+/// plug-in at its last preset): each read as ConsLab's factory preset of the
 /// name the log gives, or its default when the log gives none.
 #[test]
 #[ignore = "needs VEGAS's sample projects"]
@@ -1405,8 +1405,8 @@ fn state_letters(bytes: &[u8]) -> String {
         .collect()
 }
 
-/// A VST 3 plug-in of a chain that is not BananaV's own comes in as
-/// BananaV's VST 3 effect: its states (the component's, the
+/// A VST 3 plug-in of a chain that is not ConsLab's own comes in as
+/// ConsLab's VST 3 effect: its states (the component's, the
 /// controller's) decoded, its name without the kind's note, and what its
 /// class says to find it among the plug-ins installed. A VST 2 plug-in's
 /// class is left out.
@@ -1496,8 +1496,8 @@ fn vst3_samples_decode_their_states() {
     assert_eq!(state("v07_dois.veg").len(), 2);
 }
 
-/// A VST 2 plug-in of a chain that BananaV has no effect of its own for
-/// comes in as BananaV's VST 2 effect: its program (the preset file the
+/// A VST 2 plug-in of a chain that ConsLab has no effect of its own for
+/// comes in as ConsLab's VST 2 effect: its program (the preset file the
 /// settings keep) as its state, its own number to find it by.
 #[test]
 fn other_vst2_plug_ins_come_with_their_program() {

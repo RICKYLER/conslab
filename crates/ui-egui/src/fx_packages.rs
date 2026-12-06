@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 use bv_timeline::Effect;
 use serde::{Deserialize, Serialize};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, RichText};
 use crate::i18n::tr;
 use crate::theme;
@@ -334,7 +334,7 @@ fn write_file(path: &Path, package: &Package) -> std::io::Result<()> {
 
 /// The Save Plug-In Package dialog (or the one renaming a package), while
 /// open.
-pub(crate) fn dialog(ctx: &egui::Context, app: &mut BananaApp) {
+pub(crate) fn dialog(ctx: &egui::Context, app: &mut ConsLabApp) {
     let Some(mut d) = app.fx_packages.dialog.take() else {
         return;
     };
@@ -406,7 +406,7 @@ pub(crate) fn dialog(ctx: &egui::Context, app: &mut BananaApp) {
 }
 
 /// Asks before package `name` and its file are deleted.
-pub(crate) fn ask_delete(app: &mut BananaApp, name: &str, audio: bool) {
+pub(crate) fn ask_delete(app: &mut ConsLabApp, name: &str, audio: bool) {
     app.ask_user(crate::ask::Ask {
         title: tr("Delete Filter Package").into(),
         text: trf!(
@@ -424,7 +424,7 @@ pub(crate) fn ask_delete(app: &mut BananaApp, name: &str, audio: bool) {
 /// Opens the packages' folder in the system's file manager (made first
 /// when there is none yet): the Filter Packages category's Explore
 /// Effect Filters Folder.
-pub(crate) fn explore(app: &mut BananaApp) {
+pub(crate) fn explore(app: &mut ConsLabApp) {
     let Some(dir) = app.fx_packages.dir().map(Path::to_path_buf) else {
         return;
     };
@@ -435,7 +435,7 @@ pub(crate) fn explore(app: &mut BananaApp) {
     }
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Filter packages kept in memory, never read from or written to the
     /// user's folder (screen tests).
     pub fn fx_packages_for_review(&mut self) {
@@ -446,7 +446,7 @@ impl BananaApp {
     /// "Filter Packages"…), for screen tests.
     pub fn video_fx_category_for_review(&mut self, name: &str) {
         let names = [
-            "Banana Split",
+            "ConsLab Pack",
             "AI/ML",
             "Creative",
             "Color",
@@ -582,7 +582,7 @@ mod tests {
         use egui_kittest::Harness;
         use egui_kittest::kittest::Queryable;
         crate::i18n::set_language(crate::i18n::Language::English);
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         app.welcome_for_review("closed");
         app.load_demo();
         let p = app.project();
@@ -599,7 +599,7 @@ mod tests {
             .with_size(vec2(1600.0, 960.0))
             .with_step_dt(1.0 / 60.0)
             .build_ui_state(
-                |ui, app: &mut BananaApp| {
+                |ui, app: &mut ConsLabApp| {
                     crate::apply_theme(ui.ctx());
                     app.frame(ui);
                 },

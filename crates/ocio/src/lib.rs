@@ -1,4 +1,4 @@
-//! Color management as OpenColorIO's. BananaV reads OpenColorIO
+//! Color management as OpenColorIO's. ConsLab reads OpenColorIO
 //! configurations ([`Config`]: their YAML, profile versions 1 and 2 —
 //! color spaces, roles, displays and views, view transforms, looks) and
 //! works out their conversions itself ([`Processor`]): matrices, curves,
@@ -6,9 +6,9 @@
 //! encodings, Looks and SDR output transforms ([`aces`], ported from the
 //! Academy's reference), cameras' log encodings, displays' encodings.
 //! Processors are worked out exactly; `bv-gpu` has a kernel for each step
-//! BananaV's own configuration uses (the same math).
+//! ConsLab's own configuration uses (the same math).
 //!
-//! BananaV's own configuration ([`builtin`]) is ACES 1.3's, written for
+//! ConsLab's own configuration ([`builtin`]) is ACES 1.3's, written for
 //! it: ACES2065-1 the scene reference, CIE XYZ (D65) the displays'.
 
 pub mod aces;
@@ -27,13 +27,13 @@ pub use config::{
 };
 pub use processor::Processor;
 
-/// BananaV's ACES 1.3 configuration, as text.
+/// ConsLab's ACES 1.3 configuration, as text.
 pub const BUILTIN_CONFIG: &str = include_str!("../configs/conslab-aces-1.3.ocio");
 
-/// BananaV's ACES 1.3 configuration.
+/// ConsLab's ACES 1.3 configuration.
 pub fn builtin() -> &'static Config {
     static CONFIG: std::sync::OnceLock<Config> = std::sync::OnceLock::new();
     CONFIG.get_or_init(|| {
-        Config::parse(BUILTIN_CONFIG, None).expect("BananaV's own configuration reads")
+        Config::parse(BUILTIN_CONFIG, None).expect("ConsLab's own configuration reads")
     })
 }

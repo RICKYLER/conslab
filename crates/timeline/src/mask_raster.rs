@@ -4,7 +4,7 @@
 //! line (sixteen bands a line with anti-aliasing) and filled from one
 //! crossing to the next, in 8-bit steps; a feather is a recursive Gaussian
 //! over the filled path, a one-way one bent by a curve, kept at full
-//! precision so it fades without bands (BananaV's own: VEGAS's comes out in
+//! precision so it fades without bands (ConsLab's own: VEGAS's comes out in
 //! whole steps); the paths then add up or take away, each as far as its
 //! opacity says.
 

@@ -1,4 +1,4 @@
-//! Credit Roll through BananaV's OpenFX host, as any host runs it: the
+//! Credit Roll through ConsLab's OpenFX host, as any host runs it: the
 //! Position box and the settings each effect uses, and the credits and
 //! properties read from and written to files as soon as one is picked.
 
@@ -19,7 +19,7 @@ fn plugin() -> &'static Arc<Plugin> {
                 bv_effects::get_plugin,
                 None,
             );
-            let (plugins, failures) = bin.plugins().expect("BananaV's effects load");
+            let (plugins, failures) = bin.plugins().expect("ConsLab's effects load");
             assert!(failures.is_empty(), "{failures:?}");
             plugins
         })

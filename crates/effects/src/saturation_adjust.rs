@@ -3,7 +3,7 @@
 //! Low below it and by High above it.
 //!
 //! VEGAS's math, measured on its pictures: each color (of the values the
-//! host hands over: in BananaV's 8-bit projects, as VEGAS's, the encoded
+//! host hands over: in ConsLab's 8-bit projects, as VEGAS's, the encoded
 //! ones) moves toward or away from its gray, BT.601's luma — the gray it
 //! keeps when its color is taken away —, scaled by 1 + the adjustment for
 //! its saturation; the saturation is the color's distance from that gray,

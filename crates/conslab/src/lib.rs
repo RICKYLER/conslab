@@ -1,14 +1,14 @@
-//! Banana Split: BananaV's own pack of effects, transitions and
-//! generators, written as OpenFX plug-ins that BananaV hosts as it hosts
-//! its own (`apps/ofx-bundle` puts them in `BananaV.ofx` for other hosts).
+//! ConsLab Pack: ConsLab's own pack of effects, transitions and
+//! generators, written as OpenFX plug-ins that ConsLab hosts as it hosts
+//! its own (`apps/ofx-bundle` puts them in `ConsLab.ofx` for other hosts).
 //!
 //! An effect ([`fx::Fx`]) is a description — its settings, presets and
 //! handles — and a function that turns its settings' values into the steps
 //! of a frame ([`graph::Graph`]): kernels run one after another. Each
 //! kernel is written once, in the shading language (`kernels/*.wgsl`): the
-//! graphics card runs it as it is (`bv-gpu`'s `compositor/banana.rs`), the
+//! graphics card runs it as it is (`bv-gpu`'s `compositor/conslab.rs`), the
 //! processor runs the Rust that `gen/gen.rs` writes from it
-//! (`generated.rs`, `cargo xtask banana`), so both draw alike.
+//! (`generated.rs`, `cargo xtask conslab`), so both draw alike.
 //!
 //! Lengths are percents of the frame's height and places parts of the
 //! frame; noise counts the full frame's pixels: a preview of any quality

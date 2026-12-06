@@ -1,6 +1,6 @@
 /* Calls into plug-ins behind a guard on macOS (see guard.rs): a crash in a
    plug-in — a bad memory access, an illegal instruction, a C++ exception
-   it lets out (std::terminate, then abort) — comes back to BananaV as the
+   it lets out (std::terminate, then abort) — comes back to ConsLab as the
    signal and the address of the instruction instead of ending the
    program. The handlers are installed before any plug-in's code is
    loaded: a plug-in that installs its own later is asked first, as it

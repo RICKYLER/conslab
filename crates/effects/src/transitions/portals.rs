@@ -1,5 +1,5 @@
 //! Portals as VEGAS draws it: squares of the second picture come in over
-//! the first one at random places — BananaV's seeded random numbers
+//! the first one at random places — ConsLab's seeded random numbers
 //! (`r250.rs`), so a seed always gives the same pattern —, each
 //! showing a part of the picture
 //! moved and scaled a little by Max offset and Max scale, as transparent

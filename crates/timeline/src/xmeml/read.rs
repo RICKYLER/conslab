@@ -37,7 +37,7 @@ fn effect_of(effect: &Element) -> String {
 }
 
 /// A clip item's Time Remap effect: its constant speed (1 for 100 %), and
-/// whether it was more than BananaV keeps (a speed that changes or
+/// whether it was more than ConsLab keeps (a speed that changes or
 /// reverses). `None` without one.
 fn speed_of(item: &Element) -> Option<(f64, bool)> {
     let effect = item
@@ -163,7 +163,7 @@ impl Trans {
         }
     }
 
-    /// The transition BananaV draws for it, between pictures.
+    /// The transition ConsLab draws for it, between pictures.
     fn picture(&self) -> Transition {
         let e = &self.effect;
         if ["dip", "fade in fade out", "black", "white"]
@@ -203,7 +203,7 @@ impl Trans {
     }
 }
 
-/// An opacity's or a gain's keyframes as far as BananaV keeps them: the
+/// An opacity's or a gain's keyframes as far as ConsLab keeps them: the
 /// level, and fades at the clip's ends (its media's frames).
 #[derive(Clone, Copy, Debug, Default)]
 struct Level {
@@ -306,7 +306,7 @@ struct Item<'a> {
 enum Entry<'a> {
     Clip(Box<Item<'a>>),
     Trans(Trans),
-    /// Something BananaV leaves out (another generator, a multiclip).
+    /// Something ConsLab leaves out (another generator, a multiclip).
     Other,
 }
 

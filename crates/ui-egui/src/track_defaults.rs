@@ -9,7 +9,7 @@
 
 use bv_timeline::{TrackId, TrackKind};
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, RichText};
 use crate::i18n::tr;
 use crate::settings::KindDefaults;
@@ -97,7 +97,7 @@ pub(crate) struct DefaultsWatch {
     counter: u64,
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Opens Set Default Track Properties on track `track` (each box ticked
     /// where its kind's default is set now).
     pub(crate) fn open_track_defaults(&mut self, track: TrackId) {
@@ -274,7 +274,7 @@ mod tests {
     /// clears them.
     #[test]
     fn new_tracks_take_the_defaults() {
-        let mut app = BananaApp::new(egui::Context::default());
+        let mut app = ConsLabApp::new(egui::Context::default());
         let a = app.modify(|p| p.add_track(TrackKind::Audio));
         app.modify(|p| {
             let t = p.track_by_id_mut(a).unwrap();

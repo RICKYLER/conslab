@@ -1,4 +1,4 @@
-//! BananaV's effects as other OFX hosts get them: the `bananav-ofx`
+//! ConsLab's effects as other OFX hosts get them: the `bananav-ofx`
 //! binary built, put in a bundle, found and loaded from it.
 
 use std::sync::Arc;
@@ -32,7 +32,7 @@ fn the_bundle_loads_in_a_host_and_crops() {
     let bin = Binary::load(&binaries[0]).expect("it loads");
     let (plugins, failures) = bin.plugins().unwrap();
     assert!(failures.is_empty(), "{failures:?}");
-    // Banana Split's after BananaV's own.
+    // ConsLab Pack's after ConsLab's own.
     let (pack, own): (Vec<_>, Vec<_>) = plugins
         .iter()
         .map(|p| p.info.identifier.as_str())

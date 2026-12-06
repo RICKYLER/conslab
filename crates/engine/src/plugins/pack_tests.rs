@@ -1,4 +1,4 @@
-//! Banana Split's effects through the engine: as OpenFX plug-ins on the
+//! ConsLab Pack's effects through the engine: as OpenFX plug-ins on the
 //! processor, by their steps on the card.
 
 #![allow(clippy::print_stdout)]
@@ -6,11 +6,11 @@
 use super::tests::{StaysOnCard, card, own_fx};
 use super::*;
 use crate::accel::{Accel, Painter};
-use bv_banana::fx::Kind;
+use bv_conslab::fx::Kind;
 use bv_timeline::{Generator, Project, ProjectSettings};
 
-fn id(fx: &bv_banana::fx::Fx) -> String {
-    format!("{}{}", bv_banana::ID_PREFIX, fx.id)
+fn id(fx: &bv_conslab::fx::Fx) -> String {
+    format!("{}{}", bv_conslab::ID_PREFIX, fx.id)
 }
 
 /// Moving clouds.
@@ -23,7 +23,7 @@ fn clouds(p: &mut Project, preset: Option<&str>) -> bv_timeline::MediaId {
 }
 
 /// A project that shows `fx`, and when.
-fn project(fx: &bv_banana::fx::Fx, float: bool, preset: Option<&str>) -> (Project, Tick) {
+fn project(fx: &bv_conslab::fx::Fx, float: bool, preset: Option<&str>) -> (Project, Tick) {
     let mut p = Project::new(ProjectSettings::default());
     if float {
         p.settings.pixel_format = bv_timeline::PixelFormat::Float32Full;
@@ -81,7 +81,7 @@ fn the_pack_draws_alike_in_a_projects_frames() {
     let black = [0.0, 0.0, 0.0, 1.0];
     let size = (256, 144);
     let mut runs = Vec::new();
-    for (n, fx) in bv_banana::all().iter().enumerate() {
+    for (n, fx) in bv_conslab::all().iter().enumerate() {
         let float = n % 2 == 1;
         let (p, at) = project(fx, float, None);
         let c = painter.linear(&p, at, size, &mut VideoPool::new(), black);
@@ -117,7 +117,7 @@ fn kept_frames_are_the_ones_worked_out_anew() {
     let accel = Accel::new(Arc::new(|| {}));
     let black = [0.0, 0.0, 0.0, 1.0];
     let size = (192, 108);
-    let fx = bv_banana::all()
+    let fx = bv_conslab::all()
         .iter()
         .find(|f| f.is_temporal())
         .expect("one that reads other frames");
@@ -194,7 +194,7 @@ fn the_packs_times() {
         only.as_ref()
             .is_none_or(|o| o.split(',').any(|w| w.trim() == id))
     };
-    runs.extend(bv_banana::all().iter().filter(|f| wanted(f.id)).map(|fx| {
+    runs.extend(bv_conslab::all().iter().filter(|f| wanted(f.id)).map(|fx| {
         let (p, at) = project(fx, false, None);
         (fx.id.to_string(), p, at)
     }));
@@ -244,6 +244,6 @@ fn the_packs_start() {
     println!("registered in {:?}", start.elapsed());
     let known = bv_ofx::registry().known();
     let took = start.elapsed();
-    let pack = known.iter().filter(|i| is_banana_split(i)).count();
+    let pack = known.iter().filter(|i| is_conslab_pack(i)).count();
     println!("{} plug-ins, {pack} of the pack, in {took:?}", known.len());
 }

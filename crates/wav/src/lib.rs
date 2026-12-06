@@ -446,7 +446,7 @@ pub struct WavWriter<W: Write + Seek> {
 }
 
 /// The project a WAV file was rendered from, when its renderer kept the
-/// path (BananaV's `bvpr` chunk: Render's "Save project as path
+/// path (ConsLab's `bvpr` chunk: Render's "Save project as path
 /// reference in rendered file").
 pub fn read_project_reference<R: Read + Seek>(r: &mut R) -> Result<Option<String>> {
     let (chunks, _) = chunks(r)?;
@@ -662,7 +662,7 @@ mod tests {
     #[test]
     fn broadcast_wave_time_reference_round_trips() {
         let bext = Bext {
-            originator: "BananaV".into(),
+            originator: "ConsLab".into(),
             originator_reference: "BV-1".into(),
             date: "2026-10-16".into(),
             time: "10:20:30".into(),
@@ -686,7 +686,7 @@ mod tests {
         let mut r = WavReader::new(Cursor::new(bytes.clone())).unwrap();
         assert_eq!(r.info.frames, 64);
         assert_eq!(r.read_planar(0, 64).unwrap()[0].len(), 64);
-        assert!(bytes.windows(7).any(|w| w == b"BananaV"));
+        assert!(bytes.windows(7).any(|w| w == b"ConsLab"));
     }
 
     #[test]

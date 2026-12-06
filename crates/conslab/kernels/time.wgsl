@@ -1,4 +1,4 @@
-// Banana Split's effects of time: frames mixed with others, and frames
+// ConsLab Pack's effects of time: frames mixed with others, and frames
 // changed as time goes.
 
 // Three frames: f0-2 how much of each (they are made to sum to 1 when f3

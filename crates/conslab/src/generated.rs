@@ -1,5 +1,5 @@
 //! The kernels on the processor: written by `gen/gen.rs` from
-//! `kernels/*.wgsl` (`BV_BANANA_WRITE=1 cargo test -p bv-banana --test
+//! `kernels/*.wgsl` (`BV_BANANA_WRITE=1 cargo test -p bv-conslab --test
 //! generated`). Never edited by hand.
 #![allow(clippy::all, unused)]
 

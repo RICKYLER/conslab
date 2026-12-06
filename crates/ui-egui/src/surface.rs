@@ -32,7 +32,7 @@ use bv_timeline::{
     AutomationMode, BusId, InputMonitor, Output, PanMode, SendTo, Strip, TrackId, TrackKind,
 };
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::automation::{AutoOwner, TrackControl};
 use crate::commands::Cmd;
 use crate::egui;
@@ -428,7 +428,7 @@ fn fx_params(e: &bv_timeline::Effect) -> usize {
     }
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// Whether device `index` is a Mackie Control Extender.
     fn is_extender(&self, index: usize) -> bool {
         self.settings
@@ -2309,7 +2309,7 @@ const SCRIPTS: [Cmd; 10] = {
 mod tests {
     use super::*;
 
-    fn surface(app: &mut BananaApp, extenders: u32) {
+    fn surface(app: &mut ConsLabApp, extenders: u32) {
         app.settings.prefs.external_control = true;
         app.settings.prefs.control_devices = (0..=extenders)
             .map(|i| ControlDevice {
@@ -2353,7 +2353,7 @@ mod tests {
 
     #[test]
     fn a_surface_moves_tracks_and_plays() {
-        let mut app = BananaApp::new(crate::egui::Context::default());
+        let mut app = ConsLabApp::new(crate::egui::Context::default());
         app.load_demo();
         surface(&mut app, 0);
         let tracks = app.surface_tracks(0);
@@ -2396,11 +2396,11 @@ mod tests {
     /// tracks and the busses, then the tracks again.
     #[test]
     fn shift_meters_puts_the_busses_on_the_strips() {
-        let mut app = BananaApp::new(crate::egui::Context::default());
+        let mut app = ConsLabApp::new(crate::egui::Context::default());
         app.load_demo();
         surface(&mut app, 0);
         let busses: Vec<BusId> = (0..2).filter_map(|_| app.modify(|p| p.add_bus())).collect();
-        let shift_meters = |app: &mut BananaApp| {
+        let shift_meters = |app: &mut ConsLabApp| {
             app.surface_message(0, [0x90, note::SHIFT, 0x7F]);
             app.surface_message(0, [0x90, note::METERS, 0x7F]);
             app.surface_message(0, [0x90, note::SHIFT, 0x00]);
@@ -2414,7 +2414,7 @@ mod tests {
         // The fader to -6 dB: the bus's level; its MUTE and SOLO; its pan.
         let v = gain_to_fader(0.5);
         app.surface_message(0, [0xE0, (v & 0x7F) as u8, (v >> 7) as u8]);
-        let bus = |app: &BananaApp| app.project().bus(busses[0]).unwrap().channel.clone();
+        let bus = |app: &ConsLabApp| app.project().bus(busses[0]).unwrap().channel.clone();
         assert!((10f32.powf(bus(&app).gain_db / 20.0) - 0.5).abs() < 1e-3);
         app.surface_message(0, [0x90, note::MUTE, 0x7F]);
         app.surface_message(0, [0x90, note::SOLO, 0x7F]);
@@ -2443,7 +2443,7 @@ mod tests {
 
     #[test]
     fn extenders_take_the_next_tracks_and_bank_together() {
-        let mut app = BananaApp::new(crate::egui::Context::default());
+        let mut app = ConsLabApp::new(crate::egui::Context::default());
         for _ in 0..20 {
             app.modify(|p| p.add_track(TrackKind::Audio));
         }
@@ -2470,7 +2470,7 @@ mod tests {
 
     #[test]
     fn sends_inserts_and_settings_work_the_strips() {
-        let mut app = BananaApp::new(crate::egui::Context::default());
+        let mut app = ConsLabApp::new(crate::egui::Context::default());
         let t = app.modify(|p| p.add_track(TrackKind::Audio));
         app.modify(|p| p.add_bus());
         surface(&mut app, 0);
@@ -2525,7 +2525,7 @@ mod tests {
 
     #[test]
     fn pe_v_pot_6_takes_a_preset() {
-        let mut app = BananaApp::new(crate::egui::Context::default());
+        let mut app = ConsLabApp::new(crate::egui::Context::default());
         app.load_demo();
         surface(&mut app, 0);
         let t = app.surface_tracks(0)[0].unwrap();
@@ -2560,7 +2560,7 @@ mod tests {
 
     #[test]
     fn the_users_mapping_comes_before_the_defaults() {
-        let mut app = BananaApp::new(crate::egui::Context::default());
+        let mut app = ConsLabApp::new(crate::egui::Context::default());
         surface(&mut app, 0);
         app.settings.prefs.control_devices[0].mackie_map = vec![
             crate::mackie_config::MackieMapping {

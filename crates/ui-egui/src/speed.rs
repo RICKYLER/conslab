@@ -2,7 +2,7 @@
 //! bar or stepped through with K (slower) and L (faster), also while it
 //! plays.
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui;
 use crate::i18n::tr;
 
@@ -39,7 +39,7 @@ pub(crate) fn label(rate: f64) -> String {
 }
 
 /// The speed on the Video Preview's bar, beside the quality.
-pub(crate) fn menu(ui: &mut egui::Ui, app: &mut BananaApp) {
+pub(crate) fn menu(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     let button = crate::tabs::preview::text_arrow(
         ui,
         &label(app.play_rate),

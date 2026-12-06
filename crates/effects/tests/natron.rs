@@ -1,7 +1,7 @@
-//! BananaV's effects in another program's OFX host: Natron (free, from
+//! ConsLab's effects in another program's OFX host: Natron (free, from
 //! natrongithub.github.io), whose renderer runs a Python script. With
 //! `BV_NATRON` naming Natron's `bin` folder, `cargo test -p bv-effects
-//! --test natron -- --ignored` builds `BananaV.ofx`, puts it in a bundle of
+//! --test natron -- --ignored` builds `ConsLab.ofx`, puts it in a bundle of
 //! a folder of its own and has `NatronRenderer` crop its checkerboard with
 //! it (it found that hosts launch exactly the threads asked for), bend
 //! a constant's colors with Color Curves, redden a grey's midtones with
@@ -17,7 +17,7 @@ use std::time::{Duration, Instant};
 
 mod common;
 
-/// Natron's script: a checkerboard, BananaV's Crop keeping its right half
+/// Natron's script: a checkerboard, ConsLab's Crop keeping its right half
 /// (VEGAS's Crop Left Half: half the width, its middle at 0.75), written
 /// as a PNG.
 const SCRIPT: &str = r#"
@@ -35,7 +35,7 @@ writer.getParam("filename").setValue("OUT/crop_#.png")
 app.render(writer, 1, 1)
 "#;
 
-/// Natron's script: a white constant through BananaV's Color Curves with
+/// Natron's script: a white constant through ConsLab's Color Curves with
 /// its red curve flat at 0 (cyan comes out).
 const CURVES_SCRIPT: &str = r#"
 import NatronEngine
@@ -55,7 +55,7 @@ writer.getParam("filename").setValue("OUT/curves_#.png")
 app.render(writer, 1, 1)
 "#;
 
-/// Natron's script: a white constant through BananaV's Bézier Masking, its
+/// Natron's script: a white constant through ConsLab's Bézier Masking, its
 /// default mask: the rectangle in the middle, half the frame each way.
 const MASK_SCRIPT: &str = r#"
 import NatronEngine
@@ -71,7 +71,7 @@ writer.getParam("filename").setValue("OUT/mask_#.png")
 app.render(writer, 1, 1)
 "#;
 
-/// Natron's script: a middle grey through BananaV's Color Corrector with
+/// Natron's script: a middle grey through ConsLab's Color Corrector with
 /// VEGAS's Red Midtones (its Mid wheel at red, half way out). Natron has
 /// no draw suite: the wheel is the two numbers.
 const CORRECTOR_SCRIPT: &str = r#"
@@ -91,7 +91,7 @@ writer.getParam("filename").setValue("OUT/corrector_#.png")
 app.render(writer, 1, 1)
 "#;
 
-/// Natron's script: a white constant cut by BananaV's Cookie Cutter (its
+/// Natron's script: a white constant cut by ConsLab's Cookie Cutter (its
 /// circle) and given a shadow by its Layer Dimensionality, dropped away
 /// from the light, far.
 const LAYER_SCRIPT: &str = r#"
@@ -113,7 +113,7 @@ app.render(writer, 1, 1)
 "#;
 
 /// Natron's script: its checkerboard (squares 64 pixels big) through
-/// BananaV's Pixelate, nearly all the way each way: cells far bigger than
+/// ConsLab's Pixelate, nearly all the way each way: cells far bigger than
 /// the squares, each of one color.
 const PIXELATE_SCRIPT: &str = r#"
 import NatronEngine
@@ -129,7 +129,7 @@ writer.getParam("filename").setValue("OUT/pixelate_#.png")
 app.render(writer, 1, 1)
 "#;
 
-/// Natron's script: a red constant through BananaV's LUT Filter with a
+/// Natron's script: a red constant through ConsLab's LUT Filter with a
 /// table that swaps red and blue (`LUTFILE`).
 const LUT_SCRIPT: &str = r#"
 import NatronEngine
@@ -146,7 +146,7 @@ writer.getParam("filename").setValue("OUT/lut_#.png")
 app.render(writer, 1, 1)
 "#;
 
-/// Natron's script: a warm gray through BananaV's White Balance, set as
+/// Natron's script: a warm gray through ConsLab's White Balance, set as
 /// picking that same color sets it (its temperature, tint and amount).
 const WHITE_BALANCE_SCRIPT: &str = r#"
 import NatronEngine
@@ -168,7 +168,7 @@ app.render(writer, 1, 1)
 "#;
 
 /// Natron's script: an orange frame with a blue rectangle through
-/// BananaV's White Balance with Equalize Histogram (each channel stretched
+/// ConsLab's White Balance with Equalize Histogram (each channel stretched
 /// over the frame, red and green held under blue).
 const EQUALIZE_SCRIPT: &str = r#"
 import NatronEngine
@@ -192,7 +192,7 @@ writer.getParam("filename").setValue("OUT/equalize_#.png")
 app.render(writer, 1, 1)
 "#;
 
-/// Natron's script: an orange through BananaV's HSL Adjust turned half
+/// Natron's script: an orange through ConsLab's HSL Adjust turned half
 /// way round the hues.
 const HSL_SCRIPT: &str = r#"
 import NatronEngine
@@ -209,7 +209,7 @@ writer.getParam("filename").setValue("OUT/hsl_#.png")
 app.render(writer, 1, 1)
 "#;
 
-/// Natron's script: an orange frame through BananaV's Picture In Picture
+/// Natron's script: an orange frame through ConsLab's Picture In Picture
 /// at its defaults (half the frame, in its middle) and pinned in Free Form.
 const PIP_SCRIPT: &str = r#"
 import NatronEngine
@@ -230,7 +230,7 @@ writer.getParam("filename").setValue("OUT/pinned_#.png")
 app.render(writer, 1, 1)
 "#;
 
-/// Natron's script: a strong sky blue through BananaV's Saturation Adjust
+/// Natron's script: a strong sky blue through ConsLab's Saturation Adjust
 /// with High at -1 (the strongest colors gray).
 const SATURATION_SCRIPT: &str = r#"
 import NatronEngine
@@ -247,7 +247,7 @@ writer.getParam("filename").setValue("OUT/saturation_#.png")
 app.render(writer, 1, 1)
 "#;
 
-/// Natron's script: a middle grey through BananaV's Color Balance with
+/// Natron's script: a middle grey through ConsLab's Color Balance with
 /// VEGAS's Red Midtones (red 0.1 in the middle tones, the luminosity kept).
 const BALANCE_SCRIPT: &str = r#"
 import NatronEngine
@@ -264,7 +264,7 @@ writer.getParam("filename").setValue("OUT/balance_#.png")
 app.render(writer, 1, 1)
 "#;
 
-/// Natron's script: a red through BananaV's Color Corrector (Secondary)
+/// Natron's script: a red through ConsLab's Color Corrector (Secondary)
 /// with VEGAS's Invert Color (its hue turned half way round).
 const SECONDARY_SCRIPT: &str = r#"
 import NatronEngine
@@ -281,7 +281,7 @@ writer.getParam("filename").setValue("OUT/secondary_#.png")
 app.render(writer, 1, 1)
 "#;
 
-/// Natron's script: an orange through BananaV's Border, a solid white
+/// Natron's script: an orange through ConsLab's Border, a solid white
 /// frame a quarter of the half width wide.
 const BORDER_SCRIPT: &str = r#"
 import NatronEngine
@@ -300,7 +300,7 @@ app.render(writer, 1, 1)
 "#;
 
 /// Natron's script: a blue portrait strip (a third of the frame, the rest
-/// transparent) through BananaV's Black Bar Fill.
+/// transparent) through ConsLab's Black Bar Fill.
 const FILL_SCRIPT: &str = r#"
 import NatronEngine
 app = NatronEngine.natron.getActiveInstance()
@@ -323,7 +323,7 @@ app.render(writer, 1, 1)
 "#;
 
 /// Natron's script: a dark gray frame, its right half lighter, through
-/// BananaV's Unsharp Mask.
+/// ConsLab's Unsharp Mask.
 const UNSHARP_SCRIPT: &str = r#"
 import NatronEngine
 app = NatronEngine.natron.getActiveInstance()
@@ -347,7 +347,7 @@ writer.getParam("filename").setValue("OUT/unsharp_#.png")
 app.render(writer, 1, 1)
 "#;
 
-/// Natron's script: a gray frame through BananaV's Add Noise as it comes.
+/// Natron's script: a gray frame through ConsLab's Add Noise as it comes.
 const NOISE_SCRIPT: &str = r#"
 import NatronEngine
 app = NatronEngine.natron.getActiveInstance()
@@ -362,7 +362,7 @@ writer.getParam("filename").setValue("OUT/noise_#.png")
 app.render(writer, 1, 1)
 "#;
 
-/// Natron's script: a gray frame through BananaV's Timecode as it comes.
+/// Natron's script: a gray frame through ConsLab's Timecode as it comes.
 const TIMECODE_SCRIPT: &str = r#"
 import NatronEngine
 app = NatronEngine.natron.getActiveInstance()
@@ -377,7 +377,7 @@ writer.getParam("filename").setValue("OUT/timecode_#.png")
 app.render(writer, 25, 25)
 "#;
 
-/// Runs Natron's renderer on `script` in `dir`, BananaV's bundle in a
+/// Runs Natron's renderer on `script` in `dir`, ConsLab's bundle in a
 /// folder of its own; the folder the frames went to.
 fn natron(bin: &OsStr, dir: &Path, name: &str, script: &str) -> PathBuf {
     let plugins = dir.join("plugins");

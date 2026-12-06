@@ -8,7 +8,7 @@
 use bv_core::Tick;
 use bv_timeline::Generator;
 
-use crate::app::BananaApp;
+use crate::app::ConsLabApp;
 use crate::egui::{self, Color32, Rect, TextureId, pos2};
 
 /// How wide a view starts, in degrees across.
@@ -123,7 +123,7 @@ pub(crate) fn paint(painter: &egui::Painter, rect: Rect, texture: TextureId, loo
     painter.add(egui::Shape::mesh(mesh));
 }
 
-impl BananaApp {
+impl ConsLabApp {
     /// For the screen tests: a 360° project (2:1, 360 Output on) of a
     /// checkerboard, looked at through the 360° View up and to the right.
     pub fn view_360_for_review(&mut self) {

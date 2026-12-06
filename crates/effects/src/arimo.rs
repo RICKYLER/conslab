@@ -1,4 +1,4 @@
-//! Arimo Bold's glyphs for the characters BananaV's effects write into
+//! Arimo Bold's glyphs for the characters ConsLab's effects write into
 //! pictures (a timecode's): their outlines as the font keeps them, in its
 //! units (2048 to the em), y up, quadratic contours.
 //!

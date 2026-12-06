@@ -60,12 +60,12 @@ bv-ui-egui = { path = "crates/ui-egui" }
 bv-ofx-sys = { path = "crates/ofx-sys" }
 bv-ofx = { path = "crates/ofx" }
 bv-effects = { path = "crates/effects" }
-bv-banana = { path = "crates/conslab" }
+bv-conslab = { path = "crates/conslab" }
 
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 
-# egui_dock and egui-winit with BananaV's changes (see vendor/egui_dock/CONSLAB.md
+# egui_dock and egui-winit with ConsLab's changes (see vendor/egui_dock/CONSLAB.md
 # and vendor/egui-winit/CONSLAB.md).
 [patch.crates-io]
 egui_dock = { path = "vendor/egui_dock" }
