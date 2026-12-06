@@ -1,0 +1,11 @@
+# Dependencies & build outputs
+frontend/node_modules/
+frontend/dist/
+backend/target/
+backend/data/
+
+# Environment & editor files
+.env
+.env.*
+.DS_Store
+*.log

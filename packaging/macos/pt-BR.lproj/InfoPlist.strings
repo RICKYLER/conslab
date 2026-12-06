@@ -1,0 +1,5 @@
+/* ConsLab.app's texts the system shows, in Brazilian Portuguese (its
+   permission questions, the project files' kind in Finder). */
+"NSMicrophoneUsageDescription" = "O ConsLab grava o som do seu microfone ou interface de áudio nas trilhas que você armar para gravação.";
+"NSAppleEventsUsageDescription" = "O ConsLab pede ao sistema para desligar o computador quando uma renderização termina, quando você escolhe isso.";
+"ConsLab Project" = "Projeto do ConsLab";

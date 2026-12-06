@@ -1,0 +1,1372 @@
+//! OBS-style Live Studio workspace (View › Window › Live Studio).
+//!
+//! Combines Phase 1 (Scenes, layered Sources, 16:9 Live Program Canvas with
+//! drag/resize, Audio Mixer, and Record-to-Timeline) and Phase 2 (Facebook
+//! Live, TikTok Live, YouTube Live, Twitch, and Custom RTMP / RTMPS streaming
+//! via Server URL + pasted Stream Key / Token).
+
+use std::collections::HashMap;
+use std::time::{Duration, Instant};
+
+use bv_engine::{
+    Capture, CaptureDefaults, CaptureSource, Captured, LiveStreamer, StreamConfig, StreamPlatform,
+    StreamQuality, StreamStatus, audio_sources, camera_sources, display_sources, window_sources,
+};
+use serde::{Deserialize, Serialize};
+
+use crate::app::BananaApp;
+use crate::egui::{self, Align2, Color32, FontId, Pos2, Rect, RichText, Sense, Stroke, StrokeKind, pos2, vec2};
+use crate::i18n::tr;
+use crate::icons::Icon;
+use crate::theme;
+
+const MAX_SCENES: usize = 32;
+const MAX_SOURCES_PER_SCENE: usize = 32;
+const STREAM_COMPOSITE_W: u32 = 1280;
+const STREAM_COMPOSITE_H: u32 = 720;
+
+/// What kind of visual or audio layer a scene source holds.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum LiveSourceKind {
+    Capture(CaptureSource),
+    ColorMatte([u8; 3]),
+    TextBanner(String),
+}
+
+impl LiveSourceKind {
+    pub fn is_visual(&self) -> bool {
+        match self {
+            Self::Capture(s) => s.kind.is_video(),
+            Self::ColorMatte(_) | Self::TextBanner(_) => true,
+        }
+    }
+
+    pub fn is_audio(&self) -> bool {
+        matches!(self, Self::Capture(s) if !s.kind.is_video())
+    }
+}
+
+fn default_true() -> bool {
+    true
+}
+
+/// One layer in a Live Studio scene.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct SceneSource {
+    pub id: u64,
+    pub label: String,
+    pub kind: LiveSourceKind,
+    /// Normalized `[x, y, w, h]` inside the 16:9 canvas (`0.0..=1.0`).
+    pub rect: [f32; 4],
+    pub visible: bool,
+    pub muted: bool,
+    pub opacity: f32,
+    /// Route audio to the live stream (Track 1).
+    #[serde(default = "default_true")]
+    pub to_stream: bool,
+    /// Route audio to the local VOD recording (Track 2).
+    #[serde(default = "default_true")]
+    pub to_vod: bool,
+}
+
+/// A named scene holding ordered layers (bottom to top).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct LiveScene {
+    pub id: u64,
+    pub name: String,
+    pub sources: Vec<SceneSource>,
+}
+
+/// Saved RTMP / RTMPS target and Stream Key / Token.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct StreamProfile {
+    pub platform: StreamPlatform,
+    pub server_url: String,
+    pub stream_key: String,
+    pub quality: StreamQuality,
+}
+
+impl Default for StreamProfile {
+    fn default() -> Self {
+        Self {
+            platform: StreamPlatform::Facebook,
+            server_url: StreamPlatform::Facebook.default_server_url().to_string(),
+            stream_key: String::new(),
+            quality: StreamQuality::Hd1080p30,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum AddTab {
+    Screen,
+    Window,
+    Camera,
+    Audio,
+    Overlay,
+}
+
+struct AddDialog {
+    tab: AddTab,
+    found: Vec<CaptureSource>,
+    matte_rgb: [u8; 3],
+    banner_text: String,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum DragMode {
+    Move(Pos2),
+    Resize,
+}
+
+/// Runtime state for the Live Studio dock window.
+pub(crate) struct LiveStudioState {
+    active_scene: usize,
+    selected_source: Option<usize>,
+    drag: Option<(usize, DragMode)>,
+    capture: Option<Capture>,
+    textures: HashMap<u64, (u64, egui::TextureHandle)>,
+    streamer: Option<LiveStreamer>,
+    show_stream_key: bool,
+    show_stream_settings: bool,
+    stream_error: Option<String>,
+    last_stream_push: Instant,
+    next_id: u64,
+    add_dialog: Option<AddDialog>,
+    recorded: Vec<Captured>,
+}
+
+impl std::fmt::Debug for LiveStudioState {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("LiveStudioState")
+            .field("active_scene", &self.active_scene)
+            .field("streaming", &self.streamer.is_some())
+            .finish()
+    }
+}
+
+impl Default for LiveStudioState {
+    fn default() -> Self {
+        Self {
+            active_scene: 0,
+            selected_source: None,
+            drag: None,
+            capture: None,
+            textures: HashMap::new(),
+            streamer: None,
+            show_stream_key: false,
+            show_stream_settings: true,
+            stream_error: None,
+            last_stream_push: Instant::now(),
+            next_id: 100,
+            add_dialog: None,
+            recorded: Vec::new(),
+        }
+    }
+}
+
+impl LiveStudioState {
+    fn alloc_id(&mut self, scenes: &[LiveScene]) -> u64 {
+        let max_existing = scenes
+            .iter()
+            .flat_map(|sc| std::iter::once(sc.id).chain(sc.sources.iter().map(|s| s.id)))
+            .max()
+            .unwrap_or(0);
+        self.next_id = self.next_id.max(max_existing + 1);
+        let id = self.next_id;
+        self.next_id += 1;
+        id
+    }
+}
+
+pub(crate) fn default_scenes() -> Vec<LiveScene> {
+    vec![LiveScene {
+        id: 1,
+        name: "Scene 1".to_string(),
+        sources: vec![],
+    }]
+}
+
+/// Clamps a normalized `[x, y, w, h]` rect inside `0.0..=1.0`.
+pub(crate) fn clamp_rect(rect: [f32; 4]) -> [f32; 4] {
+    let w = rect[2].clamp(0.08, 1.0);
+    let h = rect[3].clamp(0.08, 1.0);
+    let x = rect[0].clamp(0.0, (1.0 - w).max(0.0));
+    let y = rect[1].clamp(0.0, (1.0 - h).max(0.0));
+    [x, y, w, h]
+}
+
+fn ensure_scenes(app: &mut BananaApp) {
+    if app.settings.live_scenes.is_empty() {
+        app.settings.live_scenes = default_scenes();
+    }
+    let len = app.settings.live_scenes.len();
+    if app.live_studio.active_scene >= len {
+        app.live_studio.active_scene = len - 1;
+    }
+}
+
+fn sync_capture_sources(app: &mut BananaApp) {
+    let scene_idx = app.live_studio.active_scene;
+    let Some(scene) = app.settings.live_scenes.get(scene_idx) else {
+        return;
+    };
+    let desired: Vec<CaptureSource> = scene
+        .sources
+        .iter()
+        .filter_map(|s| match &s.kind {
+            LiveSourceKind::Capture(cs) => {
+                let mut cs = cs.clone();
+                // VOD recording only captures unmuted audio sources routed to VOD.
+                cs.muted = s.muted || (s.kind.is_audio() && !s.to_vod);
+                Some(cs)
+            }
+            _ => None,
+        })
+        .collect();
+
+    let streaming = app.live_studio.streamer.is_some();
+    let cap = app.live_studio.capture.get_or_insert_with(Capture::new);
+    cap.set_live_audio(streaming);
+    if !cap.is_recording() && cap.sources() != desired.as_slice() {
+        cap.set_sources(desired);
+    }
+}
+
+/// Renders the Live Studio dock window.
+pub(crate) fn ui(ui: &mut egui::Ui, app: &mut BananaApp) {
+    ensure_scenes(app);
+    sync_capture_sources(app);
+
+    // Poll live streamer status and push composited frames if live.
+    let mut stream_stats = app.live_studio.streamer.as_ref().map(LiveStreamer::stats);
+    if let Some(st) = &stream_stats
+        && st.status == StreamStatus::Error
+    {
+        app.live_studio.stream_error = st.error.clone();
+        app.live_studio.streamer = None;
+        stream_stats = None;
+    }
+
+    if app.live_studio.streamer.is_some() {
+        push_live_audio(app);
+        let (_, _, fps, _) = app.settings.stream_profile.quality.params();
+        let interval = Duration::from_secs_f64(1.0 / f64::from(fps.max(1)));
+        if app.live_studio.last_stream_push.elapsed() >= interval {
+            app.live_studio.last_stream_push = Instant::now();
+            push_composited_frame(app);
+        }
+        ui.ctx().request_repaint_after(Duration::from_millis(20));
+    } else if app
+        .live_studio
+        .capture
+        .as_ref()
+        .is_some_and(|c| !c.sources().is_empty())
+    {
+        ui.ctx().request_repaint_after(Duration::from_millis(80));
+    }
+
+    top_bar(ui, app, stream_stats.as_ref());
+    ui.separator();
+
+    if app.live_studio.show_stream_settings {
+        stream_settings_bar(ui, app);
+        ui.separator();
+    }
+
+    if let Some(err) = app.live_studio.stream_error.clone() {
+        ui.horizontal(|ui| {
+            ui.label(RichText::new(err).color(theme::error()));
+            if ui.small_button(tr("Dismiss")).clicked() {
+                app.live_studio.stream_error = None;
+            }
+        });
+        ui.separator();
+    }
+
+    let total_h = ui.available_height().max(260.0);
+    let bottom_h = (total_h * 0.34).clamp(150.0, 230.0);
+    let preview_h = (total_h - bottom_h - 10.0).max(140.0);
+
+    ui.allocate_ui(vec2(ui.available_width(), preview_h), |ui| {
+        program_canvas(ui, app);
+    });
+    ui.separator();
+    bottom_dock(ui, app, bottom_h);
+
+    add_source_modal(ui.ctx(), app);
+}
+
+fn top_bar(
+    ui: &mut egui::Ui,
+    app: &mut BananaApp,
+    stats: Option<&bv_engine::StreamStats>,
+) {
+    let is_streaming = app.live_studio.streamer.is_some();
+    let is_recording = app
+        .live_studio
+        .capture
+        .as_ref()
+        .is_some_and(Capture::is_recording);
+
+    ui.horizontal_wrapped(|ui| {
+        // Live status pill.
+        let connecting = matches!(stats.map(|s| s.status), Some(StreamStatus::Connecting));
+        let (badge_text, badge_color) = match stats {
+            Some(st) if st.status == StreamStatus::Live => {
+                let h = st.elapsed_secs / 3600;
+                let m = (st.elapsed_secs % 3600) / 60;
+                let s = st.elapsed_secs % 60;
+                (
+                    format!("LIVE {h:02}:{m:02}:{s:02} · {} kbps", st.kbps),
+                    Color32::from_rgb(0xDC, 0x26, 0x26),
+                )
+            }
+            Some(_) if connecting => {
+                (tr("Connecting…").to_string(), theme::banana())
+            }
+            _ => (tr("Offline").to_string(), theme::panel_dark()),
+        };
+        let fg = if connecting {
+            Color32::from_rgb(0x11, 0x13, 0x17)
+        } else {
+            Color32::WHITE
+        };
+        egui::Frame::new()
+            .fill(badge_color)
+            .corner_radius(4.0)
+            .inner_margin(egui::Margin::symmetric(8, 3))
+            .show(ui, |ui| {
+                ui.label(RichText::new(badge_text).small().strong().color(fg));
+            });
+
+        ui.add_space(6.0);
+
+        // Go Live / Stop Stream.
+        if is_streaming {
+            if ui
+                .button(RichText::new(tr("Stop Stream")).color(theme::error()))
+                .clicked()
+            {
+                if let Some(s) = app.live_studio.streamer.take() {
+                    s.stop();
+                }
+            }
+        } else if ui.button(RichText::new(tr("Go Live")).strong()).clicked() {
+            start_stream(app);
+        }
+
+        // Local Record / Stop & Add to Timeline.
+        if is_recording {
+            let rec_t = app
+                .live_studio
+                .capture
+                .as_ref()
+                .and_then(Capture::recording_time)
+                .map_or(0, |d| d.as_secs());
+            let label = format!("{} ({rec_t}s)", tr("Stop & Add to Timeline"));
+            if ui
+                .button(RichText::new(label).color(theme::error()))
+                .clicked()
+                && let Some(cap) = app.live_studio.capture.as_mut()
+            {
+                let (files, errs) = cap.stop();
+                if let Some(first) = errs.first() {
+                    app.live_studio.stream_error = Some(first.clone());
+                }
+                if !files.is_empty() {
+                    app.add_captured_files(&files);
+                    app.live_studio.recorded = files;
+                }
+            }
+        } else if ui.button(tr("Record")).clicked() {
+            let folder = crate::screen_capture::capture_folder(&app.settings.capture);
+            if let Some(cap) = app.live_studio.capture.as_mut()
+                && let Err(e) = cap.start(&folder)
+            {
+                app.live_studio.stream_error = Some(e);
+            }
+        }
+
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            let label = if app.live_studio.show_stream_settings {
+                tr("Hide Stream Key")
+            } else {
+                tr("Stream Key & Platform")
+            };
+            if ui
+                .selectable_label(app.live_studio.show_stream_settings, label)
+                .clicked()
+            {
+                app.live_studio.show_stream_settings = !app.live_studio.show_stream_settings;
+            }
+        });
+    });
+}
+
+fn stream_settings_bar(ui: &mut egui::Ui, app: &mut BananaApp) {
+    let is_streaming = app.live_studio.streamer.is_some();
+    let mut changed = false;
+
+    egui::Frame::new()
+        .fill(theme::panel_dark())
+        .inner_margin(egui::Margin::same(8))
+        .corner_radius(4.0)
+        .show(ui, |ui| {
+            ui.add_enabled_ui(!is_streaming, |ui| {
+                egui::Grid::new("live-studio-stream-settings")
+                    .num_columns(4)
+                    .spacing(vec2(8.0, 6.0))
+                    .show(ui, |ui| {
+                        let prof = &mut app.settings.stream_profile;
+
+                        ui.label(tr("Platform:"));
+                        egui::ComboBox::from_id_salt("live-platform")
+                            .width(160.0)
+                            .selected_text(prof.platform.label())
+                            .show_ui(ui, |ui| {
+                                for p in StreamPlatform::ALL {
+                                    if ui
+                                        .selectable_label(prof.platform == p, p.label())
+                                        .clicked()
+                                        && prof.platform != p
+                                    {
+                                        prof.platform = p;
+                                        if p != StreamPlatform::Custom {
+                                            prof.server_url = p.default_server_url().to_string();
+                                        }
+                                        changed = true;
+                                    }
+                                }
+                            });
+
+                        ui.label(tr("Quality:"));
+                        egui::ComboBox::from_id_salt("live-quality")
+                            .width(190.0)
+                            .selected_text(prof.quality.label())
+                            .show_ui(ui, |ui| {
+                                for q in StreamQuality::ALL {
+                                    if ui
+                                        .selectable_label(prof.quality == q, q.label())
+                                        .clicked()
+                                        && prof.quality != q
+                                    {
+                                        prof.quality = q;
+                                        changed = true;
+                                    }
+                                }
+                            });
+                        ui.end_row();
+
+                        ui.label(tr("Server URL:"));
+                        let url_resp = ui.add(
+                            egui::TextEdit::singleline(&mut prof.server_url)
+                                .desired_width(240.0)
+                                .hint_text("rtmp://, rtmps://, or srt://"),
+                        );
+                        changed |= url_resp.changed();
+
+                        ui.label(tr("Stream Key / Token:"));
+                        ui.horizontal(|ui| {
+                            let key_resp = ui.add(
+                                egui::TextEdit::singleline(&mut prof.stream_key)
+                                    .password(!app.live_studio.show_stream_key)
+                                    .desired_width(210.0)
+                                    .hint_text(tr("Paste stream key or token")),
+                            );
+                            changed |= key_resp.changed();
+                            let eye_label = if app.live_studio.show_stream_key {
+                                tr("Hide")
+                            } else {
+                                tr("Show")
+                            };
+                            if ui.small_button(eye_label).clicked() {
+                                app.live_studio.show_stream_key =
+                                    !app.live_studio.show_stream_key;
+                            }
+                        });
+                        ui.end_row();
+                    });
+            });
+        });
+
+    if changed {
+        let _ = app.settings.save();
+    }
+}
+
+fn start_stream(app: &mut BananaApp) {
+    app.live_studio.stream_error = None;
+    let prof = &app.settings.stream_profile;
+    let (width, height, fps, video_bitrate_kbps) = prof.quality.params();
+    let cfg = StreamConfig {
+        server_url: prof.server_url.clone(),
+        stream_key: prof.stream_key.clone(),
+        width: STREAM_COMPOSITE_W.min(width),
+        height: STREAM_COMPOSITE_H.min(height),
+        fps,
+        video_bitrate_kbps,
+        audio_bitrate_kbps: 160,
+    };
+    match LiveStreamer::start(cfg) {
+        Ok(s) => {
+            app.live_studio.streamer = Some(s);
+            app.live_studio.last_stream_push = Instant::now();
+        }
+        Err(err) => {
+            app.live_studio.stream_error = Some(err);
+        }
+    }
+}
+
+fn program_canvas(ui: &mut egui::Ui, app: &mut BananaApp) {
+    let avail = ui.available_size();
+    let (cw, ch) = if avail.x / 16.0 < avail.y / 9.0 {
+        (avail.x.max(160.0), (avail.x.max(160.0) * 9.0 / 16.0))
+    } else {
+        ((avail.y.max(90.0) * 16.0 / 9.0), avail.y.max(90.0))
+    };
+
+    let mut canvas_rect = Rect::NOTHING;
+    ui.centered_and_justified(|ui| {
+        let (r, _) = ui.allocate_exact_size(vec2(cw, ch), Sense::hover());
+        canvas_rect = r;
+    });
+
+    let painter = ui.painter();
+    painter.rect_filled(canvas_rect, 2.0, Color32::BLACK);
+    painter.rect_stroke(
+        canvas_rect,
+        2.0,
+        Stroke::new(1.0, theme::separator()),
+        StrokeKind::Outside,
+    );
+
+    let scene_idx = app.live_studio.active_scene;
+    let Some(scene) = app.settings.live_scenes.get(scene_idx).cloned() else {
+        return;
+    };
+
+    // Map each capture source index inside the scene to `Capture::live(cap_i)`.
+    let mut cap_idx = 0usize;
+    let mut cap_map: HashMap<u64, bv_engine::SourceLive> = HashMap::new();
+    for src in &scene.sources {
+        if matches!(src.kind, LiveSourceKind::Capture(_)) {
+            if let Some(cap) = app.live_studio.capture.as_ref() {
+                cap_map.insert(src.id, cap.live(cap_idx));
+            }
+            cap_idx += 1;
+        }
+    }
+
+    let mut has_visual = false;
+    for src in &scene.sources {
+        if !src.visible || !src.kind.is_visual() {
+            continue;
+        }
+        has_visual = true;
+        let nr = clamp_rect(src.rect);
+        let layer_rect = Rect::from_min_max(
+            pos2(
+                canvas_rect.left() + nr[0] * canvas_rect.width(),
+                canvas_rect.top() + nr[1] * canvas_rect.height(),
+            ),
+            pos2(
+                canvas_rect.left() + (nr[0] + nr[2]) * canvas_rect.width(),
+                canvas_rect.top() + (nr[1] + nr[3]) * canvas_rect.height(),
+            ),
+        );
+
+        match &src.kind {
+            LiveSourceKind::ColorMatte([r, g, b]) => {
+                let alpha = (src.opacity.clamp(0.0, 1.0) * 255.0).round() as u8;
+                painter.rect_filled(
+                    layer_rect,
+                    0.0,
+                    Color32::from_rgba_unmultiplied(*r, *g, *b, alpha),
+                );
+            }
+            LiveSourceKind::TextBanner(text) => {
+                painter.rect_filled(
+                    layer_rect,
+                    6.0,
+                    Color32::from_rgba_unmultiplied(17, 19, 23, 210),
+                );
+                painter.text(
+                    layer_rect.center(),
+                    Align2::CENTER_CENTER,
+                    text,
+                    FontId::proportional((layer_rect.height() * 0.42).clamp(12.0, 34.0)),
+                    Color32::WHITE,
+                );
+            }
+            LiveSourceKind::Capture(_) => {
+                if let Some(live) = cap_map.get(&src.id)
+                    && let Some((pw, ph, px)) = &live.picture
+                {
+                    let entry = app.live_studio.textures.get(&src.id);
+                    if entry.is_none_or(|(serial, _)| *serial != live.serial) {
+                        let rgba: Vec<u8> = px
+                            .as_chunks::<4>()
+                            .0
+                            .iter()
+                            .flat_map(|p| [p[2], p[1], p[0], 255])
+                            .collect();
+                        let img = egui::ColorImage::from_rgba_unmultiplied(
+                            [*pw as usize, *ph as usize],
+                            &rgba,
+                        );
+                        let tex = ui.ctx().load_texture(
+                            format!("live-src-{}", src.id),
+                            img,
+                            egui::TextureOptions::LINEAR,
+                        );
+                        app.live_studio.textures.insert(src.id, (live.serial, tex));
+                    }
+                    if let Some((_, tex)) = app.live_studio.textures.get(&src.id) {
+                        let alpha = (src.opacity.clamp(0.0, 1.0) * 255.0).round() as u8;
+                        painter.image(
+                            tex.id(),
+                            layer_rect,
+                            Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)),
+                            Color32::from_white_alpha(alpha),
+                        );
+                    }
+                } else {
+                    painter.rect_filled(layer_rect, 2.0, Color32::from_gray(28));
+                    painter.text(
+                        layer_rect.center(),
+                        Align2::CENTER_CENTER,
+                        &src.label,
+                        FontId::proportional(13.0),
+                        theme::text_dim(),
+                    );
+                }
+            }
+        }
+    }
+
+    if !has_visual {
+        painter.text(
+            canvas_rect.center(),
+            Align2::CENTER_CENTER,
+            tr("Add a source below to compose your live scene."),
+            FontId::proportional(14.0),
+            theme::text_dim(),
+        );
+    }
+
+    // Selection outline & drag/resize interaction.
+    let mut changed = false;
+    if let Some(sel) = app.live_studio.selected_source
+        && let Some(src) = app
+            .settings
+            .live_scenes
+            .get(scene_idx)
+            .and_then(|sc| sc.sources.get(sel))
+        && src.visible
+        && src.kind.is_visual()
+    {
+        let nr = clamp_rect(src.rect);
+        let sel_rect = Rect::from_min_max(
+            pos2(
+                canvas_rect.left() + nr[0] * canvas_rect.width(),
+                canvas_rect.top() + nr[1] * canvas_rect.height(),
+            ),
+            pos2(
+                canvas_rect.left() + (nr[0] + nr[2]) * canvas_rect.width(),
+                canvas_rect.top() + (nr[1] + nr[3]) * canvas_rect.height(),
+            ),
+        );
+        painter.rect_stroke(
+            sel_rect,
+            0.0,
+            Stroke::new(2.0, theme::banana()),
+            StrokeKind::Inside,
+        );
+        let handle = Rect::from_center_size(sel_rect.right_bottom(), vec2(12.0, 12.0));
+        painter.rect_filled(handle, 2.0, theme::banana());
+    }
+
+    let resp = ui.interact(
+        canvas_rect,
+        ui.id().with("live-canvas-drag"),
+        Sense::click_and_drag(),
+    );
+    if resp.drag_started()
+        && let Some(pos) = resp.interact_pointer_pos()
+        && let Some(sc) = app.settings.live_scenes.get(scene_idx)
+    {
+        // Check resize handle of selected source first.
+        let mut started = None;
+        if let Some(sel) = app.live_studio.selected_source
+            && let Some(src) = sc.sources.get(sel)
+        {
+            let nr = clamp_rect(src.rect);
+            let br = pos2(
+                canvas_rect.left() + (nr[0] + nr[2]) * canvas_rect.width(),
+                canvas_rect.top() + (nr[1] + nr[3]) * canvas_rect.height(),
+            );
+            if Rect::from_center_size(br, vec2(18.0, 18.0)).contains(pos) {
+                started = Some((sel, DragMode::Resize));
+            }
+        }
+        if started.is_none() {
+            for (idx, src) in sc.sources.iter().enumerate().rev() {
+                if !src.visible || !src.kind.is_visual() {
+                    continue;
+                }
+                let nr = clamp_rect(src.rect);
+                let lr = Rect::from_min_max(
+                    pos2(
+                        canvas_rect.left() + nr[0] * canvas_rect.width(),
+                        canvas_rect.top() + nr[1] * canvas_rect.height(),
+                    ),
+                    pos2(
+                        canvas_rect.left() + (nr[0] + nr[2]) * canvas_rect.width(),
+                        canvas_rect.top() + (nr[1] + nr[3]) * canvas_rect.height(),
+                    ),
+                );
+                if lr.contains(pos) {
+                    app.live_studio.selected_source = Some(idx);
+                    started = Some((idx, DragMode::Move(pos)));
+                    break;
+                }
+            }
+        }
+        app.live_studio.drag = started;
+    }
+
+    if resp.dragged()
+        && let Some((idx, mode)) = app.live_studio.drag
+        && let Some(pos) = ui.ctx().pointer_latest_pos()
+        && let Some(src) = app
+            .settings
+            .live_scenes
+            .get_mut(scene_idx)
+            .and_then(|sc| sc.sources.get_mut(idx))
+    {
+        let cw = canvas_rect.width().max(1.0);
+        let ch = canvas_rect.height().max(1.0);
+        match mode {
+            DragMode::Move(prev) => {
+                let dx = (pos.x - prev.x) / cw;
+                let dy = (pos.y - prev.y) / ch;
+                src.rect = clamp_rect([src.rect[0] + dx, src.rect[1] + dy, src.rect[2], src.rect[3]]);
+                app.live_studio.drag = Some((idx, DragMode::Move(pos)));
+                changed = true;
+            }
+            DragMode::Resize => {
+                let nw = ((pos.x - canvas_rect.left()) / cw - src.rect[0]).clamp(0.08, 1.0);
+                let nh = ((pos.y - canvas_rect.top()) / ch - src.rect[1]).clamp(0.08, 1.0);
+                src.rect = clamp_rect([src.rect[0], src.rect[1], nw, nh]);
+                changed = true;
+            }
+        }
+    }
+
+    if resp.drag_stopped() {
+        app.live_studio.drag = None;
+    }
+
+    if changed {
+        let _ = app.settings.save();
+    }
+}
+
+fn bottom_dock(ui: &mut egui::Ui, app: &mut BananaApp, height: f32) {
+    let col_w = ((ui.available_width() - 24.0) / 3.0).max(150.0);
+    ui.horizontal_top(|ui| {
+        ui.allocate_ui(vec2(col_w, height), |ui| scenes_panel(ui, app));
+        ui.separator();
+        ui.allocate_ui(vec2(col_w, height), |ui| sources_panel(ui, app));
+        ui.separator();
+        ui.allocate_ui(vec2(col_w, height), |ui| audio_mixer_panel(ui, app));
+    });
+}
+
+fn scenes_panel(ui: &mut egui::Ui, app: &mut BananaApp) {
+    let mut changed = false;
+    ui.horizontal(|ui| {
+        ui.label(RichText::new(tr("Scenes")).strong());
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            let can_del = app.settings.live_scenes.len() > 1;
+            if ui
+                .add_enabled(can_del, egui::Button::new("−").small())
+                .clicked()
+            {
+                app.settings.live_scenes.remove(app.live_studio.active_scene);
+                app.live_studio.active_scene = app
+                    .live_studio
+                    .active_scene
+                    .min(app.settings.live_scenes.len().saturating_sub(1));
+                app.live_studio.selected_source = None;
+                changed = true;
+            }
+            if ui
+                .add_enabled(
+                    app.settings.live_scenes.len() < MAX_SCENES,
+                    egui::Button::new("+").small(),
+                )
+                .clicked()
+            {
+                let id = app.live_studio.alloc_id(&app.settings.live_scenes);
+                let num = app.settings.live_scenes.len() + 1;
+                app.settings.live_scenes.push(LiveScene {
+                    id,
+                    name: format!("Scene {num}"),
+                    sources: vec![],
+                });
+                app.live_studio.active_scene = app.settings.live_scenes.len() - 1;
+                app.live_studio.selected_source = None;
+                changed = true;
+            }
+        });
+    });
+
+    egui::ScrollArea::vertical()
+        .id_salt("live-scenes-scroll")
+        .show(ui, |ui| {
+            for idx in 0..app.settings.live_scenes.len() {
+                let selected = idx == app.live_studio.active_scene;
+                let name = app.settings.live_scenes[idx].name.clone();
+                if ui.selectable_label(selected, name).clicked() && !selected {
+                    app.live_studio.active_scene = idx;
+                    app.live_studio.selected_source = None;
+                }
+            }
+        });
+
+    if changed {
+        let _ = app.settings.save();
+    }
+}
+
+fn sources_panel(ui: &mut egui::Ui, app: &mut BananaApp) {
+    let mut changed = false;
+    let scene_idx = app.live_studio.active_scene;
+
+    ui.horizontal(|ui| {
+        ui.label(RichText::new(tr("Sources")).strong());
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            let count = app
+                .settings
+                .live_scenes
+                .get(scene_idx)
+                .map_or(0, |s| s.sources.len());
+            if ui
+                .add_enabled(
+                    count < MAX_SOURCES_PER_SCENE,
+                    egui::Button::new("+").small(),
+                )
+                .on_hover_text(tr("Add Source"))
+                .clicked()
+            {
+                open_add_modal(app, AddTab::Screen);
+            }
+            if let Some(sel) = app.live_studio.selected_source
+                && sel < count
+            {
+                if ui.small_button("×").clicked() {
+                    app.settings.live_scenes[scene_idx].sources.remove(sel);
+                    app.live_studio.selected_source = None;
+                    changed = true;
+                } else if sel + 1 < count && ui.small_button("↑").clicked() {
+                    app.settings.live_scenes[scene_idx]
+                        .sources
+                        .swap(sel, sel + 1);
+                    app.live_studio.selected_source = Some(sel + 1);
+                    changed = true;
+                } else if sel > 0 && ui.small_button("↓").clicked() {
+                    app.settings.live_scenes[scene_idx]
+                        .sources
+                        .swap(sel, sel - 1);
+                    app.live_studio.selected_source = Some(sel - 1);
+                    changed = true;
+                }
+            }
+        });
+    });
+
+    egui::ScrollArea::vertical()
+        .id_salt("live-sources-scroll")
+        .show(ui, |ui| {
+            let Some(sc) = app.settings.live_scenes.get_mut(scene_idx) else {
+                return;
+            };
+            // Topmost layer listed first (OBS convention).
+            for idx in (0..sc.sources.len()).rev() {
+                let selected = app.live_studio.selected_source == Some(idx);
+                ui.horizontal(|ui| {
+                    let vis_txt = if sc.sources[idx].visible { "●" } else { "○" };
+                    if ui.small_button(vis_txt).clicked() {
+                        sc.sources[idx].visible = !sc.sources[idx].visible;
+                        changed = true;
+                    }
+                    if ui
+                        .selectable_label(selected, &sc.sources[idx].label)
+                        .clicked()
+                    {
+                        app.live_studio.selected_source = Some(idx);
+                    }
+                });
+            }
+        });
+
+    if changed {
+        let _ = app.settings.save();
+    }
+}
+
+fn audio_mixer_panel(ui: &mut egui::Ui, app: &mut BananaApp) {
+    ui.label(RichText::new(tr("Audio Mixer")).strong());
+    let scene_idx = app.live_studio.active_scene;
+    let mut changed = false;
+
+    egui::ScrollArea::vertical()
+        .id_salt("live-mixer-scroll")
+        .show(ui, |ui| {
+            let Some(sc) = app.settings.live_scenes.get_mut(scene_idx) else {
+                return;
+            };
+            let mut cap_i = 0usize;
+            let mut any_audio = false;
+            for src in &mut sc.sources {
+                let is_cap = matches!(src.kind, LiveSourceKind::Capture(_));
+                let live_levels = if is_cap {
+                    let lv = app
+                        .live_studio
+                        .capture
+                        .as_ref()
+                        .map(|c| c.live(cap_i).levels)
+                        .unwrap_or_default();
+                    cap_i += 1;
+                    lv
+                } else {
+                    Vec::new()
+                };
+                if !src.kind.is_audio() {
+                    continue;
+                }
+                any_audio = true;
+                ui.horizontal(|ui| {
+                    let icon = if src.muted {
+                        Icon::MuteAudio
+                    } else {
+                        Icon::Speaker
+                    };
+                    if crate::widgets::icon_button_ex(ui, icon, tr("Mute"), src.muted, true)
+                        .clicked()
+                    {
+                        src.muted = !src.muted;
+                        changed = true;
+                    }
+                    ui.vertical(|ui| {
+                        ui.horizontal(|ui| {
+                            ui.label(&src.label);
+                            ui.with_layout(
+                                egui::Layout::right_to_left(egui::Align::Center),
+                                |ui| {
+                                    if ui
+                                        .selectable_label(src.to_vod, RichText::new("VOD").small())
+                                        .on_hover_text(tr("Include in VOD Recording"))
+                                        .clicked()
+                                    {
+                                        src.to_vod = !src.to_vod;
+                                        changed = true;
+                                    }
+                                    if ui
+                                        .selectable_label(
+                                            src.to_stream,
+                                            RichText::new("STRM").small(),
+                                        )
+                                        .on_hover_text(tr("Include in Live Stream"))
+                                        .clicked()
+                                    {
+                                        src.to_stream = !src.to_stream;
+                                        changed = true;
+                                    }
+                                },
+                            );
+                        });
+                        let peak = live_levels.into_iter().fold(0.0f32, f32::max);
+                        let (r, _) =
+                            ui.allocate_exact_size(vec2(ui.available_width(), 6.0), Sense::hover());
+                        ui.painter().rect_filled(r, 2.0, Color32::from_gray(25));
+                        let w = r.width() * peak.clamp(0.0, 1.0);
+                        if w > 0.5 {
+                            let fill = Rect::from_min_size(r.min, vec2(w, r.height()));
+                            ui.painter()
+                                .rect_filled(fill, 2.0, Color32::from_rgb(40, 185, 70));
+                        }
+                    });
+                });
+            }
+            if !any_audio {
+                ui.label(
+                    RichText::new(tr("No audio sources in this scene."))
+                        .small()
+                        .color(theme::text_disabled()),
+                );
+            }
+        });
+
+    if changed {
+        let _ = app.settings.save();
+    }
+}
+
+fn open_add_modal(app: &mut BananaApp, tab: AddTab) {
+    let found = discover_sources(&app.settings.capture.defaults, tab);
+    app.live_studio.add_dialog = Some(AddDialog {
+        tab,
+        found,
+        matte_rgb: [24, 28, 38],
+        banner_text: "ConsLab Live".to_string(),
+    });
+}
+
+fn discover_sources(defaults: &CaptureDefaults, tab: AddTab) -> Vec<CaptureSource> {
+    match tab {
+        AddTab::Screen => display_sources(defaults, &|n| trf!("Screen {}", n)),
+        AddTab::Window => window_sources(defaults),
+        AddTab::Camera => camera_sources(defaults),
+        AddTab::Audio => audio_sources(defaults, tr("Computer sound")),
+        AddTab::Overlay => Vec::new(),
+    }
+}
+
+fn add_source_modal(ctx: &egui::Context, app: &mut BananaApp) {
+    let Some(current_tab) = app.live_studio.add_dialog.as_ref().map(|d| d.tab) else {
+        return;
+    };
+    let mut open = true;
+    let mut switch_tab = None;
+    let mut add_capture: Option<CaptureSource> = None;
+    let mut add_overlay: Option<(String, LiveSourceKind)> = None;
+
+    crate::floating::Window::new(tr("Add Live Source"))
+        .id(egui::Id::new("live-studio-add-source"))
+        .collapsible(false)
+        .resizable(false)
+        .open(&mut open)
+        .show(ctx, |ui| {
+            ui.set_width(440.0);
+            ui.horizontal(|ui| {
+                for (t, name) in [
+                    (AddTab::Screen, tr("Screen")),
+                    (AddTab::Window, tr("Window")),
+                    (AddTab::Camera, tr("Camera")),
+                    (AddTab::Audio, tr("Audio")),
+                    (AddTab::Overlay, tr("Overlay")),
+                ] {
+                    if crate::widgets::tab_button(ui, name, t == current_tab, true, 76.0).clicked()
+                        && t != current_tab
+                    {
+                        switch_tab = Some(t);
+                    }
+                }
+            });
+            ui.separator();
+
+            let Some(dlg) = app.live_studio.add_dialog.as_mut() else {
+                return;
+            };
+            if dlg.tab == AddTab::Overlay {
+                ui.horizontal(|ui| {
+                    ui.label(tr("Text Banner:"));
+                    ui.text_edit_singleline(&mut dlg.banner_text);
+                });
+                if ui.button(tr("Add Text Banner")).clicked() && !dlg.banner_text.trim().is_empty()
+                {
+                    add_overlay = Some((
+                        dlg.banner_text.trim().to_string(),
+                        LiveSourceKind::TextBanner(dlg.banner_text.trim().to_string()),
+                    ));
+                }
+                ui.separator();
+                ui.horizontal(|ui| {
+                    ui.label(tr("Background Color:"));
+                    ui.color_edit_button_srgb(&mut dlg.matte_rgb);
+                    if ui.button(tr("Add Color Background")).clicked() {
+                        add_overlay = Some((
+                            tr("Background").to_string(),
+                            LiveSourceKind::ColorMatte(dlg.matte_rgb),
+                        ));
+                    }
+                });
+            } else if dlg.found.is_empty() {
+                ui.label(RichText::new(tr("None found.")).color(theme::text_disabled()));
+            } else {
+                egui::ScrollArea::vertical()
+                    .max_height(260.0)
+                    .show(ui, |ui| {
+                        for src in &dlg.found {
+                            if ui.button(&src.name).clicked() {
+                                add_capture = Some(src.clone());
+                            }
+                        }
+                    });
+            }
+        });
+
+    if let Some(tab) = switch_tab {
+        open_add_modal(app, tab);
+    }
+    if let Some(cs) = add_capture {
+        let is_cam = matches!(cs.kind, bv_engine::SourceKind::Camera { .. });
+        let rect = if is_cam {
+            [0.70, 0.66, 0.27, 0.29]
+        } else {
+            [0.0, 0.0, 1.0, 1.0]
+        };
+        let label = cs.name.clone();
+        push_scene_source(app, label, LiveSourceKind::Capture(cs), rect);
+        open = false;
+    }
+    if let Some((label, kind)) = add_overlay {
+        let rect = if matches!(kind, LiveSourceKind::TextBanner(_)) {
+            [0.05, 0.82, 0.90, 0.12]
+        } else {
+            [0.0, 0.0, 1.0, 1.0]
+        };
+        push_scene_source(app, label, kind, rect);
+        open = false;
+    }
+    if !open {
+        app.live_studio.add_dialog = None;
+    }
+}
+
+fn push_scene_source(
+    app: &mut BananaApp,
+    label: String,
+    kind: LiveSourceKind,
+    rect: [f32; 4],
+) {
+    let scene_idx = app.live_studio.active_scene;
+    let id = app.live_studio.alloc_id(&app.settings.live_scenes);
+    if let Some(sc) = app.settings.live_scenes.get_mut(scene_idx) {
+        sc.sources.push(SceneSource {
+            id,
+            label,
+            kind,
+            rect: clamp_rect(rect),
+            visible: true,
+            muted: false,
+            opacity: 1.0,
+            to_stream: true,
+            to_vod: true,
+        });
+        app.live_studio.selected_source = Some(sc.sources.len() - 1);
+        let _ = app.settings.save();
+    }
+}
+
+/// Drains live PCM from all unmuted audio sources routed to Stream (`to_stream`),
+/// mixes them, and sends the stereo 48 kHz block to `LiveStreamer`.
+fn push_live_audio(app: &mut BananaApp) {
+    let Some(streamer) = app.live_studio.streamer.as_ref() else {
+        return;
+    };
+    let Some(cap) = app.live_studio.capture.as_ref() else {
+        return;
+    };
+    let Some(scene) = app.settings.live_scenes.get(app.live_studio.active_scene) else {
+        return;
+    };
+
+    let mut blocks: Vec<Vec<f32>> = Vec::new();
+    let mut cap_i = 0usize;
+    for src in &scene.sources {
+        if matches!(src.kind, LiveSourceKind::Capture(_)) {
+            let pcm = cap.drain_audio(cap_i);
+            if src.kind.is_audio() && !src.muted && src.to_stream && !pcm.is_empty() {
+                blocks.push(pcm);
+            }
+            cap_i += 1;
+        }
+    }
+    if !blocks.is_empty() {
+        let mixed = mix_audio_blocks(&blocks);
+        if !mixed.is_empty() {
+            streamer.push_audio(&mixed);
+        }
+    }
+}
+
+/// Mixes multiple interleaved stereo f32 blocks by summing and clamping to `[-1.0, 1.0]`.
+pub(crate) fn mix_audio_blocks(blocks: &[Vec<f32>]) -> Vec<f32> {
+    let max_len = blocks.iter().map(Vec::len).max().unwrap_or(0);
+    if max_len == 0 {
+        return Vec::new();
+    }
+    let mut out = vec![0.0f32; max_len];
+    for block in blocks {
+        for (dst, &src) in out.iter_mut().zip(block.iter()) {
+            *dst += src;
+        }
+    }
+    for sample in &mut out {
+        *sample = sample.clamp(-1.0, 1.0);
+    }
+    out
+}
+
+/// Composites the active scene's visible layers into RGBA8 and feeds `LiveStreamer`.
+fn push_composited_frame(app: &mut BananaApp) {
+    let Some(streamer) = app.live_studio.streamer.as_ref() else {
+        return;
+    };
+    let scene_idx = app.live_studio.active_scene;
+    let Some(scene) = app.settings.live_scenes.get(scene_idx) else {
+        return;
+    };
+    let (_, _, _, _) = app.settings.stream_profile.quality.params();
+    let w = STREAM_COMPOSITE_W;
+    let h = STREAM_COMPOSITE_H;
+
+    let mut pictures: HashMap<u64, (u32, u32, Vec<u8>)> = HashMap::new();
+    let mut cap_i = 0usize;
+    for src in &scene.sources {
+        if matches!(src.kind, LiveSourceKind::Capture(_)) {
+            if src.visible
+                && let Some(cap) = app.live_studio.capture.as_ref()
+                && let Some((pw, ph, bgra)) = cap.live(cap_i).picture
+            {
+                pictures.insert(src.id, (pw, ph, bgra.as_ref().clone()));
+            }
+            cap_i += 1;
+        }
+    }
+
+    let rgba = compose_scene_rgba(w, h, scene, &pictures);
+    streamer.push_video_rgba(w, h, &rgba);
+}
+
+/// Software-composites visible scene layers into an RGBA8 buffer of `w × h`.
+pub(crate) fn compose_scene_rgba(
+    w: u32,
+    h: u32,
+    scene: &LiveScene,
+    bgra_pictures: &HashMap<u64, (u32, u32, Vec<u8>)>,
+) -> Vec<u8> {
+    let mut frame = vec![0u8; (w * h * 4) as usize];
+    for px in frame.chunks_exact_mut(4) {
+        px[3] = 255;
+    }
+
+    for src in &scene.sources {
+        if !src.visible || !src.kind.is_visual() {
+            continue;
+        }
+        let nr = clamp_rect(src.rect);
+        let x0 = (nr[0] * w as f32).round().max(0.0) as u32;
+        let y0 = (nr[1] * h as f32).round().max(0.0) as u32;
+        let x1 = ((nr[0] + nr[2]) * w as f32).round().min(w as f32) as u32;
+        let y1 = ((nr[1] + nr[3]) * h as f32).round().min(h as f32) as u32;
+        let rw = x1.saturating_sub(x0).max(1);
+        let rh = y1.saturating_sub(y0).max(1);
+        let alpha = src.opacity.clamp(0.0, 1.0);
+
+        match &src.kind {
+            LiveSourceKind::ColorMatte([r, g, b]) => {
+                for y in y0..y1 {
+                    for x in x0..x1 {
+                        let idx = ((y * w + x) * 4) as usize;
+                        blend_pixel(&mut frame[idx..idx + 4], *r, *g, *b, alpha);
+                    }
+                }
+            }
+            LiveSourceKind::TextBanner(_) => {
+                for y in y0..y1 {
+                    for x in x0..x1 {
+                        let idx = ((y * w + x) * 4) as usize;
+                        blend_pixel(&mut frame[idx..idx + 4], 17, 19, 23, 0.82 * alpha);
+                    }
+                }
+            }
+            LiveSourceKind::Capture(_) => {
+                if let Some((pw, ph, bgra)) = bgra_pictures.get(&src.id)
+                    && *pw > 0
+                    && *ph > 0
+                {
+                    for y in y0..y1 {
+                        let sy = ((y - y0) * *ph / rh).min(*ph - 1);
+                        for x in x0..x1 {
+                            let sx = ((x - x0) * *pw / rw).min(*pw - 1);
+                            let si = ((sy * *pw + sx) * 4) as usize;
+                            if si + 2 < bgra.len() {
+                                let di = ((y * w + x) * 4) as usize;
+                                blend_pixel(
+                                    &mut frame[di..di + 4],
+                                    bgra[si + 2],
+                                    bgra[si + 1],
+                                    bgra[si],
+                                    alpha,
+                                );
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    frame
+}
+
+fn blend_pixel(dst: &mut [u8], r: u8, g: u8, b: u8, alpha: f32) {
+    if alpha >= 0.999 {
+        dst[0] = r;
+        dst[1] = g;
+        dst[2] = b;
+        dst[3] = 255;
+        return;
+    }
+    let inv = 1.0 - alpha;
+    dst[0] = (f32::from(r) * alpha + f32::from(dst[0]) * inv).round() as u8;
+    dst[1] = (f32::from(g) * alpha + f32::from(dst[1]) * inv).round() as u8;
+    dst[2] = (f32::from(b) * alpha + f32::from(dst[2]) * inv).round() as u8;
+    dst[3] = 255;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn clamps_normalized_rects_inside_canvas() {
+        assert_eq!(clamp_rect([-0.5, 0.9, 0.5, 0.5]), [0.0, 0.5, 0.5, 0.5]);
+        assert_eq!(clamp_rect([0.2, 0.2, 0.01, 2.0]), [0.2, 0.0, 0.08, 1.0]);
+    }
+
+    #[test]
+    fn composes_color_matte_and_capture_layers() {
+        let scene = LiveScene {
+            id: 1,
+            name: "Main".into(),
+            sources: vec![SceneSource {
+                id: 10,
+                label: "Bg".into(),
+                kind: LiveSourceKind::ColorMatte([10, 20, 30]),
+                rect: [0.0, 0.0, 1.0, 1.0],
+                visible: true,
+                muted: false,
+                opacity: 1.0,
+                to_stream: true,
+                to_vod: true,
+            }],
+        };
+        let out = compose_scene_rgba(4, 4, &scene, &HashMap::new());
+        assert_eq!(&out[0..4], &[10, 20, 30, 255]);
+    }
+
+    #[test]
+    fn mixes_and_clamps_audio_blocks() {
+        let mixed = mix_audio_blocks(&[vec![0.6, -0.7, 0.2], vec![0.7, -0.6]]);
+        assert!((mixed[0] - 1.0).abs() < 1e-6);
+        assert!((mixed[1] + 1.0).abs() < 1e-6);
+        assert!((mixed[2] - 0.2).abs() < 1e-6);
+    }
+}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Outer chamfered frame (One Motif) -->
+  <path d="M8 8H46L56 18V56H8V8Z" fill="#111111"/>
+  <!-- Inner timeline-cut L + cobalt accent wedge -->
+  <path d="M18 18H28V38H46V48H18V18Z" fill="#FFFFFF"/>
+  <path d="M34 18H44L48 22V32H34V18Z" fill="#1A4BE0"/>
+</svg>

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=ConsLab
+Comment=Video editor
+Exec=bananav %f
+Icon=conslab
+Terminal=false
+Categories=AudioVideo;Video;AudioVideoEditing;
+MimeType=application/x-bvproj;

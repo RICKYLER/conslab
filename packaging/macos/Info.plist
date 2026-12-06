@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  ConsLab.app's Info.plist. packaging/macos/make_app.py puts the version in
+  for @VERSION@ (Cargo.toml's).
+-->
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>pt-BR</string>
+	</array>
+	<key>CFBundleName</key>
+	<string>ConsLab</string>
+	<key>CFBundleDisplayName</key>
+	<string>ConsLab</string>
+	<key>CFBundleExecutable</key>
+	<string>ConsLab</string>
+	<key>CFBundleIconFile</key>
+	<string>Conslab</string>
+	<key>CFBundleIdentifier</key>
+	<string>com.rickyler.conslab</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleSignature</key>
+	<string>????</string>
+	<key>CFBundleShortVersionString</key>
+	<string>@VERSION@</string>
+	<key>CFBundleVersion</key>
+	<string>@VERSION@</string>
+	<key>NSHumanReadableCopyright</key>
+	<string>ConsLab is free software under the GNU General Public License 3.0 or later.</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.video</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>11.0</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSSupportsAutomaticGraphicsSwitching</key>
+	<true/>
+	<key>NSAppSleepDisabled</key>
+	<true/>
+	<key>NSRequiresAquaSystemAppearance</key>
+	<false/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>ConsLab records sound from your microphone or audio interface onto the tracks you arm for recording.</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>ConsLab asks the system to shut the computer down when a render ends, when you choose so.</string>
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>ConsLab Project</string>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>LSHandlerRank</key>
+			<string>Owner</string>
+			<key>CFBundleTypeIconFile</key>
+			<string>Conslab</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>com.rickyler.conslab.project</string>
+			</array>
+		</dict>
+	</array>
+	<key>UTExportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>com.rickyler.conslab.project</string>
+			<key>UTTypeDescription</key>
+			<string>ConsLab Project</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+				<string>public.content</string>
+			</array>
+			<key>UTTypeIconFile</key>
+			<string>Conslab</string>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>bvproj</string>
+				</array>
+			</dict>
+		</dict>
+	</array>
+</dict>
+</plist>
