@@ -353,11 +353,14 @@ pub struct Captured {
     pub video: bool,
 }
 
+type LiveFrame = (u32, u32, Arc<Vec<u8>>);
+
 /// One source's thread: showing it, and recording it when told to.
 struct Worker {
     name: String,
     video: bool,
     live: Arc<Mutex<SourceLive>>,
+    live_frame: Arc<Mutex<Option<LiveFrame>>>,
     live_pcm: Arc<Mutex<Vec<f32>>>,
     stop: Arc<AtomicBool>,
     thread: Option<JoinHandle<Option<Result<PathBuf, String>>>>,
@@ -368,14 +371,17 @@ impl Worker {
         source: &CaptureSource,
         record: Option<(PathBuf, Instant)>,
         live_audio: Arc<AtomicBool>,
+        live_video: Arc<AtomicBool>,
     ) -> Worker {
         let live = Arc::new(Mutex::new(SourceLive::default()));
+        let live_frame = Arc::new(Mutex::new(None));
         let live_pcm = Arc::new(Mutex::new(Vec::new()));
         let stop = Arc::new(AtomicBool::new(false));
         let thread = {
-            let (source, live, live_pcm, stop) = (
+            let (source, live, live_frame, live_pcm, stop) = (
                 source.clone(),
                 live.clone(),
+                live_frame.clone(),
                 live_pcm.clone(),
                 stop.clone(),
             );
@@ -386,7 +392,7 @@ impl Worker {
                         .is_some()
                         .then(|| bv_platform::KeepAwake::new("Recording"));
                     if source.kind.is_video() {
-                        video(&source, record, &live, &stop)
+                        video(&source, record, &live, &live_frame, &live_video, &stop)
                     } else {
                         audio(&source, record, &live, &live_pcm, &live_audio, &stop)
                     }
@@ -397,6 +403,7 @@ impl Worker {
             name: source.name.clone(),
             video: source.kind.is_video(),
             live,
+            live_frame,
             live_pcm,
             stop,
             thread,
@@ -429,6 +436,7 @@ pub struct Capture {
     /// When the recording started.
     recording: Option<Instant>,
     live_audio: Arc<AtomicBool>,
+    live_video: Arc<AtomicBool>,
 }
 
 impl std::fmt::Debug for Capture {
@@ -467,7 +475,7 @@ impl Capture {
             self.workers = self
                 .sources
                 .iter()
-                .map(|s| Worker::start(s, None, self.live_audio.clone()))
+                .map(|s| Worker::start(s, None, self.live_audio.clone(), self.live_video.clone()))
                 .collect();
         }
     }
@@ -475,6 +483,25 @@ impl Capture {
     /// Enables or disables buffering resampled 48 kHz stereo PCM for live streaming.
     pub fn set_live_audio(&self, enabled: bool) {
         self.live_audio.store(enabled, Ordering::Relaxed);
+    }
+
+    /// Enables or disables publishing full-resolution captured video frames for live streaming.
+    pub fn set_live_video(&self, enabled: bool) {
+        self.live_video.store(enabled, Ordering::Relaxed);
+        if !enabled {
+            for w in &self.workers {
+                if let Ok(mut f) = w.live_frame.lock() {
+                    *f = None;
+                }
+            }
+        }
+    }
+
+    /// Returns the latest full-resolution BGRA frame `(width, height, bgra)` for source `i`.
+    pub fn live_full_frame(&self, i: usize) -> Option<(u32, u32, Arc<Vec<u8>>)> {
+        self.workers
+            .get(i)
+            .and_then(|w| w.live_frame.lock().ok().and_then(|f| f.clone()))
     }
 
     /// Drains queued interleaved stereo 48 kHz f32 audio samples for source `i`.
@@ -524,7 +551,7 @@ impl Capture {
                     taken.push(path.clone());
                     (path, at)
                 });
-                Worker::start(s, record, self.live_audio.clone())
+                Worker::start(s, record, self.live_audio.clone(), self.live_video.clone())
             })
             .collect();
         self.recording = Some(at);
@@ -550,7 +577,7 @@ impl Capture {
         self.workers = self
             .sources
             .iter()
-            .map(|s| Worker::start(s, None, self.live_audio.clone()))
+            .map(|s| Worker::start(s, None, self.live_audio.clone(), self.live_video.clone()))
             .collect();
         (files, errors)
     }
@@ -636,7 +663,7 @@ fn open_output(
 }
 
 /// The width of the live pictures.
-const LIVE_WIDTH: u32 = 320;
+const LIVE_WIDTH: u32 = 640;
 
 /// A small copy of a BGRA picture for the live view.
 fn small(w: u32, h: u32, bgra: &[u8]) -> (u32, u32, Arc<Vec<u8>>) {
@@ -773,6 +800,8 @@ fn video(
     s: &CaptureSource,
     record: Option<(PathBuf, Instant)>,
     live: &Mutex<SourceLive>,
+    live_frame: &Mutex<Option<LiveFrame>>,
+    live_video: &AtomicBool,
     stop: &AtomicBool,
 ) -> Option<Result<PathBuf, String>> {
     let mut pictures = match Pictures::open(s) {
@@ -821,15 +850,21 @@ fn video(
         match pictures.take() {
             Ok((pw, ph, bgra)) => {
                 set_error(live, None);
+                let full = Arc::new(bgra);
+                if live_video.load(Ordering::Relaxed)
+                    && let Ok(mut f) = live_frame.lock()
+                {
+                    *f = Some((pw, ph, Arc::clone(&full)));
+                }
                 if shown.elapsed() >= Duration::from_millis(150) {
                     shown = Instant::now();
                     if let Ok(mut l) = live.lock() {
-                        l.picture = Some(small(pw, ph, &bgra));
+                        l.picture = Some(small(pw, ph, &full));
                         l.serial += 1;
                     }
                 }
                 if out.is_some() {
-                    last = Some(to_nv12(pw, ph, &bgra, w, h));
+                    last = Some(to_nv12(pw, ph, &full, w, h));
                 }
             }
             Err(e) => {

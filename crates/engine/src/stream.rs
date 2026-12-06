@@ -1109,6 +1109,49 @@ fn aac_frame_payload(aac_raw: &[u8]) -> Vec<u8> {
 fn rgba_to_nv12(pw: u32, ph: u32, rgba: &[u8], w: u32, h: u32) -> Vec<u8> {
     let (w, h) = (w as usize, h as usize);
     let (pw, ph) = (pw.max(1) as usize, ph.max(1) as usize);
+    let mut out = vec![0u8; w * h + w * h / 2];
+    let (luma, chroma) = out.split_at_mut(w * h);
+
+    if pw == w && ph == h && rgba.len() >= w * h * 4 {
+        for (y_dst, px) in luma.iter_mut().zip(rgba.chunks_exact(4)) {
+            let (r, g, b) = (i32::from(px[0]), i32::from(px[1]), i32::from(px[2]));
+            *y_dst = (((47 * r + 157 * g + 16 * b + 128) >> 8) + 16).clamp(16, 235) as u8;
+        }
+        let stride = w * 4;
+        for y in 0..h / 2 {
+            let row0 = &rgba[(2 * y) * stride..(2 * y + 1) * stride];
+            let row1 = &rgba[(2 * y + 1) * stride..(2 * y + 2) * stride];
+            for x in 0..w / 2 {
+                let i0 = 8 * x;
+                let i1 = i0 + 4;
+                let r = (i32::from(row0[i0])
+                    + i32::from(row0[i1])
+                    + i32::from(row1[i0])
+                    + i32::from(row1[i1])
+                    + 2)
+                    >> 2;
+                let g = (i32::from(row0[i0 + 1])
+                    + i32::from(row0[i1 + 1])
+                    + i32::from(row1[i0 + 1])
+                    + i32::from(row1[i1 + 1])
+                    + 2)
+                    >> 2;
+                let b = (i32::from(row0[i0 + 2])
+                    + i32::from(row0[i1 + 2])
+                    + i32::from(row1[i0 + 2])
+                    + i32::from(row1[i1 + 2])
+                    + 2)
+                    >> 2;
+                let cb = (((-26 * r - 87 * g + 113 * b + 128) >> 8) + 128).clamp(16, 240) as u8;
+                let cr = (((112 * r - 102 * g - 10 * b + 128) >> 8) + 128).clamp(16, 240) as u8;
+                let at = y * w + 2 * x;
+                chroma[at] = cb;
+                chroma[at + 1] = cr;
+            }
+        }
+        return out;
+    }
+
     let (fw, fh) = if pw * h > ph * w {
         (w, (ph * w / pw).max(1))
     } else {
@@ -1128,8 +1171,6 @@ fn rgba_to_nv12(pw: u32, ph: u32, rgba: &[u8], w: u32, h: u32) -> Vec<u8> {
         [rgba[i] as f32, rgba[i + 1] as f32, rgba[i + 2] as f32]
     };
 
-    let mut out = vec![0u8; w * h + w * h / 2];
-    let (luma, chroma) = out.split_at_mut(w * h);
     for y in 0..h {
         for x in 0..w {
             let [r, g, b] = rgb(x, y);

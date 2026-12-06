@@ -22,8 +22,6 @@ use crate::theme;
 
 const MAX_SCENES: usize = 32;
 const MAX_SOURCES_PER_SCENE: usize = 32;
-const STREAM_COMPOSITE_W: u32 = 1280;
-const STREAM_COMPOSITE_H: u32 = 720;
 
 /// What kind of visual or audio layer a scene source holds.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -229,6 +227,7 @@ fn sync_capture_sources(app: &mut ConsLabApp) {
     let streaming = app.live_studio.streamer.is_some();
     let cap = app.live_studio.capture.get_or_insert_with(Capture::new);
     cap.set_live_audio(streaming);
+    cap.set_live_video(streaming);
     if !cap.is_recording() && cap.sources() != desired.as_slice() {
         cap.set_sources(desired);
     }
@@ -257,7 +256,7 @@ pub(crate) fn ui(ui: &mut egui::Ui, app: &mut ConsLabApp) {
             app.live_studio.last_stream_push = Instant::now();
             push_composited_frame(app);
         }
-        ui.ctx().request_repaint_after(Duration::from_millis(20));
+        ui.ctx().request_repaint_after(Duration::from_millis(16));
     } else if app
         .live_studio
         .capture
@@ -503,8 +502,8 @@ fn start_stream(app: &mut ConsLabApp) {
     let cfg = StreamConfig {
         server_url: prof.server_url.clone(),
         stream_key: prof.stream_key.clone(),
-        width: STREAM_COMPOSITE_W.min(width),
-        height: STREAM_COMPOSITE_H.min(height),
+        width,
+        height,
         fps,
         video_bitrate_kbps,
         audio_bitrate_kbps: 160,
@@ -1223,19 +1222,17 @@ fn push_composited_frame(app: &mut ConsLabApp) {
     let Some(scene) = app.settings.live_scenes.get(scene_idx) else {
         return;
     };
-    let (_, _, _, _) = app.settings.stream_profile.quality.params();
-    let w = STREAM_COMPOSITE_W;
-    let h = STREAM_COMPOSITE_H;
+    let (w, h, _, _) = app.settings.stream_profile.quality.params();
 
-    let mut pictures: HashMap<u64, (u32, u32, Vec<u8>)> = HashMap::new();
+    let mut pictures: HashMap<u64, (u32, u32, std::sync::Arc<Vec<u8>>)> = HashMap::new();
     let mut cap_i = 0usize;
     for src in &scene.sources {
         if matches!(src.kind, LiveSourceKind::Capture(_)) {
             if src.visible
                 && let Some(cap) = app.live_studio.capture.as_ref()
-                && let Some((pw, ph, bgra)) = cap.live(cap_i).picture
+                && let Some(pic) = cap.live_full_frame(cap_i).or_else(|| cap.live(cap_i).picture)
             {
-                pictures.insert(src.id, (pw, ph, bgra.as_ref().clone()));
+                pictures.insert(src.id, pic);
             }
             cap_i += 1;
         }
@@ -1250,7 +1247,7 @@ pub(crate) fn compose_scene_rgba(
     w: u32,
     h: u32,
     scene: &LiveScene,
-    bgra_pictures: &HashMap<u64, (u32, u32, Vec<u8>)>,
+    bgra_pictures: &HashMap<u64, (u32, u32, std::sync::Arc<Vec<u8>>)>,
 ) -> Vec<u8> {
     let mut frame = vec![0u8; (w * h * 4) as usize];
     for px in frame.chunks_exact_mut(4) {
@@ -1292,12 +1289,30 @@ pub(crate) fn compose_scene_rgba(
                     && *pw > 0
                     && *ph > 0
                 {
-                    for y in y0..y1 {
-                        let sy = ((y - y0) * *ph / rh).min(*ph - 1);
-                        for x in x0..x1 {
-                            let sx = ((x - x0) * *pw / rw).min(*pw - 1);
-                            let si = ((sy * *pw + sx) * 4) as usize;
-                            if si + 2 < bgra.len() {
+                    let needed = (*pw as usize).saturating_mul(*ph as usize).saturating_mul(4);
+                    if bgra.len() < needed {
+                        continue;
+                    }
+                    if x0 == 0
+                        && y0 == 0
+                        && x1 == w
+                        && y1 == h
+                        && *pw == w
+                        && *ph == h
+                        && alpha >= 0.999
+                    {
+                        for (dst, src_px) in frame.chunks_exact_mut(4).zip(bgra.chunks_exact(4)) {
+                            dst[0] = src_px[2];
+                            dst[1] = src_px[1];
+                            dst[2] = src_px[0];
+                            dst[3] = 255;
+                        }
+                    } else if *pw == rw && *ph == rh {
+                        for y in y0..y1 {
+                            let sy = y - y0;
+                            for x in x0..x1 {
+                                let sx = x - x0;
+                                let si = ((sy * *pw + sx) * 4) as usize;
                                 let di = ((y * w + x) * 4) as usize;
                                 blend_pixel(
                                     &mut frame[di..di + 4],
@@ -1308,12 +1323,54 @@ pub(crate) fn compose_scene_rgba(
                                 );
                             }
                         }
+                    } else {
+                        for y in y0..y1 {
+                            for x in x0..x1 {
+                                let [r, g, b] =
+                                    sample_bilinear(bgra, (*pw, *ph), (x - x0, y - y0), (rw, rh));
+                                let di = ((y * w + x) * 4) as usize;
+                                blend_pixel(&mut frame[di..di + 4], r, g, b, alpha);
+                            }
+                        }
                     }
                 }
             }
         }
     }
     frame
+}
+
+fn sample_bilinear(bgra: &[u8], src: (u32, u32), xy: (u32, u32), dst: (u32, u32)) -> [u8; 3] {
+    let ((pw, ph), (dx, dy), (rw, rh)) = (src, xy, dst);
+    let fx = (((dx as f32 + 0.5) * pw as f32 / rw as f32) - 0.5).clamp(0.0, (pw - 1) as f32);
+    let fy = (((dy as f32 + 0.5) * ph as f32 / rh as f32) - 0.5).clamp(0.0, (ph - 1) as f32);
+    let x0 = fx.floor() as u32;
+    let y0 = fy.floor() as u32;
+    let x1 = (x0 + 1).min(pw - 1);
+    let y1 = (y0 + 1).min(ph - 1);
+    let wx = fx - x0 as f32;
+    let wy = fy - y0 as f32;
+    let w00 = (1.0 - wx) * (1.0 - wy);
+    let w10 = wx * (1.0 - wy);
+    let w01 = (1.0 - wx) * wy;
+    let w11 = wx * wy;
+    let i00 = ((y0 * pw + x0) * 4) as usize;
+    let i10 = ((y0 * pw + x1) * 4) as usize;
+    let i01 = ((y1 * pw + x0) * 4) as usize;
+    let i11 = ((y1 * pw + x1) * 4) as usize;
+    let r = f32::from(bgra[i00 + 2]) * w00
+        + f32::from(bgra[i10 + 2]) * w10
+        + f32::from(bgra[i01 + 2]) * w01
+        + f32::from(bgra[i11 + 2]) * w11;
+    let g = f32::from(bgra[i00 + 1]) * w00
+        + f32::from(bgra[i10 + 1]) * w10
+        + f32::from(bgra[i01 + 1]) * w01
+        + f32::from(bgra[i11 + 1]) * w11;
+    let b = f32::from(bgra[i00]) * w00
+        + f32::from(bgra[i10]) * w10
+        + f32::from(bgra[i01]) * w01
+        + f32::from(bgra[i11]) * w11;
+    [r.round() as u8, g.round() as u8, b.round() as u8]
 }
 
 fn blend_pixel(dst: &mut [u8], r: u8, g: u8, b: u8, alpha: f32) {
