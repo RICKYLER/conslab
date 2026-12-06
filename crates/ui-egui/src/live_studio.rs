@@ -26,7 +26,7 @@ const STREAM_COMPOSITE_W: u32 = 1280;
 const STREAM_COMPOSITE_H: u32 = 720;
 
 /// What kind of visual or audio layer a scene source holds.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum LiveSourceKind {
     Capture(CaptureSource),
     ColorMatte([u8; 3]),
@@ -114,7 +114,7 @@ struct AddDialog {
     banner_text: String,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 enum DragMode {
     Move(Pos2),
     Resize,
