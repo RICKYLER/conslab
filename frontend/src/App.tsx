@@ -8,6 +8,7 @@ import Navbar from "./components/Navbar";
 import WorkflowStepper from "./components/WorkflowStepper";
 import WorkspaceTour from "./components/WorkspaceTour";
 import { FALLBACK_SITE_DATA } from "./data/fallback";
+import { applyLiveGitHubReleases } from "./data/github";
 import { tr } from "./data/i18n";
 import type {
   AuthUser,
@@ -104,14 +105,24 @@ export default function App() {
 
   useEffect(() => {
     let cancelled = false;
-    fetch(apiUrl("/api/site"))
-      .then((res) => (res.ok ? (res.json() as Promise<SiteData>) : null))
-      .then((data) => {
-        if (data && !cancelled) setSite(data);
-      })
-      .catch(() => {
+    (async () => {
+      let base = FALLBACK_SITE_DATA;
+      try {
+        const res = await fetch(apiUrl("/api/site"));
+        if (res.ok) {
+          base = (await res.json()) as SiteData;
+          if (!cancelled) setSite(base);
+        }
+      } catch {
         // Fallback data already loaded
-      });
+      }
+      try {
+        const live = await applyLiveGitHubReleases(base);
+        if (!cancelled) setSite(live);
+      } catch {
+        // Keep base data if GitHub API is unreachable
+      }
+    })();
     fetch(apiUrl("/api/auth/me"), { credentials: "include" })
       .then((res) => (res.ok ? (res.json() as Promise<{ user?: AuthUser }>) : null))
       .then((data) => {
