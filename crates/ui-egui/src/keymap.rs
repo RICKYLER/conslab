@@ -1168,6 +1168,7 @@ const EXPLORER: &[(&str, &[&str], Action)] = cmds! {
     "View.FocusToTrackView" => [] C(Cmd::FocusTimeline);
     "View.Hardware Detection" => [] Soon;
     "View.HubExplorer" => [] Soon;
+    "View.AiCopilot" => [] C(Cmd::Window(Tab::AiCopilot));
     "View.LiveStudio" => [] C(Cmd::Window(Tab::LiveStudio));
     "View.LoudnessMeters" => [] C(Cmd::Window(Tab::LoudnessMeters));
     "View.MediaGenerators" => [] C(Cmd::Window(Tab::Generators));

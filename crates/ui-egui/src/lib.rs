@@ -10,6 +10,7 @@ mod i18n;
 
 mod account;
 mod agents;
+mod ai_copilot;
 mod app;
 mod archive;
 mod ask;

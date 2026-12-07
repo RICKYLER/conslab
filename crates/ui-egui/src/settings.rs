@@ -1665,6 +1665,9 @@ pub struct UiSettings {
     /// View › Window › Live Studio streaming profile (platform, URL, key).
     #[serde(default)]
     pub stream_profile: crate::live_studio::StreamProfile,
+    /// View › Window › AI Copilot settings (provider, model, local audio sense, Whisper).
+    #[serde(default)]
+    pub ai_copilot: crate::ai_copilot::AiCopilotSettings,
     /// Tools › Burn Disc › DVD's choices.
     #[serde(default)]
     pub burn_dvd: crate::burn_dvd::BurnDvdSettings,

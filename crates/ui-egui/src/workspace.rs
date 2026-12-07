@@ -472,6 +472,7 @@ fn tray_video_edit(ui: &mut Ui, app: &mut ConsLabApp) {
         Tab::Transitions,
         Tab::ColorGrading,
         Tab::MixingConsole,
+        Tab::AiCopilot,
     ] {
         let open = app.is_tab_open(tab);
         let btn = ui.add_sized(

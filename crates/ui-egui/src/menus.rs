@@ -589,6 +589,7 @@ fn view_menu(ui: &mut Ui, app: &mut ConsLabApp) {
         cmd(ui, app, Cmd::Window(Tab::ColorGrading));
         cmd(ui, app, Cmd::Window(Tab::Properties));
         cmd(ui, app, Cmd::Window(Tab::LiveStudio));
+        cmd(ui, app, Cmd::Window(Tab::AiCopilot));
         // A mod's (Options › ConsLab Mods…).
         if app.settings.mods.transform {
             cmd(ui, app, Cmd::Window(Tab::Transform));

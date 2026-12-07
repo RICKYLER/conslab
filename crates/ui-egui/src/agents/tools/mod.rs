@@ -8,6 +8,7 @@ mod edit;
 mod effects;
 mod output;
 mod project;
+pub(crate) mod sense;
 mod timeline;
 
 use bv_core::{FrameRate, Tick};
@@ -61,6 +62,7 @@ fn all() -> &'static [Tool] {
         v.extend(effects::tools());
         v.extend(output::tools());
         v.extend(edit::tools());
+        v.extend(sense::tools());
         v
     })
 }
@@ -74,6 +76,16 @@ fn find(name: &str, live: bool) -> Option<&'static Tool> {
 /// Whether there is a tool `name` (on the open window: `live`).
 pub(crate) fn exists(name: &str, live: bool) -> bool {
     find(name, live).is_some()
+}
+
+/// Whether `name` mutates timeline/project state (Edit or Remove).
+pub(crate) fn is_mutating(name: &str) -> bool {
+    find(name, true).is_some_and(|t| matches!(t.kind, Kind::Edit | Kind::Remove))
+}
+
+/// Whether `name` performs an external Write or project-wide Replace.
+pub(crate) fn requires_confirmation(name: &str) -> bool {
+    find(name, true).is_some_and(|t| matches!(t.kind, Kind::Write | Kind::Replace))
 }
 
 /// The tools' definitions as MCP lists them.

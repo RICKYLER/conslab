@@ -24,6 +24,7 @@ pub(crate) mod cli;
 pub(crate) mod link;
 pub(crate) mod mcp;
 mod patch;
+pub(crate) mod plan_stage;
 #[cfg(test)]
 mod tests;
 pub(crate) mod tools;

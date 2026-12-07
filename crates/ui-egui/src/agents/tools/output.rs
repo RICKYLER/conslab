@@ -19,7 +19,7 @@ fn done(v: Value) -> Outcome {
 
 /// `rgba` (`w` × `h`) made `width` wide, each pixel the average of those
 /// it covers (never wider than it is).
-fn shrink(w: u32, h: u32, rgba: &[u8], width: u32) -> (u32, u32, Vec<u8>) {
+pub(super) fn shrink_rgba(w: u32, h: u32, rgba: &[u8], width: u32) -> (u32, u32, Vec<u8>) {
     if width >= w || w == 0 || h == 0 {
         return (w, h, rgba.to_vec());
     }
@@ -57,7 +57,7 @@ fn frame(app: &mut ConsLabApp, at: Tick, width: Option<u32>) -> Result<(u32, u32
         .snapshot(at, [0.0, 0.0, 0.0, 1.0])
         .ok_or_else(|| tr("The frame could not be drawn.").to_string())?;
     Ok(match width {
-        Some(nw) => shrink(w, h, &rgba, nw),
+        Some(nw) => shrink_rgba(w, h, &rgba, nw),
         None => (w, h, rgba),
     })
 }
@@ -351,10 +351,10 @@ mod tests {
                 rgba.extend([v, v, v, 255]);
             }
         }
-        let (w, h, out) = super::shrink(4, 2, &rgba, 2);
+        let (w, h, out) = super::shrink_rgba(4, 2, &rgba, 2);
         assert_eq!((w, h), (2, 1));
         assert_eq!(out, [0, 0, 0, 255, 255, 255, 255, 255]);
-        let (w, _, same) = super::shrink(4, 2, &rgba, 8);
+        let (w, _, same) = super::shrink_rgba(4, 2, &rgba, 8);
         assert_eq!(w, 4);
         assert_eq!(same, rgba);
     }

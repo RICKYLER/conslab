@@ -46,13 +46,15 @@ pub enum Tab {
     Transform,
     /// OBS-style Live Studio (scenes, sources, and RTMP / RTMPS streaming).
     LiveStudio,
+    /// In-App AI Video Copilot (local audio sense + BYOK/Ollama LLM + preview plans).
+    AiCopilot,
     /// The timeline: fixed in its place (no tab, never closed or floated),
     /// the other windows docked around it, as VEGAS's.
     Timeline,
 }
 
 impl Tab {
-    pub const ALL: [Tab; 20] = [
+    pub const ALL: [Tab; 21] = [
         Tab::Explorer,
         Tab::ProjectMedia,
         Tab::Generators,
@@ -73,6 +75,7 @@ impl Tab {
         Tab::Compositors,
         Tab::Transform,
         Tab::LiveStudio,
+        Tab::AiCopilot,
     ];
 
     pub fn title(self) -> &'static str {
@@ -97,6 +100,7 @@ impl Tab {
             Tab::Compositors => tr("Compositors"),
             Tab::Transform => tr("Transform"),
             Tab::LiveStudio => tr("Live Studio"),
+            Tab::AiCopilot => tr("AI Copilot"),
             Tab::Timeline => tr("Timeline"),
         }
     }
@@ -715,6 +719,7 @@ impl TabViewer for Viewer<'_> {
             Tab::LoudnessMeters => tabs::loudness::ui(ui, app),
             Tab::Compositors => tabs::compositors::ui(ui, app),
             Tab::LiveStudio => crate::live_studio::ui(ui, app),
+            Tab::AiCopilot => tabs::ai_copilot::ui(ui, app),
             // While it draws, `app.timeline` is a stand-in.
             Tab::Timeline => {
                 let mut timeline = std::mem::take(&mut app.timeline);

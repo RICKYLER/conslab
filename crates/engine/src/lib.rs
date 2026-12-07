@@ -14,6 +14,7 @@ mod ducking;
 mod live;
 mod loudness;
 mod media_preview;
+mod media_sense;
 mod metronome;
 mod motion_analysis;
 mod motion_tracking;
@@ -74,6 +75,11 @@ pub use capture::{
 pub use ducking::DuckProgress;
 pub use live::LiveRoute;
 pub use loudness::LoudnessProgress;
+pub use media_sense::{
+    BeatPeak, MediaSenseProgress, MediaSenseReport, SilenceGap, SilenceOptions, SpeechSpan,
+    TranscriptSegment, TranscriptWord, WHISPER_SAMPLE_RATE, analyze_media_sync, analyze_samples,
+    extract_mono_16k_wav,
+};
 pub use metronome::{Click, Clicks};
 pub use motion_analysis::{AnalysisKind, AnalysisProgress, FeatureTracks, MotionSetup};
 pub use motion_tracking::{TrackDirection, TrackRequest, TrackingProgress};
@@ -213,6 +219,7 @@ pub struct Engine {
     scenes: Option<scenes::SceneJob>,
     audio_sync: Option<audio_sync::AudioSyncJob>,
     beats: Option<beat_detection::BeatJob>,
+    media_sense: Option<media_sense::MediaSenseJob>,
     ducking: Option<ducking::DuckJob>,
     nonrealtime: Option<nonrealtime::NrtJob>,
     loudness: Option<loudness::LoudnessJob>,
@@ -285,6 +292,7 @@ impl Engine {
             scenes: None,
             audio_sync: None,
             beats: None,
+            media_sense: None,
             ducking: None,
             nonrealtime: None,
             loudness: None,
@@ -1114,6 +1122,41 @@ impl Engine {
     /// Stops the beat detection (and forgets a finished one).
     pub fn cancel_beat_detection(&mut self) {
         self.beats = None;
+    }
+
+    /// Starts local Media Sense (silence gaps, speech spans, beat peaks,
+    /// tempo, loudness) for `media` in the background. Returns `false` if the
+    /// media has no audio stream or the worker thread could not start.
+    pub fn start_media_sense(
+        &mut self,
+        media: bv_timeline::MediaId,
+        opts: media_sense::SilenceOptions,
+    ) -> bool {
+        let Some(info) = self.project.media(media) else {
+            return false;
+        };
+        if info.audio_stream(0).is_none() {
+            return false;
+        }
+        let Ok(job) = media_sense::MediaSenseJob::start(
+            info.clone(),
+            0,
+            opts,
+            self.repaint.clone(),
+        ) else {
+            return false;
+        };
+        self.media_sense = Some(job);
+        true
+    }
+
+    pub fn media_sense_progress(&self) -> Option<MediaSenseProgress> {
+        self.media_sense.as_ref().map(|j| j.progress())
+    }
+
+    /// Stops local Media Sense (and clears finished state).
+    pub fn cancel_media_sense(&mut self) {
+        self.media_sense = None;
     }
 
     /// Reads the loudness of events `clips` (an Auto Ducking controller's)

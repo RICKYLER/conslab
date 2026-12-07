@@ -393,6 +393,7 @@ pub struct ConsLabApp {
     pub(crate) screen_capture: crate::screen_capture::ScreenCaptureWindow,
     pub(crate) live_studio: crate::live_studio::LiveStudioState,
     pub(crate) workspace: crate::workspace::WorkspaceState,
+    pub(crate) copilot: crate::ai_copilot::AiCopilotState,
     /// Video Stabilization's motion being analyzed, and how far.
     pub(crate) analysis: Option<(crate::ofx::AnalysisAsk, f32)>,
     /// A Bézier Masking's mask being tracked (its Start).
@@ -795,6 +796,7 @@ impl ConsLabApp {
             screen_capture: Default::default(),
             live_studio: Default::default(),
             workspace: Default::default(),
+            copilot: Default::default(),
             analysis: None,
             mask_tracking: None,
             surround_write: None,
@@ -4866,6 +4868,7 @@ impl ConsLabApp {
         self.update_title(&ctx);
         self.apply_look(&ctx);
         self.update_stats(&ctx);
+        self.copilot_tick();
 
         // The title bar, with the menus, as VEGAS 23's.
         egui::Panel::top("menu")

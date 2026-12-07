@@ -185,7 +185,7 @@ fn parse_release(json: &str, suffix: Option<&str>) -> Result<Release, String> {
 }
 
 /// The system's `curl`, its console window hidden on Windows.
-fn curl() -> std::process::Command {
+pub(crate) fn curl() -> std::process::Command {
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;

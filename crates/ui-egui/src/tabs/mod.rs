@@ -1,5 +1,6 @@
 //! Conteúdo das abas acopláveis.
 
+pub mod ai_copilot;
 pub mod chooser;
 pub mod color;
 pub mod compositors;
