@@ -95,7 +95,8 @@ pub use sample::{
 pub use scenes::SceneProgress;
 pub use source_view::SourcePicture;
 pub use stream::{
-    LiveStreamer, RtmpTarget, StreamConfig, StreamPlatform, StreamQuality, StreamStats,
+    LiveStreamer, RtmpTarget, StreamConfig, StreamPlatform, StreamQuality, StreamRateMode,
+    StreamStats,
     StreamStatus, StreamTarget, parse_rtmp_url, parse_stream_target,
 };
 pub use thumbs::{Thumbnail, WaveChunk, Waveform};

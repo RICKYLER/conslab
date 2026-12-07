@@ -77,32 +77,69 @@ impl StreamPlatform {
 /// Output resolution and bitrate preset.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum StreamQuality {
+    Hd1440p30,
+    Hd1080p60High,
     Hd1080p60,
     #[default]
     Hd1080p30,
+    Screen1080p15,
     Hd720p30,
 }
 
 impl StreamQuality {
-    pub const ALL: [StreamQuality; 3] = [
+    pub const ALL: [StreamQuality; 6] = [
+        StreamQuality::Hd1440p30,
+        StreamQuality::Hd1080p60High,
         StreamQuality::Hd1080p60,
         StreamQuality::Hd1080p30,
+        StreamQuality::Screen1080p15,
         StreamQuality::Hd720p30,
     ];
 
     pub fn label(self) -> &'static str {
         match self {
+            StreamQuality::Hd1440p30 => "1440p 30 fps (8000 kbps)",
+            StreamQuality::Hd1080p60High => "1080p 60 fps High (8000 kbps)",
             StreamQuality::Hd1080p60 => "1080p 60 fps (6000 kbps)",
             StreamQuality::Hd1080p30 => "1080p 30 fps (4500 kbps)",
+            StreamQuality::Screen1080p15 => "1080p 15 fps Sharp Text (3000 kbps)",
             StreamQuality::Hd720p30 => "720p 30 fps (3000 kbps)",
         }
     }
 
     pub fn params(self) -> (u32, u32, u32, u32) {
         match self {
+            StreamQuality::Hd1440p30 => (2560, 1440, 30, 8000),
+            StreamQuality::Hd1080p60High => (1920, 1080, 60, 8000),
             StreamQuality::Hd1080p60 => (1920, 1080, 60, 6000),
             StreamQuality::Hd1080p30 => (1920, 1080, 30, 4500),
+            StreamQuality::Screen1080p15 => (1920, 1080, 15, 3000),
             StreamQuality::Hd720p30 => (1280, 720, 30, 3000),
+        }
+    }
+}
+
+/// Bitrate allocation strategy for the live H.264 encoder.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum StreamRateMode {
+    /// Peak-constrained VBR (+50% peak headroom) for sharper text and fine detail.
+    #[default]
+    SmartVbr,
+    /// Strict Constant Bitrate (required by some RTMP servers).
+    Cbr,
+}
+
+impl StreamRateMode {
+    pub const ALL: [StreamRateMode; 2] = [StreamRateMode::SmartVbr, StreamRateMode::Cbr];
+
+    /// Maps the target average `bitrate_bps` to `(RateControl, max_bitrate_bps)`.
+    pub fn encoder_params(self, bitrate_bps: u32) -> (RateControl, u32) {
+        match self {
+            StreamRateMode::SmartVbr => (
+                RateControl::Vbr,
+                bitrate_bps.saturating_mul(3) / 2,
+            ),
+            StreamRateMode::Cbr => (RateControl::Cbr, bitrate_bps),
         }
     }
 }
@@ -117,6 +154,7 @@ pub struct StreamConfig {
     pub fps: u32,
     pub video_bitrate_kbps: u32,
     pub audio_bitrate_kbps: u32,
+    pub rate_mode: StreamRateMode,
 }
 
 impl Default for StreamConfig {
@@ -130,6 +168,7 @@ impl Default for StreamConfig {
             fps,
             video_bitrate_kbps,
             audio_bitrate_kbps: 160,
+            rate_mode: StreamRateMode::default(),
         }
     }
 }
@@ -391,6 +430,7 @@ fn stream_worker(
         .find(|e| e.codec == Codec::H264)
         .map_or(Vendor::Software, |e| e.vendor);
 
+    let (rate_control, max_bitrate) = config.rate_mode.encoder_params(bitrate_bps);
     let mut venc = match VideoEncoder::new(VideoEncoderSettings {
         codec: Codec::H264,
         vendor,
@@ -398,8 +438,8 @@ fn stream_worker(
         height: h,
         frame_rate: FrameRate::new(fps, 1),
         bitrate: bitrate_bps,
-        max_bitrate: bitrate_bps,
-        rate_control: RateControl::Cbr,
+        max_bitrate,
+        rate_control,
         gop: fps * 2,
         ten_bit: false,
         field_order: FieldOrder::Progressive,
@@ -479,7 +519,7 @@ fn stream_worker(
                 rgba,
             } = chunk
             {
-                last_nv12 = rgba_to_nv12(width, height, &rgba, w, h);
+                rgba_to_nv12_into(width, height, &rgba, w, h, &mut last_nv12);
             }
         }
         while let Ok(chunk) = rx_audio.try_recv() {
@@ -1105,11 +1145,15 @@ fn aac_frame_payload(aac_raw: &[u8]) -> Vec<u8> {
     out
 }
 
-/// Scales/letterboxes an RGBA8 picture into `w × h` NV12 (BT.709 video range).
-fn rgba_to_nv12(pw: u32, ph: u32, rgba: &[u8], w: u32, h: u32) -> Vec<u8> {
+/// Scales/letterboxes an RGBA8 picture into `w × h` NV12 (BT.709 video range),
+/// reusing `out` across frames.
+fn rgba_to_nv12_into(pw: u32, ph: u32, rgba: &[u8], w: u32, h: u32, out: &mut Vec<u8>) {
     let (w, h) = (w as usize, h as usize);
     let (pw, ph) = (pw.max(1) as usize, ph.max(1) as usize);
-    let mut out = vec![0u8; w * h + w * h / 2];
+    let total = w * h + w * h / 2;
+    if out.len() != total {
+        out.resize(total, 0);
+    }
     let (luma, chroma) = out.split_at_mut(w * h);
 
     if pw == w && ph == h && rgba.len() >= w * h * 4 {
@@ -1149,7 +1193,7 @@ fn rgba_to_nv12(pw: u32, ph: u32, rgba: &[u8], w: u32, h: u32) -> Vec<u8> {
                 chroma[at + 1] = cr;
             }
         }
-        return out;
+        return;
     }
 
     let (fw, fh) = if pw * h > ph * w {
@@ -1158,17 +1202,17 @@ fn rgba_to_nv12(pw: u32, ph: u32, rgba: &[u8], w: u32, h: u32) -> Vec<u8> {
         ((pw * h / ph).max(1), h)
     };
     let (ox, oy) = ((w - fw.min(w)) / 2, (h - fh.min(h)) / 2);
+    let downscaling = pw > fw || ph > fh;
     let rgb = |x: usize, y: usize| -> [f32; 3] {
         if x < ox || y < oy || x >= ox + fw || y >= oy + fh {
             return [0.0; 3];
         }
-        let sx = ((x - ox) * pw / fw).min(pw - 1);
-        let sy = ((y - oy) * ph / fh).min(ph - 1);
-        let i = (sy * pw + sx) * 4;
-        if i + 2 >= rgba.len() {
-            return [0.0; 3];
+        let (dx, dy) = (x - ox, y - oy);
+        if downscaling {
+            sample_rgba_area(rgba, (pw, ph), (dx, dy), (fw, fh))
+        } else {
+            sample_rgba_bilinear(rgba, (pw, ph), (dx, dy), (fw, fh))
         }
-        [rgba[i] as f32, rgba[i + 1] as f32, rgba[i + 2] as f32]
     };
 
     for y in 0..h {
@@ -1195,7 +1239,80 @@ fn rgba_to_nv12(pw: u32, ph: u32, rgba: &[u8], w: u32, h: u32) -> Vec<u8> {
             chroma[at + 1] = cr.round().clamp(0.0, 255.0) as u8;
         }
     }
+}
+
+#[cfg(test)]
+fn rgba_to_nv12(pw: u32, ph: u32, rgba: &[u8], w: u32, h: u32) -> Vec<u8> {
+    let mut out = Vec::new();
+    rgba_to_nv12_into(pw, ph, rgba, w, h, &mut out);
     out
+}
+
+fn sample_rgba_area(rgba: &[u8], src: (usize, usize), xy: (usize, usize), dst: (usize, usize)) -> [f32; 3] {
+    let ((pw, ph), (dx, dy), (fw, fh)) = (src, xy, dst);
+    let x0 = (dx * pw / fw).min(pw - 1);
+    let y0 = (dy * ph / fh).min(ph - 1);
+    let x1 = (((dx + 1) * pw).div_ceil(fw)).clamp(x0 + 1, pw);
+    let y1 = (((dy + 1) * ph).div_ceil(fh)).clamp(y0 + 1, ph);
+    // Cap per-axis samples on extreme downscales so each pixel stays bounded.
+    let step_x = ((x1 - x0) / 8).max(1);
+    let step_y = ((y1 - y0) / 8).max(1);
+    let mut sum = [0.0f32; 3];
+    let mut count = 0u32;
+    let mut y = y0;
+    while y < y1 {
+        let mut x = x0;
+        while x < x1 {
+            let i = (y * pw + x) * 4;
+            if i + 2 < rgba.len() {
+                sum[0] += f32::from(rgba[i]);
+                sum[1] += f32::from(rgba[i + 1]);
+                sum[2] += f32::from(rgba[i + 2]);
+                count += 1;
+            }
+            x += step_x;
+        }
+        y += step_y;
+    }
+    if count == 0 {
+        return [0.0; 3];
+    }
+    let inv = 1.0 / count as f32;
+    [sum[0] * inv, sum[1] * inv, sum[2] * inv]
+}
+
+fn sample_rgba_bilinear(
+    rgba: &[u8],
+    src: (usize, usize),
+    xy: (usize, usize),
+    dst: (usize, usize),
+) -> [f32; 3] {
+    let ((pw, ph), (dx, dy), (fw, fh)) = (src, xy, dst);
+    let fx = (((dx as f32 + 0.5) * pw as f32 / fw as f32) - 0.5).clamp(0.0, (pw - 1) as f32);
+    let fy = (((dy as f32 + 0.5) * ph as f32 / fh as f32) - 0.5).clamp(0.0, (ph - 1) as f32);
+    let x0 = fx.floor() as usize;
+    let y0 = fy.floor() as usize;
+    let x1 = (x0 + 1).min(pw - 1);
+    let y1 = (y0 + 1).min(ph - 1);
+    let wx = fx - x0 as f32;
+    let wy = fy - y0 as f32;
+    let w00 = (1.0 - wx) * (1.0 - wy);
+    let w10 = wx * (1.0 - wy);
+    let w01 = (1.0 - wx) * wy;
+    let w11 = wx * wy;
+    let px = |x: usize, y: usize| -> [f32; 3] {
+        let i = (y * pw + x) * 4;
+        if i + 2 >= rgba.len() {
+            return [0.0; 3];
+        }
+        [f32::from(rgba[i]), f32::from(rgba[i + 1]), f32::from(rgba[i + 2])]
+    };
+    let (p00, p10, p01, p11) = (px(x0, y0), px(x1, y0), px(x0, y1), px(x1, y1));
+    [
+        p00[0] * w00 + p10[0] * w10 + p01[0] * w01 + p11[0] * w11,
+        p00[1] * w00 + p10[1] * w10 + p01[1] * w01 + p11[1] * w11,
+        p00[2] * w00 + p10[2] * w10 + p01[2] * w01 + p11[2] * w11,
+    ]
 }
 
 #[cfg(test)]
@@ -1271,5 +1388,35 @@ mod tests {
         assert_eq!(tag.len(), 11 + 2 + 4);
         assert_eq!(tag[0], 9);
         assert_eq!(&tag[tag.len() - 4..], &13u32.to_be_bytes());
+    }
+
+    #[test]
+    fn exposes_crisp_presets_and_rate_control_modes() {
+        assert_eq!(StreamQuality::Hd1440p30.params(), (2560, 1440, 30, 8000));
+        assert_eq!(StreamQuality::Hd1080p60High.params(), (1920, 1080, 60, 8000));
+        assert_eq!(StreamQuality::Screen1080p15.params(), (1920, 1080, 15, 3000));
+
+        assert_eq!(StreamRateMode::default(), StreamRateMode::SmartVbr);
+        assert_eq!(
+            StreamRateMode::SmartVbr.encoder_params(4_000_000),
+            (RateControl::Vbr, 6_000_000)
+        );
+        assert_eq!(
+            StreamRateMode::Cbr.encoder_params(4_000_000),
+            (RateControl::Cbr, 4_000_000)
+        );
+    }
+
+    #[test]
+    fn downscales_nv12_with_area_averaging() {
+        // 4x2 alternating black/white columns downscaled to 2x2 -> uniform mid-gray luma (~126).
+        let mut rgba = Vec::with_capacity(4 * 2 * 4);
+        for _y in 0..2 {
+            rgba.extend_from_slice(&[0, 0, 0, 255, 255, 255, 255, 255, 0, 0, 0, 255, 255, 255, 255, 255]);
+        }
+        let nv12 = rgba_to_nv12(4, 2, &rgba, 2, 2);
+        assert_eq!(nv12.len(), 6);
+        assert!((120..=132).contains(&nv12[0]), "luma={}", nv12[0]);
+        assert!((120..=132).contains(&nv12[1]), "luma={}", nv12[1]);
     }
 }

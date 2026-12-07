@@ -353,7 +353,7 @@ pub struct Captured {
     pub video: bool,
 }
 
-type LiveFrame = (u32, u32, Arc<Vec<u8>>);
+type LiveFrame = (u64, u32, u32, Arc<Vec<u8>>);
 
 /// One source's thread: showing it, and recording it when told to.
 struct Worker {
@@ -499,6 +499,12 @@ impl Capture {
 
     /// Returns the latest full-resolution BGRA frame `(width, height, bgra)` for source `i`.
     pub fn live_full_frame(&self, i: usize) -> Option<(u32, u32, Arc<Vec<u8>>)> {
+        self.live_full_frame_serial(i)
+            .map(|(_, w, h, bgra)| (w, h, bgra))
+    }
+
+    /// Returns `(serial, width, height, bgra)` for the latest full-resolution frame of source `i`.
+    pub fn live_full_frame_serial(&self, i: usize) -> Option<(u64, u32, u32, Arc<Vec<u8>>)> {
         self.workers
             .get(i)
             .and_then(|w| w.live_frame.lock().ok().and_then(|f| f.clone()))
@@ -843,10 +849,12 @@ fn video(
     let frame = Duration::from_secs_f64(1.0 / rate.as_f64().max(1.0));
     let start = record.as_ref().map_or_else(Instant::now, |&(_, at)| at);
     let mut next: u64 = 0;
+    let mut full_serial: u64 = 0;
     let mut shown = Instant::now() - Duration::from_secs(1);
     let mut failed: Option<String> = None;
     let mut last: Option<Vec<u8>> = None;
     while !stop.load(Ordering::Relaxed) {
+        let grab_started = Instant::now();
         match pictures.take() {
             Ok((pw, ph, bgra)) => {
                 set_error(live, None);
@@ -854,7 +862,8 @@ fn video(
                 if live_video.load(Ordering::Relaxed)
                     && let Ok(mut f) = live_frame.lock()
                 {
-                    *f = Some((pw, ph, Arc::clone(&full)));
+                    full_serial = full_serial.saturating_add(1);
+                    *f = Some((full_serial, pw, ph, Arc::clone(&full)));
                 }
                 if shown.elapsed() >= Duration::from_millis(150) {
                     shown = Instant::now();
@@ -893,6 +902,8 @@ fn video(
             // Until the next frame's time.
             let due = if out.is_some() {
                 start + frame.mul_f64(next as f64)
+            } else if live_video.load(Ordering::Relaxed) {
+                grab_started + frame
             } else {
                 Instant::now() + Duration::from_millis(150)
             };
@@ -1182,5 +1193,29 @@ mod tests {
             s.summary("Stereo", "Mono"),
             "MP3; 192 kbit/s; Stereo; 48000 Hz"
         );
+    }
+
+    #[test]
+    fn live_full_frame_serial_clears_when_disabled() {
+        let mut cap = Capture::new();
+        cap.set_live_video(true);
+        let src = CaptureSource::new(
+            SourceKind::SystemSound,
+            "Audio".into(),
+            &CaptureDefaults::default(),
+        );
+        cap.workers.push(Worker {
+            name: src.name.clone(),
+            video: true,
+            live: Arc::new(Mutex::new(SourceLive::default())),
+            live_frame: Arc::new(Mutex::new(Some((42, 1920, 1080, Arc::new(vec![0u8; 4]))))),
+            live_pcm: Arc::new(Mutex::new(Vec::new())),
+            stop: Arc::new(AtomicBool::new(true)),
+            thread: None,
+        });
+        assert_eq!(cap.live_full_frame_serial(0).map(|(s, w, h, _)| (s, w, h)), Some((42, 1920, 1080)));
+        assert_eq!(cap.live_full_frame(0).map(|(w, h, _)| (w, h)), Some((1920, 1080)));
+        cap.set_live_video(false);
+        assert!(cap.live_full_frame_serial(0).is_none());
     }
 }

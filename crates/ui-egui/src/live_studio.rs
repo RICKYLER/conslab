@@ -10,7 +10,8 @@ use std::time::{Duration, Instant};
 
 use bv_engine::{
     Capture, CaptureDefaults, CaptureSource, Captured, LiveStreamer, StreamConfig, StreamPlatform,
-    StreamQuality, StreamStatus, audio_sources, camera_sources, display_sources, window_sources,
+    StreamQuality, StreamRateMode, StreamStatus, audio_sources, camera_sources, display_sources,
+    window_sources,
 };
 use serde::{Deserialize, Serialize};
 
@@ -83,6 +84,8 @@ pub struct StreamProfile {
     pub server_url: String,
     pub stream_key: String,
     pub quality: StreamQuality,
+    #[serde(default)]
+    pub rate_mode: StreamRateMode,
 }
 
 impl Default for StreamProfile {
@@ -92,6 +95,7 @@ impl Default for StreamProfile {
             server_url: StreamPlatform::Facebook.default_server_url().to_string(),
             stream_key: String::new(),
             quality: StreamQuality::Hd1080p30,
+            rate_mode: StreamRateMode::default(),
         }
     }
 }
@@ -124,7 +128,7 @@ pub(crate) struct LiveStudioState {
     selected_source: Option<usize>,
     drag: Option<(usize, DragMode)>,
     capture: Option<Capture>,
-    textures: HashMap<u64, (u64, egui::TextureHandle)>,
+    textures: HashMap<u64, ((bool, u64), egui::TextureHandle)>,
     streamer: Option<LiveStreamer>,
     show_stream_key: bool,
     show_stream_settings: bool,
@@ -227,9 +231,12 @@ fn sync_capture_sources(app: &mut ConsLabApp) {
         .collect();
 
     let streaming = app.live_studio.streamer.is_some();
+    let preview_live = streaming
+        || app.workspace.mode == crate::workspace::WorkspaceMode::LiveStream
+        || app.is_tab_open(crate::dock::Tab::LiveStudio);
     let cap = app.live_studio.capture.get_or_insert_with(Capture::new);
     cap.set_live_audio(streaming);
-    cap.set_live_video(streaming);
+    cap.set_live_video(preview_live);
     if !cap.is_recording() && cap.sources() != desired.as_slice() {
         cap.set_sources(desired);
     }
@@ -379,7 +386,10 @@ pub(crate) fn background_tick(
         .as_ref()
         .is_some_and(|c| !c.sources().is_empty())
     {
-        ctx.request_repaint_after(Duration::from_millis(80));
+        let preview_live = app.workspace.mode == crate::workspace::WorkspaceMode::LiveStream
+            || app.is_tab_open(crate::dock::Tab::LiveStudio);
+        let delay = if preview_live { 33 } else { 80 };
+        ctx.request_repaint_after(Duration::from_millis(delay));
     }
     stats
 }
@@ -590,7 +600,7 @@ fn stream_settings_bar(ui: &mut egui::Ui, app: &mut ConsLabApp) {
 
                         ui.label(tr("Quality:"));
                         egui::ComboBox::from_id_salt("live-quality")
-                            .width(190.0)
+                            .width(235.0)
                             .selected_text(prof.quality.label())
                             .show_ui(ui, |ui| {
                                 for q in StreamQuality::ALL {
@@ -634,12 +644,42 @@ fn stream_settings_bar(ui: &mut egui::Ui, app: &mut ConsLabApp) {
                             }
                         });
                         ui.end_row();
+
+                        ui.label(tr("Rate Control:"))
+                            .on_hover_text(tr(
+                                "Smart VBR gives sharper text & detail; use CBR if a platform requires constant bitrate.",
+                            ));
+                        egui::ComboBox::from_id_salt("live-rate-mode")
+                            .width(160.0)
+                            .selected_text(rate_mode_label(prof.rate_mode))
+                            .show_ui(ui, |ui| {
+                                for m in StreamRateMode::ALL {
+                                    if ui
+                                        .selectable_label(prof.rate_mode == m, rate_mode_label(m))
+                                        .clicked()
+                                        && prof.rate_mode != m
+                                    {
+                                        prof.rate_mode = m;
+                                        changed = true;
+                                    }
+                                }
+                            });
+                        ui.label("");
+                        ui.label("");
+                        ui.end_row();
                     });
             });
         });
 
     if changed {
         let _ = app.settings.save();
+    }
+}
+
+fn rate_mode_label(mode: StreamRateMode) -> &'static str {
+    match mode {
+        StreamRateMode::SmartVbr => tr("Smart VBR (Sharp)"),
+        StreamRateMode::Cbr => tr("CBR (Constant)"),
     }
 }
 
@@ -655,6 +695,7 @@ fn start_stream(app: &mut ConsLabApp) {
         fps,
         video_bitrate_kbps,
         audio_bitrate_kbps: 160,
+        rate_mode: prof.rate_mode,
     };
     match LiveStreamer::start(cfg) {
         Ok(s) => {
@@ -675,10 +716,19 @@ fn program_canvas(ui: &mut egui::Ui, app: &mut ConsLabApp) {
         ((avail.y.max(90.0) * 16.0 / 9.0), avail.y.max(90.0))
     };
 
+    let ppp = ui.ctx().pixels_per_point().max(1.0);
+    let snap_px = |v: f32| (v * ppp).round() / ppp;
+    let snap_rect = |r: Rect| {
+        Rect::from_min_max(
+            pos2(snap_px(r.left()), snap_px(r.top())),
+            pos2(snap_px(r.right()), snap_px(r.bottom())),
+        )
+    };
+
     let mut canvas_rect = Rect::NOTHING;
     ui.centered_and_justified(|ui| {
         let (r, _) = ui.allocate_exact_size(vec2(cw, ch), Sense::hover());
-        canvas_rect = r;
+        canvas_rect = snap_rect(r);
     });
 
     let painter = ui.painter();
@@ -694,14 +744,30 @@ fn program_canvas(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     let Some(scene) = app.settings.live_scenes.get(scene_idx).cloned() else {
         return;
     };
+    app.live_studio
+        .textures
+        .retain(|id, _| scene.sources.iter().any(|s| s.id == *id));
 
-    // Map each capture source index inside the scene to `Capture::live(cap_i)`.
+    // Prefer native full-resolution frames; fall back to `SourceLive.picture` until ready.
     let mut cap_idx = 0usize;
-    let mut cap_map: HashMap<u64, bv_engine::SourceLive> = HashMap::new();
+    let mut cap_frames: HashMap<u64, (bool, u64, u32, u32, std::sync::Arc<Vec<u8>>)> =
+        HashMap::new();
     for src in &scene.sources {
         if matches!(src.kind, LiveSourceKind::Capture(_)) {
-            if let Some(cap) = app.live_studio.capture.as_ref() {
-                cap_map.insert(src.id, cap.live(cap_idx));
+            if src.visible
+                && src.kind.is_visual()
+                && let Some(cap) = app.live_studio.capture.as_ref()
+            {
+                let frame = cap
+                    .live_full_frame_serial(cap_idx)
+                    .map(|(serial, pw, ph, px)| (true, serial, pw, ph, px))
+                    .or_else(|| {
+                        let live = cap.live(cap_idx);
+                        live.picture.map(|(pw, ph, px)| (false, live.serial, pw, ph, px))
+                    });
+                if let Some(f) = frame {
+                    cap_frames.insert(src.id, f);
+                }
             }
             cap_idx += 1;
         }
@@ -714,7 +780,7 @@ fn program_canvas(ui: &mut egui::Ui, app: &mut ConsLabApp) {
         }
         has_visual = true;
         let nr = clamp_rect(src.rect);
-        let layer_rect = Rect::from_min_max(
+        let layer_rect = snap_rect(Rect::from_min_max(
             pos2(
                 canvas_rect.left() + nr[0] * canvas_rect.width(),
                 canvas_rect.top() + nr[1] * canvas_rect.height(),
@@ -723,7 +789,7 @@ fn program_canvas(ui: &mut egui::Ui, app: &mut ConsLabApp) {
                 canvas_rect.left() + (nr[0] + nr[2]) * canvas_rect.width(),
                 canvas_rect.top() + (nr[1] + nr[3]) * canvas_rect.height(),
             ),
-        );
+        ));
 
         match &src.kind {
             LiveSourceKind::ColorMatte([r, g, b]) => {
@@ -749,27 +815,25 @@ fn program_canvas(ui: &mut egui::Ui, app: &mut ConsLabApp) {
                 );
             }
             LiveSourceKind::Capture(_) => {
-                if let Some(live) = cap_map.get(&src.id)
-                    && let Some((pw, ph, px)) = &live.picture
-                {
-                    let entry = app.live_studio.textures.get(&src.id);
-                    if entry.is_none_or(|(serial, _)| *serial != live.serial) {
-                        let rgba: Vec<u8> = px
-                            .as_chunks::<4>()
-                            .0
-                            .iter()
-                            .flat_map(|p| [p[2], p[1], p[0], 255])
-                            .collect();
-                        let img = egui::ColorImage::from_rgba_unmultiplied(
-                            [*pw as usize, *ph as usize],
-                            &rgba,
-                        );
-                        let tex = ui.ctx().load_texture(
-                            format!("live-src-{}", src.id),
-                            img,
-                            egui::TextureOptions::LINEAR,
-                        );
-                        app.live_studio.textures.insert(src.id, (live.serial, tex));
+                if let Some((is_full, serial, pw, ph, px)) = cap_frames.get(&src.id) {
+                    let key = (*is_full, *serial);
+                    let needs_upload = app
+                        .live_studio
+                        .textures
+                        .get(&src.id)
+                        .is_none_or(|(k, _)| *k != key);
+                    if needs_upload && let Some(img) = bgra_to_color_image(*pw, *ph, px) {
+                        if let Some((stored_key, tex)) = app.live_studio.textures.get_mut(&src.id) {
+                            tex.set(img, egui::TextureOptions::LINEAR);
+                            *stored_key = key;
+                        } else {
+                            let tex = ui.ctx().load_texture(
+                                format!("live-src-{}", src.id),
+                                img,
+                                egui::TextureOptions::LINEAR,
+                            );
+                            app.live_studio.textures.insert(src.id, (key, tex));
+                        }
                     }
                     if let Some((_, tex)) = app.live_studio.textures.get(&src.id) {
                         let alpha = (src.opacity.clamp(0.0, 1.0) * 255.0).round() as u8;
@@ -1463,12 +1527,26 @@ pub(crate) fn compose_scene_rgba(
                             }
                         }
                     } else {
+                        let downscaling = *pw > rw || *ph > rh;
+                        let opaque = alpha >= 0.999;
                         for y in y0..y1 {
+                            let dy = y - y0;
                             for x in x0..x1 {
-                                let [r, g, b] =
-                                    sample_bilinear(bgra, (*pw, *ph), (x - x0, y - y0), (rw, rh));
+                                let dx = x - x0;
+                                let [r, g, b] = if downscaling {
+                                    sample_area_box(bgra, (*pw, *ph), (dx, dy), (rw, rh))
+                                } else {
+                                    sample_bilinear(bgra, (*pw, *ph), (dx, dy), (rw, rh))
+                                };
                                 let di = ((y * w + x) * 4) as usize;
-                                blend_pixel(&mut frame[di..di + 4], r, g, b, alpha);
+                                if opaque {
+                                    frame[di] = r;
+                                    frame[di + 1] = g;
+                                    frame[di + 2] = b;
+                                    frame[di + 3] = 255;
+                                } else {
+                                    blend_pixel(&mut frame[di..di + 4], r, g, b, alpha);
+                                }
                             }
                         }
                     }
@@ -1477,6 +1555,37 @@ pub(crate) fn compose_scene_rgba(
         }
     }
     frame
+}
+
+fn sample_area_box(bgra: &[u8], src: (u32, u32), xy: (u32, u32), dst: (u32, u32)) -> [u8; 3] {
+    let ((pw, ph), (dx, dy), (rw, rh)) = (src, xy, dst);
+    let x0 = (dx * pw / rw).min(pw - 1);
+    let y0 = (dy * ph / rh).min(ph - 1);
+    let x1 = ((dx + 1) * pw).div_ceil(rw).clamp(x0 + 1, pw);
+    let y1 = ((dy + 1) * ph).div_ceil(rh).clamp(y0 + 1, ph);
+    // Cap per-axis footprint samples so extreme downscales stay bounded.
+    let step_x = ((x1 - x0) / 8).max(1);
+    let step_y = ((y1 - y0) / 8).max(1);
+    let (mut sr, mut sg, mut sb, mut count) = (0u32, 0u32, 0u32, 0u32);
+    let mut y = y0;
+    while y < y1 {
+        let mut x = x0;
+        while x < x1 {
+            let i = ((y * pw + x) * 4) as usize;
+            if i + 2 < bgra.len() {
+                sr += u32::from(bgra[i + 2]);
+                sg += u32::from(bgra[i + 1]);
+                sb += u32::from(bgra[i]);
+                count += 1;
+            }
+            x += step_x;
+        }
+        y += step_y;
+    }
+    if count == 0 {
+        return [0, 0, 0];
+    }
+    [(sr / count) as u8, (sg / count) as u8, (sb / count) as u8]
 }
 
 fn sample_bilinear(bgra: &[u8], src: (u32, u32), xy: (u32, u32), dst: (u32, u32)) -> [u8; 3] {
@@ -1527,9 +1636,85 @@ fn blend_pixel(dst: &mut [u8], r: u8, g: u8, b: u8, alpha: f32) {
     dst[3] = 255;
 }
 
+fn bgra_to_color_image(w: u32, h: u32, bgra: &[u8]) -> Option<egui::ColorImage> {
+    let expected = (w as usize).checked_mul(h as usize)?.checked_mul(4)?;
+    if w == 0 || h == 0 || bgra.len() < expected {
+        return None;
+    }
+    let mut rgba = vec![0u8; expected];
+    for (dst, src) in rgba
+        .chunks_exact_mut(4)
+        .zip(bgra[..expected].chunks_exact(4))
+    {
+        dst[0] = src[2];
+        dst[1] = src[1];
+        dst[2] = src[0];
+        dst[3] = 255;
+    }
+    Some(egui::ColorImage::from_rgba_unmultiplied(
+        [w as usize, h as usize],
+        &rgba,
+    ))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn converts_bgra_to_opaque_rgba_and_rejects_short_buffers() {
+        assert!(bgra_to_color_image(0, 1, &[0, 0, 0, 0]).is_none());
+        assert!(bgra_to_color_image(2, 2, &[0, 0, 0, 0]).is_none());
+        let img = bgra_to_color_image(2, 1, &[10, 20, 30, 0, 40, 50, 60, 128]).expect("image");
+        assert_eq!(img.size, [2, 1]);
+        assert_eq!(img.pixels[0], Color32::from_rgba_unmultiplied(30, 20, 10, 255));
+        assert_eq!(img.pixels[1], Color32::from_rgba_unmultiplied(60, 50, 40, 255));
+    }
+
+    #[test]
+    fn downscales_bgra_layer_with_area_averaging() {
+        // 4x2 alternating BGRA pattern downscaled into 2x2 RGBA -> averaged mid-gray pixels.
+        let mut bgra = Vec::with_capacity(4 * 2 * 4);
+        for _y in 0..2 {
+            bgra.extend_from_slice(&[0, 0, 0, 255, 200, 100, 50, 255, 0, 0, 0, 255, 200, 100, 50, 255]);
+        }
+        let scene = LiveScene {
+            id: 1,
+            name: "Main".into(),
+            sources: vec![SceneSource {
+                id: 10,
+                label: "Cap".into(),
+                kind: LiveSourceKind::Capture(CaptureSource {
+                    kind: bv_engine::SourceKind::Display {
+                        name: "Cap".into(),
+                    },
+                    name: "Cap".into(),
+                    muted: false,
+                    width: 4,
+                    height: 2,
+                    rate: bv_core::FrameRate::FPS_30,
+                    video_codec: bv_engine::CaptureVideoCodec::Avc,
+                    video_quality: bv_engine::CaptureQuality::Medium,
+                    channels: 2,
+                    sample_rate: 48_000,
+                    audio_codec: bv_engine::CaptureAudioCodec::Aac,
+                    audio_quality: bv_engine::CaptureQuality::Medium,
+                }),
+                rect: [0.0, 0.0, 1.0, 1.0],
+                visible: true,
+                muted: false,
+                opacity: 1.0,
+                to_stream: true,
+                to_vod: true,
+            }],
+        };
+        let mut pics = HashMap::new();
+        pics.insert(10, (4, 2, std::sync::Arc::new(bgra)));
+        let out = compose_scene_rgba(2, 2, &scene, &pics);
+        // R average: (0 + 50)/2 = 25, G: (0 + 100)/2 = 50, B: (0 + 200)/2 = 100.
+        assert_eq!(&out[0..4], &[25, 50, 100, 255]);
+        assert_eq!(&out[4..8], &[25, 50, 100, 255]);
+    }
 
     #[test]
     fn clamps_normalized_rects_inside_canvas() {

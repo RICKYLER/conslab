@@ -121,7 +121,7 @@ fn captura_loop_envelopes_atualizacao() {
     let mut app = ConsLabApp::new(egui::Context::default());
     app.welcome_for_review("closed");
     app.load_demo();
-    app.update_for_review("0.4.1");
+    app.update_for_review("0.4.2");
     let mut h = harness(app);
     snap(&mut h, "atualizacao");
 }
