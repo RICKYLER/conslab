@@ -1,7 +1,7 @@
 import type { SiteData } from "../types";
 
 export const FALLBACK_SITE_DATA: SiteData = {
-  version: "0.4.2",
+  version: "0.4.1",
   stats: [
     { value: "380+", label: "built-in effects, transitions and generators" },
     { value: "51", label: "audio effects, with their panels and presets" },
@@ -103,13 +103,13 @@ export const FALLBACK_SITE_DATA: SiteData = {
       actions: [
         {
           label: "Download the installer",
-          href: "https://github.com/RICKYLER/conslab/releases/download/v0.4.2/ConsLab-0.4.2-windows-x64-setup.exe",
+          href: "https://github.com/RICKYLER/conslab/releases/download/v0.4.1/ConsLab-0.4.1-windows-x64-setup.exe",
           primary: true,
           is_download: true,
         },
         {
           label: "ARM64",
-          href: "https://github.com/RICKYLER/conslab/releases/download/v0.4.2/ConsLab-0.4.2-windows-arm64-setup.exe",
+          href: "https://github.com/RICKYLER/conslab/releases/download/v0.4.1/ConsLab-0.4.1-windows-arm64-setup.exe",
           primary: false,
           is_download: true,
         },
@@ -124,13 +124,13 @@ export const FALLBACK_SITE_DATA: SiteData = {
       actions: [
         {
           label: "Download x64 AppImage",
-          href: "https://github.com/RICKYLER/conslab/releases/download/v0.4.2/ConsLab-0.4.2-linux-x64.AppImage",
+          href: "https://github.com/RICKYLER/conslab/releases/download/v0.4.1/ConsLab-0.4.1-linux-x64.AppImage",
           primary: true,
           is_download: true,
         },
         {
           label: "ARM64",
-          href: "https://github.com/RICKYLER/conslab/releases/download/v0.4.2/ConsLab-0.4.2-linux-arm64.AppImage",
+          href: "https://github.com/RICKYLER/conslab/releases/download/v0.4.1/ConsLab-0.4.1-linux-arm64.AppImage",
           primary: false,
           is_download: true,
         },
@@ -145,7 +145,7 @@ export const FALLBACK_SITE_DATA: SiteData = {
       actions: [
         {
           label: "Download for Mac",
-          href: "https://github.com/RICKYLER/conslab/releases/download/v0.4.2/ConsLab-0.4.2-macos-universal.dmg",
+          href: "https://github.com/RICKYLER/conslab/releases/download/v0.4.1/ConsLab-0.4.1-macos-universal.dmg",
           primary: true,
           is_download: true,
         },
@@ -171,9 +171,9 @@ export const FALLBACK_SITE_DATA: SiteData = {
     {
       date: "2026-12-07",
       date_label: "December 7, 2026",
-      title: "ConsLab 0.4.2",
-      summary: "Crisp 1440p/1080p60 Smart VBR Live Studio streaming, full-resolution live preview, swipeable Edit/Live mode switcher, and In-App AI Video Copilot.",
-      url: "https://github.com/RICKYLER/conslab/releases/tag/v0.4.2",
+      title: "ConsLab 0.4.1",
+      summary: "Swipeable Edit/Live workspace mode switcher, slide-out quick tray, and Live Studio improvements.",
+      url: "https://github.com/RICKYLER/conslab/releases/tag/v0.4.1",
     },
     {
       date: "2026-11-26",

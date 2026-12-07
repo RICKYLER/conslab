@@ -488,6 +488,7 @@ jobs:
           tag="${GITHUB_REF_NAME}"
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" release-assets/* --clobber
+            gh release edit "$tag" --draft=false --prerelease=false --latest
           else
             gh release create "$tag" release-assets/* --title "ConsLab ${tag#v}" --generate-notes
           fi

@@ -593,25 +593,8 @@ fn parse_release_version_from_headers(headers: &str) -> Option<String> {
     None
 }
 
-fn compare_semver(a: &str, b: &str) -> std::cmp::Ordering {
-    let parse = |v: &str| -> [u64; 3] {
-        let core = v
-            .trim()
-            .trim_start_matches(['v', 'V'])
-            .split('-')
-            .next()
-            .unwrap_or("");
-        let mut out = [0u64; 3];
-        for (slot, part) in out.iter_mut().zip(core.split('.')) {
-            *slot = part.parse::<u64>().unwrap_or(0);
-        }
-        out
-    };
-    parse(a).cmp(&parse(b))
-}
-
 fn apply_version_to_site_data(site: &mut data::SiteData, ver: &str) {
-    if compare_semver(ver, &site.version) != std::cmp::Ordering::Greater {
+    if ver.trim().is_empty() || ver == site.version {
         return;
     }
     let old = site.version.clone();

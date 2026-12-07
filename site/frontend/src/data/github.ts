@@ -70,21 +70,19 @@ function saveCachedRelease(data: CachedReleaseData): void {
 }
 
 export function mergeNewerSiteData(base: SiteData, candidate: SiteData): SiteData {
+  // Prefer `/api/site` when it carries live server-synced release URLs, or higher version.
   return compareSemver(candidate.version, base.version) >= 0 ? candidate : base;
 }
 
 export function getInitialSiteData(fallback: SiteData): SiteData {
   const cached = loadCachedRelease();
   if (!cached) return fallback;
-  if (compareSemver(cached.version, fallback.version) >= 0) {
-    return {
-      ...fallback,
-      version: cached.version,
-      downloads: cached.downloads,
-      releases: cached.releases.length > 0 ? cached.releases : fallback.releases,
-    };
-  }
-  return fallback;
+  return {
+    ...fallback,
+    version: cached.version,
+    downloads: cached.downloads,
+    releases: cached.releases.length > 0 ? cached.releases : fallback.releases,
+  };
 }
 
 function findAssetUrl(assets: GitHubAsset[], suffix: string): string | null {
@@ -127,9 +125,6 @@ function applyReleaseList(base: SiteData, raw: GitHubRelease[]): SiteData | null
   const latest = published[0];
   const latestVersion = latest.tag_name.replace(/^v/i, "").trim();
   if (!latestVersion) return null;
-  if (compareSemver(latestVersion, base.version) < 0) {
-    return base;
-  }
 
   const assets = latest.assets ?? [];
   const winX64 = findAssetUrl(assets, "-windows-x64-setup.exe");
