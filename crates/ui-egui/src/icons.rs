@@ -212,6 +212,10 @@ pub enum Icon {
     SlideTool,
     StretchTool,
     SplitTrimTool,
+    /// Workspace quick tray toggle (a frame with a side drawer).
+    SidebarTray,
+    /// Live Stream workspace mode (broadcast waves around a central dot).
+    Broadcast,
 }
 
 /// The grid the paths are drawn on.
@@ -282,7 +286,7 @@ struct Layer {
     subs: Vec<Sub>,
 }
 
-const COUNT: usize = Icon::SplitTrimTool as usize + 1;
+const COUNT: usize = Icon::Broadcast as usize + 1;
 
 /// Each icon's layers, made the first time it is drawn.
 static LAYERS: [OnceLock<Vec<Layer>>; COUNT] = [const { OnceLock::new() }; COUNT];

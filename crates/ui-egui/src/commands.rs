@@ -12,6 +12,7 @@ use crate::dock::Tab;
 use crate::egui::{Key, Modifiers};
 use crate::icons::Icon;
 use crate::timefmt::{GridSpacing, RulerFormat, RulerFormatExt};
+use crate::workspace::WorkspaceMode;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Cmd {
@@ -182,6 +183,8 @@ pub enum Cmd {
     LayoutSlot(usize),
     FocusTimeline,
     Window(Tab),
+    WorkspaceMode(WorkspaceMode),
+    ToggleWorkspaceTray,
     ActiveTakeInfo,
     Waveforms,
     EventButtons,
@@ -505,6 +508,7 @@ pub(crate) fn all() -> Vec<Cmd> {
         ClearHistory,
         Toolbar,
         StatusBar,
+        ToggleWorkspaceTray,
         OrganizeLayouts,
         SaveLayout,
         SaveLayoutAs,
@@ -642,6 +646,7 @@ pub(crate) fn all() -> Vec<Cmd> {
         MulticamFullFrame,
     ]);
     v.extend(GridSpacing::ALL.map(Grid));
+    v.extend(crate::workspace::WorkspaceMode::ALL.map(WorkspaceMode));
     v.extend(RulerFormat::ALL.map(Ruler));
     v.extend(
         [
@@ -862,6 +867,8 @@ impl Cmd {
             }
             FocusTimeline => tr("Focus to Timeline"),
             Window(tab) => tab.title(),
+            WorkspaceMode(mode) => mode.label(),
+            ToggleWorkspaceTray => tr("Quick Tray"),
             ActiveTakeInfo => tr("Active Take Information"),
             Waveforms => tr("Audio Event Waveforms"),
             EventButtons => tr("Event Buttons"),
@@ -1180,6 +1187,8 @@ impl Cmd {
             CreateNestedTimeline => Icon::NewNestedTimeline,
             OpenNestedTimeline => Icon::NestedTimeline,
             OpenParentTimeline => Icon::ParentTimeline,
+            WorkspaceMode(m) => m.icon(),
+            ToggleWorkspaceTray => Icon::SidebarTray,
             _ => return None,
         })
     }
@@ -1198,6 +1207,8 @@ impl Cmd {
             Toolbar => app.show_toolbar,
             StatusBar => app.show_status_bar,
             Window(tab) => app.is_tab_open(tab),
+            WorkspaceMode(mode) => app.workspace.mode == mode,
+            ToggleWorkspaceTray => app.workspace.tray_open,
             ActiveTakeInfo => v.show_take_info,
             Waveforms => v.show_waveforms,
             EventButtons => v.show_buttons,
@@ -1317,6 +1328,7 @@ impl Cmd {
                 | Cmd::RippleMode(_)
                 | Cmd::AutomationMode(_)
                 | Cmd::LayoutSlot(_)
+                | Cmd::WorkspaceMode(_)
         )
     }
 
@@ -1740,6 +1752,8 @@ impl Cmd {
             LayoutSlot(n) => app.load_layout(n),
             FocusTimeline => app.focus_to_timeline(),
             Window(tab) => app.toggle_tab(tab),
+            WorkspaceMode(mode) => app.set_workspace_mode(mode),
+            ToggleWorkspaceTray => app.toggle_workspace_tray(),
             ActiveTakeInfo => app.timeline.show_take_info ^= true,
             Waveforms => app.timeline.show_waveforms ^= true,
             EventButtons => app.timeline.show_buttons ^= true,

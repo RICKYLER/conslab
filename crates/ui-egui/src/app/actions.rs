@@ -1107,6 +1107,14 @@ impl ConsLabApp {
         self.show_tab(tab, true);
     }
 
+    pub(crate) fn set_workspace_mode(&mut self, mode: crate::workspace::WorkspaceMode) {
+        self.workspace.mode = mode;
+    }
+
+    pub(crate) fn toggle_workspace_tray(&mut self) {
+        self.workspace.tray_open = !self.workspace.tray_open;
+    }
+
     pub(crate) fn apply_layout(&mut self, preset: LayoutPreset) {
         self.dock = Some(dock::preset_layout(preset));
         self.timeline_top = preset == LayoutPreset::TimelineTop;

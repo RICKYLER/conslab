@@ -46,6 +46,9 @@ pub struct Session {
     /// The windows floating in windows of the system's own.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub floating: Vec<crate::dock::Tab>,
+    /// Active workspace mode (Video Edit vs. Live Stream).
+    #[serde(default)]
+    pub workspace_mode: crate::workspace::WorkspaceMode,
 }
 
 /// A video template saved in File › Properties › Video (Save Template).

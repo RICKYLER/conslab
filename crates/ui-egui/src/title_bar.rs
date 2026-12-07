@@ -86,9 +86,35 @@ pub(crate) fn ui(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     );
     let update_left = update_pill(ui, app, profile_rect.left() - 6.0, bar);
     let row = ui.spacing().interact_size.y;
+    let tray_left = icon.right() + 7.0;
+    let tray_rect = Rect::from_min_max(
+        pos2(tray_left, bar.top() + 4.0),
+        pos2(
+            (tray_left + crate::workspace::TRAY_BUTTON_W).min((update_left - 8.0).max(tray_left)),
+            bar.bottom() - 4.0,
+        ),
+    );
+    if tray_rect.width() >= 16.0 {
+        crate::workspace::tray_button(ui, app, tray_rect);
+    }
+    let pill_left = tray_rect.right() + 6.0;
+    let pill_w = crate::workspace::MODE_PILL_W.min((update_left - pill_left - 10.0).max(0.0));
+    let pill_rect = Rect::from_min_max(
+        pos2(pill_left, bar.top() + 4.0),
+        pos2(pill_left + pill_w, bar.bottom() - 4.0),
+    );
+    if pill_w >= 64.0 {
+        crate::workspace::swipe_mode_pill(ui, app, pill_rect);
+    }
+    let menus_left = if pill_w >= 64.0 {
+        pill_rect.right() + 8.0
+    } else {
+        tray_rect.right() + 8.0
+    };
+    let menus_right = (update_left - 8.0).max(menus_left);
     let menus = Rect::from_min_max(
-        pos2(icon.right() + 9.0, bar.center().y - row / 2.0),
-        pos2(update_left - 8.0, bar.center().y + row / 2.0),
+        pos2(menus_left, bar.center().y - row / 2.0),
+        pos2(menus_right, bar.center().y + row / 2.0),
     );
     let menus_end = ui
         .scope_builder(UiBuilder::new().max_rect(menus), |ui| {

@@ -392,6 +392,7 @@ pub struct ConsLabApp {
     /// File › Screen Capture's window.
     pub(crate) screen_capture: crate::screen_capture::ScreenCaptureWindow,
     pub(crate) live_studio: crate::live_studio::LiveStudioState,
+    pub(crate) workspace: crate::workspace::WorkspaceState,
     /// Video Stabilization's motion being analyzed, and how far.
     pub(crate) analysis: Option<(crate::ofx::AnalysisAsk, f32)>,
     /// A Bézier Masking's mask being tracked (its Start).
@@ -793,6 +794,7 @@ impl ConsLabApp {
             motion: Default::default(),
             screen_capture: Default::default(),
             live_studio: Default::default(),
+            workspace: Default::default(),
             analysis: None,
             mask_tracking: None,
             surround_write: None,
@@ -1239,6 +1241,7 @@ impl ConsLabApp {
             }
             self.show_toolbar = !s.hide_toolbar;
             self.show_status_bar = !s.hide_status_bar;
+            self.workspace.mode = s.workspace_mode;
             self.timeline.set_switches(s.timeline);
         }
         // The windows `BANANAV_OPEN` opens (tools/capture_windows.ps1) are
@@ -1267,6 +1270,7 @@ impl ConsLabApp {
             hide_status_bar: !self.show_status_bar,
             timeline: self.timeline.switches(),
             floating: self.floating_panels.clone(),
+            workspace_mode: self.workspace.mode,
         })
     }
 
@@ -2957,7 +2961,37 @@ impl ConsLabApp {
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 // VEGAS's: its end 27 pixels from the window's.
                 ui.add_space(19.0);
-                if let Some(text) = self.record_time_text() {
+                if self.workspace.mode == crate::workspace::WorkspaceMode::LiveStream {
+                    if crate::live_studio::is_live(self) {
+                        if let Some(st) = crate::live_studio::stream_stats(self) {
+                            let h = st.elapsed_secs / 3600;
+                            let m = (st.elapsed_secs % 3600) / 60;
+                            let s = st.elapsed_secs % 60;
+                            ui.label(
+                                egui::RichText::new(format!(
+                                    "LIVE {h:02}:{m:02}:{s:02} · {} kbps",
+                                    st.kbps
+                                ))
+                                .size(12.0)
+                                .strong()
+                                .color(egui::Color32::from_rgb(0xDC, 0x26, 0x26)),
+                            );
+                        }
+                    } else if crate::live_studio::is_recording(self) {
+                        let secs = crate::live_studio::recording_secs(self);
+                        ui.label(
+                            egui::RichText::new(trf!("Recording {}s", secs))
+                                .size(12.0)
+                                .color(theme::error()),
+                        );
+                    } else {
+                        ui.label(
+                            egui::RichText::new(self.settings.stream_profile.platform.label())
+                                .size(12.0)
+                                .color(theme::text_dim()),
+                        );
+                    }
+                } else if let Some(text) = self.record_time_text() {
                     ui.label(egui::RichText::new(text).size(12.0).color(theme::text()));
                 }
                 // The audio device only when it fails, why on hover.
@@ -4838,7 +4872,8 @@ impl ConsLabApp {
             .exact_size(crate::title_bar::HEIGHT)
             .frame(egui::Frame::new().fill(theme::panel_dark()))
             .show(ui, |ui| crate::title_bar::ui(ui, self));
-        if self.show_toolbar {
+        let live_mode = self.workspace.mode == crate::workspace::WorkspaceMode::LiveStream;
+        if self.show_toolbar && !live_mode {
             egui::Panel::top("toolbar")
                 .frame(
                     egui::Frame::new()
@@ -4865,47 +4900,57 @@ impl ConsLabApp {
                     );
                 });
         }
-        // Options › Preferences › Display › "Automatically hide docking
-        // area": hidden, the timeline takes its room.
-        if !self.settings.prefs.auto_hide_dock {
-            self.dock_peek = false;
-        }
-        let dock_hidden = self.settings.prefs.auto_hide_dock && !self.dock_peek;
-        let mut dock = self.dock.take().unwrap_or_else(dock::default_layout);
-        self.drawn_tabs.clear();
-        self.drawn_tabs
-            .extend(dock.iter_all_tabs().map(|(_, tab)| *tab));
-        self.console_drawn = false;
-        dock::ensure_timeline(&mut dock, self.timeline_top);
-        if dock_hidden {
-            self.dock_strip(ui);
-            let mut timeline = std::mem::take(&mut self.timeline);
+        crate::workspace::left_tray(ui, self);
+        if live_mode {
             egui::CentralPanel::default()
                 .frame(egui::Frame::new().fill(theme::bg()))
-                .show(ui, |ui| timeline.ui(ui, self));
-            self.timeline = timeline;
-            // Floating windows stay: the docked ones (the timeline's,
-            // drawn above) have no room.
-            let corner = egui::Rect::from_min_size(ui.max_rect().min, egui::Vec2::ZERO);
-            ui.scope_builder(egui::UiBuilder::new().max_rect(corner), |ui| {
-                dock::show(ui, &mut dock, self)
-            });
+                .show(ui, |ui| crate::live_studio::ui_workspace(ui, self));
         } else {
-            // The timeline is one of the layout's windows.
-            let area = egui::CentralPanel::default()
-                .frame(egui::Frame::new().fill(theme::bg()))
-                .show(ui, |ui| dock::show(ui, &mut dock, self))
-                .response
-                .rect;
-            self.follow_dock_peek(&ctx, area, dock::timeline_rect(&dock));
+            if crate::live_studio::is_live(self) || crate::live_studio::is_recording(self) {
+                crate::live_studio::background_tick(&ctx, self);
+            }
+            // Options › Preferences › Display › "Automatically hide docking
+            // area": hidden, the timeline takes its room.
+            if !self.settings.prefs.auto_hide_dock {
+                self.dock_peek = false;
+            }
+            let dock_hidden = self.settings.prefs.auto_hide_dock && !self.dock_peek;
+            let mut dock = self.dock.take().unwrap_or_else(dock::default_layout);
+            self.drawn_tabs.clear();
+            self.drawn_tabs
+                .extend(dock.iter_all_tabs().map(|(_, tab)| *tab));
+            self.console_drawn = false;
+            dock::ensure_timeline(&mut dock, self.timeline_top);
+            if dock_hidden {
+                self.dock_strip(ui);
+                let mut timeline = std::mem::take(&mut self.timeline);
+                egui::CentralPanel::default()
+                    .frame(egui::Frame::new().fill(theme::bg()))
+                    .show(ui, |ui| timeline.ui(ui, self));
+                self.timeline = timeline;
+                // Floating windows stay: the docked ones (the timeline's,
+                // drawn above) have no room.
+                let corner = egui::Rect::from_min_size(ui.max_rect().min, egui::Vec2::ZERO);
+                ui.scope_builder(egui::UiBuilder::new().max_rect(corner), |ui| {
+                    dock::show(ui, &mut dock, self)
+                });
+            } else {
+                // The timeline is one of the layout's windows.
+                let area = egui::CentralPanel::default()
+                    .frame(egui::Frame::new().fill(theme::bg()))
+                    .show(ui, |ui| dock::show(ui, &mut dock, self))
+                    .response
+                    .rect;
+                self.follow_dock_peek(&ctx, area, dock::timeline_rect(&dock));
+            }
+            self.dock = Some(dock);
+            // The tabs its windows asked for while it was drawn.
+            for (tab, toggle) in std::mem::take(&mut self.tab_requests) {
+                self.show_tab(tab, toggle);
+            }
+            // Windows floating in windows of their own.
+            dock::floating_windows(&ctx, self);
         }
-        self.dock = Some(dock);
-        // The tabs its windows asked for while it was drawn.
-        for (tab, toggle) in std::mem::take(&mut self.tab_requests) {
-            self.show_tab(tab, toggle);
-        }
-        // Windows floating in windows of their own.
-        dock::floating_windows(&ctx, self);
         self.keep_session(&ctx);
         // The VU/PPM meters: computed while the Mixing Console shows them.
         let vu = self

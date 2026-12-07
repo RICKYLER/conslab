@@ -126,6 +126,7 @@ mod vst_ui;
 mod vu_meters;
 mod welcome;
 mod widgets;
+mod workspace;
 
 pub use app::ConsLabApp;
 pub use i18n::{Language, set_language, tr};

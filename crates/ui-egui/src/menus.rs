@@ -11,8 +11,10 @@ use crate::commands::Cmd;
 use crate::dock::Tab;
 use crate::egui::{self, Atom, Button, Id, Ui, vec2};
 use crate::icons::{self, Icon};
+use crate::live_studio::{self, AddTab};
 use crate::theme;
 use crate::timefmt::{GridSpacing, RulerFormat};
+use crate::workspace::WorkspaceMode;
 
 const ICON: f32 = 16.0;
 
@@ -536,6 +538,13 @@ pub(crate) fn group_items(ui: &mut Ui, app: &mut ConsLabApp) {
 }
 
 fn view_menu(ui: &mut Ui, app: &mut ConsLabApp) {
+    cmd(ui, app, Cmd::ToggleWorkspaceTray);
+    sub(ui, tr("Workspace"), true, |ui| {
+        for mode in WorkspaceMode::ALL {
+            cmd(ui, app, Cmd::WorkspaceMode(mode));
+        }
+    });
+    ui.separator();
     cmd(ui, app, Cmd::Toolbar);
     cmd(ui, app, Cmd::StatusBar);
     ui.separator();
@@ -641,19 +650,90 @@ pub fn menu_bar(ui: &mut Ui, app: &mut ConsLabApp) -> f32 {
     };
     egui::MenuBar::new()
         .style(style)
-        .ui(ui, |ui| {
-            ui.menu_button(tr("File"), |ui| file_menu(ui, app));
-            ui.menu_button(tr("Edit"), |ui| edit_menu(ui, app));
-            ui.menu_button(tr("View"), |ui| view_menu(ui, app));
-            ui.menu_button(tr("Insert"), |ui| insert_menu(ui, app));
-            ui.menu_button(tr("Tools"), |ui| tools_menu(ui, app));
-            ui.menu_button(tr("Options"), |ui| options_menu(ui, app));
-            ui.menu_button(tr("Help"), |ui| help_menu(ui, app))
-                .response
-                .rect
-                .right()
+        .ui(ui, |ui| match app.workspace.mode {
+            WorkspaceMode::VideoEdit => {
+                ui.menu_button(tr("File"), |ui| file_menu(ui, app));
+                ui.menu_button(tr("Edit"), |ui| edit_menu(ui, app));
+                ui.menu_button(tr("View"), |ui| view_menu(ui, app));
+                ui.menu_button(tr("Insert"), |ui| insert_menu(ui, app));
+                ui.menu_button(tr("Tools"), |ui| tools_menu(ui, app));
+                ui.menu_button(tr("Options"), |ui| options_menu(ui, app));
+                ui.menu_button(tr("Help"), |ui| help_menu(ui, app))
+                    .response
+                    .rect
+                    .right()
+            }
+            WorkspaceMode::LiveStream => {
+                ui.menu_button(tr("File"), |ui| file_menu(ui, app));
+                ui.menu_button(tr("Stream"), |ui| stream_menu(ui, app));
+                ui.menu_button(tr("Options"), |ui| live_options_menu(ui, app));
+                ui.menu_button(tr("Help"), |ui| help_menu(ui, app))
+                    .response
+                    .rect
+                    .right()
+            }
         })
         .inner
+}
+
+fn stream_menu(ui: &mut Ui, app: &mut ConsLabApp) {
+    let go_label = if live_studio::is_live(app) {
+        tr("Stop Stream")
+    } else {
+        tr("Go Live")
+    };
+    if icon_item(ui, go_label, Some(Icon::Broadcast), "", true) {
+        live_studio::toggle_stream(app);
+        ui.close();
+    }
+    let rec_label = if live_studio::is_recording(app) {
+        tr("Stop & Add to Timeline")
+    } else {
+        tr("Record")
+    };
+    if icon_item(ui, rec_label, Some(Icon::Record), "", true) {
+        live_studio::toggle_record(app);
+        ui.close();
+    }
+    ui.separator();
+    if icon_item(ui, tr("New Scene"), Some(Icon::Plus), "", true) {
+        live_studio::add_new_scene(app);
+        ui.close();
+    }
+    sub(ui, tr("Add Source"), true, |ui| {
+        for (tab, label) in [
+            (AddTab::Screen, tr("Screen")),
+            (AddTab::Window, tr("Window")),
+            (AddTab::Camera, tr("Camera")),
+            (AddTab::Audio, tr("Audio")),
+            (AddTab::Overlay, tr("Overlay")),
+        ] {
+            if item(ui, label) {
+                live_studio::open_add_source(app, tab);
+                ui.close();
+            }
+        }
+    });
+    if check_item(
+        ui,
+        tr("Stream Key & Platform"),
+        live_studio::stream_settings_visible(app),
+        true,
+        "",
+    ) {
+        live_studio::toggle_stream_settings(app);
+        ui.close();
+    }
+    ui.separator();
+    cmd(ui, app, Cmd::ToggleWorkspaceTray);
+    cmd(ui, app, Cmd::WorkspaceMode(WorkspaceMode::VideoEdit));
+}
+
+fn live_options_menu(ui: &mut Ui, app: &mut ConsLabApp) {
+    cmd(ui, app, Cmd::StatusBar);
+    ui.separator();
+    cmd(ui, app, Cmd::CustomizeKeyboard);
+    cmd(ui, app, Cmd::Preferences);
 }
 
 fn insert_menu(ui: &mut Ui, app: &mut ConsLabApp) {

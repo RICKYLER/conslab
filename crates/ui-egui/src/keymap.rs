@@ -1797,7 +1797,9 @@ fn global_id(cmd: Cmd) -> String {
         | Cmd::AudioBusTracks
         | Cmd::VideoBusTrack
         | Cmd::RebuildPeaks
-        | Cmd::ShowEnvelopeType(_) => "View",
+        | Cmd::ShowEnvelopeType(_)
+        | Cmd::WorkspaceMode(_)
+        | Cmd::ToggleWorkspaceTray => "View",
         Cmd::AudioEnvelope(_)
         | Cmd::VideoMuteEnvelope
         | Cmd::InsertAudioTrack

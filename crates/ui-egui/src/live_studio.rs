@@ -97,7 +97,7 @@ impl Default for StreamProfile {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum AddTab {
+pub(crate) enum AddTab {
     Screen,
     Window,
     Camera,
@@ -133,6 +133,7 @@ pub(crate) struct LiveStudioState {
     next_id: u64,
     add_dialog: Option<AddDialog>,
     recorded: Vec<Captured>,
+    vod_ready_notice: bool,
 }
 
 impl std::fmt::Debug for LiveStudioState {
@@ -160,6 +161,7 @@ impl Default for LiveStudioState {
             next_id: 100,
             add_dialog: None,
             recorded: Vec::new(),
+            vod_ready_notice: false,
         }
     }
 }
@@ -233,19 +235,133 @@ fn sync_capture_sources(app: &mut ConsLabApp) {
     }
 }
 
-/// Renders the Live Studio dock window.
-pub(crate) fn ui(ui: &mut egui::Ui, app: &mut ConsLabApp) {
+/// Whether a live stream session is currently active or connecting.
+pub(crate) fn is_live(app: &ConsLabApp) -> bool {
+    app.live_studio.streamer.is_some()
+}
+
+/// Whether Live Studio is currently recording a local VOD file.
+pub(crate) fn is_recording(app: &ConsLabApp) -> bool {
+    app.live_studio
+        .capture
+        .as_ref()
+        .is_some_and(Capture::is_recording)
+}
+
+/// Elapsed seconds of the active Live Studio recording, if any.
+pub(crate) fn recording_secs(app: &ConsLabApp) -> u64 {
+    app.live_studio
+        .capture
+        .as_ref()
+        .and_then(Capture::recording_time)
+        .map_or(0, |d| d.as_secs())
+}
+
+/// Latest stats snapshot from the active streamer.
+pub(crate) fn stream_stats(app: &ConsLabApp) -> Option<bv_engine::StreamStats> {
+    app.live_studio.streamer.as_ref().map(LiveStreamer::stats)
+}
+
+/// Starts or stops the live stream.
+pub(crate) fn toggle_stream(app: &mut ConsLabApp) {
+    ensure_scenes(app);
+    sync_capture_sources(app);
+    if let Some(s) = app.live_studio.streamer.take() {
+        s.stop();
+    } else {
+        start_stream(app);
+    }
+}
+
+/// Starts or stops local VOD recording (adding recorded clips to the timeline).
+pub(crate) fn toggle_record(app: &mut ConsLabApp) {
+    ensure_scenes(app);
+    sync_capture_sources(app);
+    if is_recording(app) {
+        if let Some(cap) = app.live_studio.capture.as_mut() {
+            let (files, errs) = cap.stop();
+            if let Some(first) = errs.first() {
+                app.live_studio.stream_error = Some(first.clone());
+            }
+            if !files.is_empty() {
+                app.add_captured_files(&files);
+                app.live_studio.recorded = files;
+                app.live_studio.vod_ready_notice = true;
+            }
+        }
+    } else {
+        let folder = crate::screen_capture::capture_folder(&app.settings.capture);
+        if let Some(cap) = app.live_studio.capture.as_mut()
+            && let Err(e) = cap.start(&folder)
+        {
+            app.live_studio.stream_error = Some(e);
+        }
+    }
+}
+
+/// Appends a new scene and makes it active.
+pub(crate) fn add_new_scene(app: &mut ConsLabApp) {
+    ensure_scenes(app);
+    if app.settings.live_scenes.len() >= MAX_SCENES {
+        return;
+    }
+    let id = app.live_studio.alloc_id(&app.settings.live_scenes);
+    let num = app.settings.live_scenes.len() + 1;
+    app.settings.live_scenes.push(LiveScene {
+        id,
+        name: format!("Scene {num}"),
+        sources: vec![],
+    });
+    app.live_studio.active_scene = app.settings.live_scenes.len() - 1;
+    app.live_studio.selected_source = None;
+    let _ = app.settings.save();
+}
+
+/// Opens the Add Live Source modal on `tab`.
+pub(crate) fn open_add_source(app: &mut ConsLabApp, tab: AddTab) {
+    ensure_scenes(app);
+    sync_capture_sources(app);
+    open_add_modal(app, tab);
+}
+
+/// Index of the active Live Studio scene.
+pub(crate) fn active_scene(app: &ConsLabApp) -> usize {
+    app.live_studio.active_scene
+}
+
+/// Whether the Stream Key & Platform settings bar is visible.
+pub(crate) fn stream_settings_visible(app: &ConsLabApp) -> bool {
+    app.live_studio.show_stream_settings
+}
+
+/// Toggles the Stream Key & Platform settings bar.
+pub(crate) fn toggle_stream_settings(app: &mut ConsLabApp) {
+    app.live_studio.show_stream_settings = !app.live_studio.show_stream_settings;
+}
+
+/// Selects scene `idx` as the active scene.
+pub(crate) fn select_scene(app: &mut ConsLabApp, idx: usize) {
+    if idx < app.settings.live_scenes.len() && app.live_studio.active_scene != idx {
+        app.live_studio.active_scene = idx;
+        app.live_studio.selected_source = None;
+    }
+}
+
+/// Polls stream health and pushes live audio/video frames while streaming or capturing.
+pub(crate) fn background_tick(
+    ctx: &egui::Context,
+    app: &mut ConsLabApp,
+) -> Option<bv_engine::StreamStats> {
     ensure_scenes(app);
     sync_capture_sources(app);
 
-    // Poll live streamer status and push composited frames if live.
-    let mut stream_stats = app.live_studio.streamer.as_ref().map(LiveStreamer::stats);
-    if let Some(st) = &stream_stats
+    let mut stats = stream_stats(app);
+    if let Some(st) = &stats
         && st.status == StreamStatus::Error
     {
         app.live_studio.stream_error = st.error.clone();
         app.live_studio.streamer = None;
-        stream_stats = None;
+        stats = None;
     }
 
     if app.live_studio.streamer.is_some() {
@@ -256,22 +372,70 @@ pub(crate) fn ui(ui: &mut egui::Ui, app: &mut ConsLabApp) {
             app.live_studio.last_stream_push = Instant::now();
             push_composited_frame(app);
         }
-        ui.ctx().request_repaint_after(Duration::from_millis(16));
+        ctx.request_repaint_after(Duration::from_millis(16));
     } else if app
         .live_studio
         .capture
         .as_ref()
         .is_some_and(|c| !c.sources().is_empty())
     {
-        ui.ctx().request_repaint_after(Duration::from_millis(80));
+        ctx.request_repaint_after(Duration::from_millis(80));
     }
+    stats
+}
 
-    top_bar(ui, app, stream_stats.as_ref());
+/// Renders the Live Studio dock window.
+pub(crate) fn ui(ui: &mut egui::Ui, app: &mut ConsLabApp) {
+    let stream_stats = background_tick(ui.ctx(), app);
+    ui_body(ui, app, stream_stats.as_ref(), false);
+}
+
+/// Renders the dedicated full-screen Live Stream workspace.
+pub(crate) fn ui_workspace(ui: &mut egui::Ui, app: &mut ConsLabApp) {
+    let stream_stats = background_tick(ui.ctx(), app);
+    egui::Frame::new()
+        .inner_margin(egui::Margin::symmetric(10, 8))
+        .show(ui, |ui| {
+            ui_body(ui, app, stream_stats.as_ref(), true);
+        });
+}
+
+fn ui_body(
+    ui: &mut egui::Ui,
+    app: &mut ConsLabApp,
+    stream_stats: Option<&bv_engine::StreamStats>,
+    workspace_mode: bool,
+) {
+    top_bar(ui, app, stream_stats);
     ui.separator();
 
     if app.live_studio.show_stream_settings {
         stream_settings_bar(ui, app);
         ui.separator();
+    }
+
+    if workspace_mode && app.live_studio.vod_ready_notice {
+        egui::Frame::new()
+            .fill(theme::panel_dark())
+            .stroke(Stroke::new(1.0, theme::accent()))
+            .corner_radius(4.0)
+            .inner_margin(egui::Margin::symmetric(10, 6))
+            .show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    ui.label(
+                        RichText::new(tr("Recording added to timeline."))
+                            .color(theme::text_strong()),
+                    );
+                    if ui.button(tr("Edit Video")).clicked() {
+                        app.live_studio.vod_ready_notice = false;
+                        app.set_workspace_mode(crate::workspace::WorkspaceMode::VideoEdit);
+                    }
+                    if ui.small_button(tr("Dismiss")).clicked() {
+                        app.live_studio.vod_ready_notice = false;
+                    }
+                });
+            });
+        ui.add_space(4.0);
     }
 
     if let Some(err) = app.live_studio.stream_error.clone() {
@@ -285,7 +449,11 @@ pub(crate) fn ui(ui: &mut egui::Ui, app: &mut ConsLabApp) {
     }
 
     let total_h = ui.available_height().max(260.0);
-    let bottom_h = (total_h * 0.34).clamp(150.0, 230.0);
+    let bottom_h = if workspace_mode {
+        (total_h * 0.30).clamp(165.0, 250.0)
+    } else {
+        (total_h * 0.34).clamp(150.0, 230.0)
+    };
     let preview_h = (total_h - bottom_h - 10.0).max(140.0);
 
     ui.allocate_ui(vec2(ui.available_width(), preview_h), |ui| {
@@ -348,44 +516,24 @@ fn top_bar(
                 .button(RichText::new(tr("Stop Stream")).color(theme::error()))
                 .clicked()
             {
-                if let Some(s) = app.live_studio.streamer.take() {
-                    s.stop();
-                }
+                toggle_stream(app);
             }
         } else if ui.button(RichText::new(tr("Go Live")).strong()).clicked() {
-            start_stream(app);
+            toggle_stream(app);
         }
 
         // Local Record / Stop & Add to Timeline.
         if is_recording {
-            let rec_t = app
-                .live_studio
-                .capture
-                .as_ref()
-                .and_then(Capture::recording_time)
-                .map_or(0, |d| d.as_secs());
+            let rec_t = recording_secs(app);
             let label = format!("{} ({rec_t}s)", tr("Stop & Add to Timeline"));
             if ui
                 .button(RichText::new(label).color(theme::error()))
                 .clicked()
-                && let Some(cap) = app.live_studio.capture.as_mut()
             {
-                let (files, errs) = cap.stop();
-                if let Some(first) = errs.first() {
-                    app.live_studio.stream_error = Some(first.clone());
-                }
-                if !files.is_empty() {
-                    app.add_captured_files(&files);
-                    app.live_studio.recorded = files;
-                }
+                toggle_record(app);
             }
         } else if ui.button(tr("Record")).clicked() {
-            let folder = crate::screen_capture::capture_folder(&app.settings.capture);
-            if let Some(cap) = app.live_studio.capture.as_mut()
-                && let Err(e) = cap.start(&folder)
-            {
-                app.live_studio.stream_error = Some(e);
-            }
+            toggle_record(app);
         }
 
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -810,16 +958,7 @@ fn scenes_panel(ui: &mut egui::Ui, app: &mut ConsLabApp) {
                 )
                 .clicked()
             {
-                let id = app.live_studio.alloc_id(&app.settings.live_scenes);
-                let num = app.settings.live_scenes.len() + 1;
-                app.settings.live_scenes.push(LiveScene {
-                    id,
-                    name: format!("Scene {num}"),
-                    sources: vec![],
-                });
-                app.live_studio.active_scene = app.settings.live_scenes.len() - 1;
-                app.live_studio.selected_source = None;
-                changed = true;
+                add_new_scene(app);
             }
         });
     });

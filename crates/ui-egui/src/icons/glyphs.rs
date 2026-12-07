@@ -832,6 +832,18 @@ pub(super) fn layers(icon: Icon) -> Vec<Layer> {
             body(d("M13 7H19A2 2 0 0 1 21 9V15A2 2 0 0 1 19 17H13Z")).dim(),
             line(d("M12 3.5V20.5")),
         ],
+        // A workspace window with a slide-out side tray on the left.
+        Icon::SidebarTray => vec![
+            body(d("M5 4.5H19A2 2 0 0 1 21 6.5V17.5A2 2 0 0 1 19 19.5H5A2 2 0 0 1 3 17.5V6.5A2 2 0 0 1 5 4.5Z")),
+            line(d("M9 4.5V19.5")).dim(),
+            line(d("M5.5 9H6.5M5.5 12H6.5M5.5 15H6.5")),
+        ],
+        // Live broadcast waves radiating from a center dot.
+        Icon::Broadcast => vec![
+            solid(d("M13.8 12A1.8 1.8 0 1 1 10.2 12 1.8 1.8 0 1 1 13.8 12Z")),
+            line(d("M7.8 8.3A5.2 5.2 0 0 0 7.8 15.7M16.2 8.3A5.2 5.2 0 0 1 16.2 15.7")),
+            line(d("M5.1 5.6A9 9 0 0 0 5.1 18.4M18.9 5.6A9 9 0 0 1 18.9 18.4")).dim(),
+        ],
     }
 }
 
@@ -897,7 +909,7 @@ impl Layer {
 }
 
 #[cfg(test)]
-pub(super) const ALL: [Icon; 147] = [
+pub(super) const ALL: [Icon; 149] = [
     Icon::New,
     Icon::Open,
     Icon::Save,
@@ -1045,4 +1057,6 @@ pub(super) const ALL: [Icon; 147] = [
     Icon::SlideTool,
     Icon::StretchTool,
     Icon::SplitTrimTool,
+    Icon::SidebarTray,
+    Icon::Broadcast,
 ];
