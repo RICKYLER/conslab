@@ -1,8 +1,6 @@
 import type { OsDownload, ReleasePost, SiteData } from "../types";
 
 const RELEASES_API = "https://api.github.com/repos/RICKYLER/conslab/releases?per_page=4";
-const ACTIONS_API =
-  "https://api.github.com/repos/RICKYLER/conslab/actions/runs?branch=feat/site-redesign&status=success&per_page=1";
 
 interface GitHubAsset {
   name: string;
@@ -19,13 +17,6 @@ interface GitHubRelease {
   published_at?: string;
   html_url: string;
   assets?: GitHubAsset[];
-}
-
-interface GitHubRun {
-  run_number: number;
-  html_url: string;
-  head_sha?: string;
-  conclusion?: string | null;
 }
 
 function findAssetUrl(assets: GitHubAsset[], suffix: string): string | null {
@@ -60,17 +51,21 @@ function summarizeBody(body?: string, fallback?: string): string {
 }
 
 export async function applyLiveGitHubReleases(base: SiteData): Promise<SiteData> {
-  const [relRes, runRes] = await Promise.allSettled([
-    fetch(RELEASES_API, { headers: { Accept: "application/vnd.github+json" } }),
-    fetch(ACTIONS_API, { headers: { Accept: "application/vnd.github+json" } }),
-  ]);
+  let relRes: Response | null = null;
+  try {
+    relRes = await fetch(RELEASES_API, {
+      headers: { Accept: "application/vnd.github+json" },
+    });
+  } catch {
+    return base;
+  }
 
   let version = base.version;
   let downloads: OsDownload[] = base.downloads;
   let releases: ReleasePost[] = base.releases;
 
-  if (relRes.status === "fulfilled" && relRes.value.ok) {
-    const raw = (await relRes.value.json()) as GitHubRelease[];
+  if (relRes.ok) {
+    const raw = (await relRes.json()) as GitHubRelease[];
     const published = raw.filter((r) => !r.draft && !r.prerelease);
     if (published.length > 0) {
       const latest = published[0];
@@ -111,31 +106,6 @@ export async function applyLiveGitHubReleases(base: SiteData): Promise<SiteData>
               ? summarizeBody(r.body, existing?.summary)
               : existing?.summary || "Official release installers for Windows, macOS, and Linux.",
           url: r.html_url,
-        };
-      });
-    }
-  }
-
-  if (runRes.status === "fulfilled" && runRes.value.ok) {
-    const payload = (await runRes.value.json()) as { workflow_runs?: GitHubRun[] };
-    const latestRun = payload.workflow_runs?.find((r) => r.conclusion === "success");
-    if (latestRun?.html_url) {
-      const ciUrl = `${latestRun.html_url}#artifacts`;
-      const shortSha = latestRun.head_sha ? latestRun.head_sha.slice(0, 7) : `#${latestRun.run_number}`;
-      downloads = downloads.map((os) => {
-        if (os.id === "source") return os;
-        const withoutOld = os.actions.filter((a) => !a.label.startsWith("Latest CI"));
-        return {
-          ...os,
-          actions: [
-            ...withoutOld,
-            {
-              label: `Latest CI (${shortSha})`,
-              href: ciUrl,
-              primary: false,
-              is_download: false,
-            },
-          ],
         };
       });
     }
