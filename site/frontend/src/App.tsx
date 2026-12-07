@@ -8,7 +8,7 @@ import Navbar from "./components/Navbar";
 import WorkflowStepper from "./components/WorkflowStepper";
 import WorkspaceTour from "./components/WorkspaceTour";
 import { FALLBACK_SITE_DATA } from "./data/fallback";
-import { applyLiveGitHubReleases } from "./data/github";
+import { applyLiveGitHubReleases, getInitialSiteData, mergeNewerSiteData } from "./data/github";
 import { tr } from "./data/i18n";
 import type {
   AuthUser,
@@ -69,7 +69,7 @@ function detectDesktopConnect(): DesktopConnectParams | null {
 }
 
 export default function App() {
-  const [site, setSite] = useState<SiteData>(FALLBACK_SITE_DATA);
+  const [site, setSite] = useState<SiteData>(() => getInitialSiteData(FALLBACK_SITE_DATA));
   const [theme, setTheme] = useState<ThemeMode>(detectInitialTheme);
   const [lang, setLang] = useState<LangCode>(detectInitialLang);
   const [activeTourId, setActiveTourId] = useState<string>(FALLBACK_SITE_DATA.tour[0].id);
@@ -106,15 +106,16 @@ export default function App() {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      let base = FALLBACK_SITE_DATA;
+      let base = getInitialSiteData(FALLBACK_SITE_DATA);
       try {
         const res = await fetch(apiUrl("/api/site"));
         if (res.ok) {
-          base = (await res.json()) as SiteData;
+          const serverData = (await res.json()) as SiteData;
+          base = mergeNewerSiteData(base, serverData);
           if (!cancelled) setSite(base);
         }
       } catch {
-        // Fallback data already loaded
+        // Fallback / cached data already loaded
       }
       try {
         const live = await applyLiveGitHubReleases(base);

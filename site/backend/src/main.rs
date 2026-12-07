@@ -6,8 +6,10 @@ use std::fs;
 use std::io::{self, BufRead, BufReader, Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
+use std::process::Command;
+use std::sync::{Arc, Mutex, OnceLock};
 use std::thread;
+use std::time::{Duration, Instant};
 
 use auth::{AuthError, AuthStore};
 use serde::{Deserialize, Serialize};
@@ -191,7 +193,7 @@ fn handle_connection(
             origin,
         ),
         "/api/site" => {
-            let payload = serde_json::to_vec(&data::site_data())
+            let payload = serde_json::to_vec(&live_site_data())
                 .map_err(|e| io::Error::other(format!("serialize error: {e}")))?;
             write_response_with_headers(
                 &mut stream,
@@ -539,6 +541,97 @@ fn write_response_with_headers(
     stream.flush()
 }
 
+fn live_site_data() -> data::SiteData {
+    static CACHE: OnceLock<Mutex<Option<(Instant, data::SiteData)>>> = OnceLock::new();
+    let cache = CACHE.get_or_init(|| Mutex::new(None));
+    if let Ok(guard) = cache.lock()
+        && let Some((ts, cached)) = &*guard
+        && ts.elapsed() < Duration::from_secs(300)
+    {
+        return cached.clone();
+    }
+
+    let mut fresh = data::site_data();
+    if let Some(ver) = fetch_latest_github_version() {
+        apply_version_to_site_data(&mut fresh, &ver);
+    }
+    if let Ok(mut guard) = cache.lock() {
+        *guard = Some((Instant::now(), fresh.clone()));
+    }
+    fresh
+}
+
+fn fetch_latest_github_version() -> Option<String> {
+    let out = Command::new("curl")
+        .args([
+            "-sI",
+            "--max-time",
+            "5",
+            "https://github.com/RICKYLER/conslab/releases/latest",
+        ])
+        .output()
+        .ok()?;
+    if !out.status.success() {
+        return None;
+    }
+    let headers = String::from_utf8_lossy(&out.stdout);
+    parse_release_version_from_headers(&headers)
+}
+
+fn parse_release_version_from_headers(headers: &str) -> Option<String> {
+    for line in headers.lines() {
+        let lower = line.to_ascii_lowercase();
+        if lower.starts_with("location:")
+            && let Some(tag) = line.rsplit("/releases/tag/").next()
+        {
+            let ver = tag.trim().trim_start_matches(['v', 'V']).trim();
+            if !ver.is_empty() && ver.chars().next().is_some_and(|c| c.is_ascii_digit()) {
+                return Some(ver.to_string());
+            }
+        }
+    }
+    None
+}
+
+fn compare_semver(a: &str, b: &str) -> std::cmp::Ordering {
+    let parse = |v: &str| -> [u64; 3] {
+        let core = v
+            .trim()
+            .trim_start_matches(['v', 'V'])
+            .split('-')
+            .next()
+            .unwrap_or("");
+        let mut out = [0u64; 3];
+        for (slot, part) in out.iter_mut().zip(core.split('.')) {
+            *slot = part.parse::<u64>().unwrap_or(0);
+        }
+        out
+    };
+    parse(a).cmp(&parse(b))
+}
+
+fn apply_version_to_site_data(site: &mut data::SiteData, ver: &str) {
+    if compare_semver(ver, &site.version) != std::cmp::Ordering::Greater {
+        return;
+    }
+    let old = site.version.clone();
+    site.version = ver.to_string();
+    for os in &mut site.downloads {
+        for act in &mut os.actions {
+            if act.href.contains(&format!("v{old}/")) {
+                act.href = act
+                    .href
+                    .replace(&format!("v{old}/"), &format!("v{ver}/"))
+                    .replace(&format!("ConsLab-{old}-"), &format!("ConsLab-{ver}-"));
+            }
+        }
+    }
+    if let Some(first) = site.releases.first_mut() {
+        first.title = format!("ConsLab {ver}");
+        first.url = format!("https://github.com/RICKYLER/conslab/releases/tag/v{ver}");
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -546,8 +639,21 @@ mod tests {
     #[test]
     fn site_data_serializes_cleanly() {
         let json = serde_json::to_string(&data::site_data()).expect("valid json");
-        assert!(json.contains("\"version\":\"0.4.0\""));
-        assert!(json.contains("ConsLab 0.4.0"));
+        assert!(json.contains("\"version\":\"0.4.2\""));
+        assert!(json.contains("ConsLab 0.4.2"));
+    }
+
+    #[test]
+    fn resolves_latest_version_from_github_redirect_and_rewrites_assets() {
+        let hdr = "HTTP/2 302\r\nlocation: https://github.com/RICKYLER/conslab/releases/tag/v0.4.5\r\n";
+        let ver = parse_release_version_from_headers(hdr).expect("version");
+        assert_eq!(ver, "0.4.5");
+
+        let mut s = data::site_data();
+        apply_version_to_site_data(&mut s, &ver);
+        assert_eq!(s.version, "0.4.5");
+        assert!(s.downloads[0].actions[0].href.contains("v0.4.5/ConsLab-0.4.5-windows-x64-setup.exe"));
+        assert_eq!(s.releases[0].title, "ConsLab 0.4.5");
     }
 
     #[test]

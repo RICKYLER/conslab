@@ -2,7 +2,7 @@ use serde::Serialize;
 
 #[derive(Debug, Clone, Serialize)]
 pub struct SiteData {
-    pub version: &'static str,
+    pub version: String,
     pub stats: Vec<StatItem>,
     pub tour: Vec<TourItem>,
     pub features: Vec<FeatureItem>,
@@ -44,7 +44,7 @@ pub struct WorkflowStage {
 #[derive(Debug, Clone, Serialize)]
 pub struct DownloadAction {
     pub label: &'static str,
-    pub href: &'static str,
+    pub href: String,
     pub primary: bool,
     pub is_download: bool,
 }
@@ -61,16 +61,16 @@ pub struct OsDownload {
 
 #[derive(Debug, Clone, Serialize)]
 pub struct ReleasePost {
-    pub date: &'static str,
-    pub date_label: &'static str,
-    pub title: &'static str,
-    pub summary: &'static str,
-    pub url: &'static str,
+    pub date: String,
+    pub date_label: String,
+    pub title: String,
+    pub summary: String,
+    pub url: String,
 }
 
 pub fn site_data() -> SiteData {
     SiteData {
-        version: "0.4.0",
+        version: "0.4.2".into(),
         stats: vec![
             StatItem {
                 value: "380+",
@@ -184,13 +184,13 @@ pub fn site_data() -> SiteData {
                 actions: vec![
                     DownloadAction {
                         label: "Download the installer",
-                        href: "https://github.com/RICKYLER/conslab/releases/download/v0.4.0/ConsLab-0.4.0-windows-x64-setup.exe",
+                        href: "https://github.com/RICKYLER/conslab/releases/download/v0.4.2/ConsLab-0.4.2-windows-x64-setup.exe".into(),
                         primary: true,
                         is_download: true,
                     },
                     DownloadAction {
                         label: "ARM64",
-                        href: "https://github.com/RICKYLER/conslab/releases/download/v0.4.0/ConsLab-0.4.0-windows-arm64-setup.exe",
+                        href: "https://github.com/RICKYLER/conslab/releases/download/v0.4.2/ConsLab-0.4.2-windows-arm64-setup.exe".into(),
                         primary: false,
                         is_download: true,
                     },
@@ -205,13 +205,13 @@ pub fn site_data() -> SiteData {
                 actions: vec![
                     DownloadAction {
                         label: "Download x64 AppImage",
-                        href: "https://github.com/RICKYLER/conslab/releases/download/v0.4.0/ConsLab-0.4.0-linux-x64.AppImage",
+                        href: "https://github.com/RICKYLER/conslab/releases/download/v0.4.2/ConsLab-0.4.2-linux-x64.AppImage".into(),
                         primary: true,
                         is_download: true,
                     },
                     DownloadAction {
                         label: "ARM64",
-                        href: "https://github.com/RICKYLER/conslab/releases/download/v0.4.0/ConsLab-0.4.0-linux-arm64.AppImage",
+                        href: "https://github.com/RICKYLER/conslab/releases/download/v0.4.2/ConsLab-0.4.2-linux-arm64.AppImage".into(),
                         primary: false,
                         is_download: true,
                     },
@@ -225,7 +225,7 @@ pub fn site_data() -> SiteData {
                 description: "One app for Apple Silicon and Intel Macs: open the disk image and drag ConsLab into Applications.",
                 actions: vec![DownloadAction {
                     label: "Download for Mac",
-                    href: "https://github.com/RICKYLER/conslab/releases/download/v0.4.0/ConsLab-0.4.0-macos-universal.dmg",
+                    href: "https://github.com/RICKYLER/conslab/releases/download/v0.4.2/ConsLab-0.4.2-macos-universal.dmg".into(),
                     primary: true,
                     is_download: true,
                 }],
@@ -238,7 +238,7 @@ pub fn site_data() -> SiteData {
                 description: "Build it yourself with Rust's cargo: the source code is on GitHub, under the GNU General Public License v3.",
                 actions: vec![DownloadAction {
                     label: "Build from source",
-                    href: "https://github.com/RICKYLER/conslab#building-from-source",
+                    href: "https://github.com/RICKYLER/conslab#building-from-source".into(),
                     primary: true,
                     is_download: false,
                 }],
@@ -246,25 +246,25 @@ pub fn site_data() -> SiteData {
         ],
         releases: vec![
             ReleasePost {
-                date: "2026-11-26",
-                date_label: "November 26, 2026",
-                title: "ConsLab 0.4.0, 267 new effects",
-                summary: "ConsLab FX brings 267 professional effects, generators and transitions with over 700 presets, variable-speed preview, and MCP server support.",
-                url: "https://github.com/RICKYLER/conslab/releases/tag/v0.4.0",
+                date: "2026-12-07".into(),
+                date_label: "December 7, 2026".into(),
+                title: "ConsLab 0.4.2".into(),
+                summary: "Crisp 1440p/1080p60 Smart VBR Live Studio streaming, full-resolution live preview, swipeable Edit/Live mode switcher, and In-App AI Video Copilot.".into(),
+                url: "https://github.com/RICKYLER/conslab/releases/tag/v0.4.2".into(),
             },
             ReleasePost {
-                date: "2026-11-10",
-                date_label: "November 10, 2026",
-                title: "ConsLab 0.3.0, on the Mac too",
-                summary: "Experimental macOS build, smooth 4K playback, VST 2 & 3 plug-ins, Transform mode, and 18 more languages.",
-                url: "https://github.com/RICKYLER/conslab/releases/tag/v0.3.0",
+                date: "2026-11-26".into(),
+                date_label: "November 26, 2026".into(),
+                title: "ConsLab 0.4.0, 267 new effects".into(),
+                summary: "ConsLab FX brings 267 professional effects, generators and transitions with over 700 presets, variable-speed preview, and MCP server support.".into(),
+                url: "https://github.com/RICKYLER/conslab/releases/tag/v0.4.0".into(),
             },
             ReleasePost {
-                date: "2026-11-04",
-                date_label: "November 4, 2026",
-                title: "ConsLab 0.2.0",
-                summary: "51 audio effects, .veg compatibility, color correction with LUTs, and a Windows installer.",
-                url: "https://github.com/RICKYLER/conslab/releases/tag/v0.2.0",
+                date: "2026-11-10".into(),
+                date_label: "November 10, 2026".into(),
+                title: "ConsLab 0.3.0, on the Mac too".into(),
+                summary: "Experimental macOS build, smooth 4K playback, VST 2 & 3 plug-ins, Transform mode, and 18 more languages.".into(),
+                url: "https://github.com/RICKYLER/conslab/releases/tag/v0.3.0".into(),
             },
         ],
     }
